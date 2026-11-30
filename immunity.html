@@ -198,10 +198,10 @@ button{font-family:inherit}
 .classic-panel .bar i{background:linear-gradient(90deg,#ffd166,#ff9f43)}
 .classic-panel .cp-meta{display:flex;justify-content:space-between;gap:6px;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));color:#ffe7ad;font-variant-numeric:tabular-nums}
 .classic-panel .cp-meta b{color:#fff;font-size:calc(max(13px, calc(10px * 1.15)) * var(--fs,0.92))}
-.tile-infected{filter:saturate(.25) brightness(.55);box-shadow:0 0 0 2px #ff5c5c,0 0 18px rgba(255,92,92,.75),inset 0 0 22px rgba(0,0,0,.65);animation:infectedPulse 1.1s infinite}
+.tile-infected{box-shadow:0 0 0 2px #ff5c5c,inset 0 0 10px rgba(0,0,0,.55)!important;filter:saturate(.35) brightness(.62)}
 .tile-infected .tile-svg{width:64%;height:64%;opacity:.95}
 .tile-infected::before{content:'!';position:absolute;top:1px;right:2px;width:12px;height:12px;border-radius:50%;background:#ff5c5c;color:#fff;font-size:calc(max(13px, calc(9px * 1.15)) * var(--fs,0.92));font-weight:900;display:flex;align-items:center;justify-content:center;z-index:5;box-shadow:0 0 8px #ff5c5c;pointer-events:none}
-.tile-infected::after{content:'';position:absolute;inset:3px;border:2px dashed rgba(255,255,255,.65);border-radius:50%;background:none;z-index:4;pointer-events:none;animation:infectSpin 5s linear infinite}
+.tile-infected::after{content:'';position:absolute;inset:3px;border:2px dashed rgba(255,255,255,.65);border-radius:50%;background:none;z-index:4;pointer-events:none}
 @keyframes infectSpin{to{transform:rotate(360deg)}}
 @keyframes infectedPulse{0%,100%{box-shadow:0 0 0 2px #ff5c5c,0 0 14px rgba(255,92,92,.55),inset 0 0 22px rgba(0,0,0,.65)}50%{box-shadow:0 0 0 3px #ff8a7a,0 0 26px rgba(255,92,92,.95),inset 0 0 22px rgba(0,0,0,.65)}}
 #screenBattle{position:relative}
@@ -261,8 +261,8 @@ button{font-family:inherit}
 .clone-art{display:none;width:96px;height:86px;opacity:.95;transform:scaleX(-1)}
 .stage-enemy.cloned .virus-art{width:96px;height:86px}
 .stage-enemy.cloned .clone-art{display:flex}
-.clone-art .virus-img{filter:drop-shadow(0 0 12px rgba(255,92,92,.8)) hue-rotate(140deg)}
-.virus-art.clone-art.has-3d .virus-img{filter:drop-shadow(0 0 12px rgba(255,92,92,.8)) hue-rotate(140deg)}
+.clone-art .virus-img{filter:drop-shadow(0 0 8px rgba(255,92,92,.5))}
+.virus-art.clone-art.has-3d .virus-img{filter:drop-shadow(0 0 8px rgba(255,92,92,.5))}
 .clone-label{font-size:calc(max(13px, calc(7px * 1.15)) * var(--fs,0.92));color:#ffe066;letter-spacing:.08em;white-space:nowrap;font-family:inherit}
 .clone-tag{position:absolute;top:-4px;left:50%;transform:translateX(-50%) scaleX(-1);font-family:ui-monospace,Consolas,monospace;font-size:calc(max(13px, calc(6.5px * 1.15)) * var(--fs,0.92));letter-spacing:.2em;color:#ffe066;text-shadow:0 0 8px #ffb84d;z-index:7;white-space:nowrap;pointer-events:none}
 .enemy-bar-row #enemyHpText,.enemy-bar-row #cloneHpText{font-size:calc(max(13px, calc(7px * 1.15)) * var(--fs,0.92))!important;font-family:inherit;line-height:1;color:#ffd6e4;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -485,7 +485,7 @@ body.tiles-art .tile-svg{display:none}
 @keyframes infectHintIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .float-dmg{
   position:absolute;z-index:20;font-weight:900;font-size:calc(max(13px, calc(16px * 1.15)) * var(--fs,0.92));color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);
-  pointer-events:none;animation:floatUp .85s ease forwards;
+  pointer-events:none;animation:floatUp 1.15s ease forwards;
 }
 @keyframes floatUp{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-34px) scale(.9)}}
 .screen-shake{animation:screenShake .28s ease}
@@ -595,6 +595,8 @@ input[type=range]{width:110px;accent-color:#2f86d8}
 .reward-pill{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .reward-pill span{font-size:calc(max(13px, calc(10px * 1.15)) * var(--fs,0.92));border:1px solid var(--line);background:rgba(255,255,255,.05);padding:4px 8px;border-radius:999px}
 .reward-pill b{color:var(--gold)}
+.reward-pill .star-ico{width:16px;height:16px;padding:0;border:0;border-radius:0;background:url("assets/icons/star-blue.svg") center/contain no-repeat;vertical-align:-3px}
+.reward-pill .star-ico + b{color:var(--purple)}
 #resultCard.victory-card{max-width:380px;padding-top:0;background:radial-gradient(120% 85% at 50% 0%,#173a1c 0%,#0a160b 45%,#050a06 100%)}
 .victory-hero{position:relative;width:calc(100% + 20px);margin:0 -10px 6px;height:214px;overflow:hidden;border-radius:16px}
 .victory-hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 0%}
@@ -890,8 +892,8 @@ body.bright .daily-gift.ready::after{content:'!';position:absolute;top:-7px;righ
 .hero-actions .btn.btn-warm{background:#fff6dc;color:#7a4a00;border:1px solid rgba(240,165,0,.5);box-shadow:0 3px 0 rgba(200,140,20,.16)}
 .hero-actions .btn:disabled{opacity:.72;background:#f3ead6;color:#8a7a5a;border-color:rgba(180,150,100,.4);box-shadow:none}
 
-.float-dmg{font-size:calc(max(13px, calc(19px * 1.15)) * var(--fs,0.92));color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 3px #000}
-.float-dmg.crit{font-size:calc(max(13px, calc(26px * 1.15)) * var(--fs,0.92))!important;color:#ff4a3a!important;text-shadow:0 0 14px rgba(255,60,50,.9),0 2px 0 #5a0000,0 0 3px #000!important}
+.float-dmg{font-size:calc(max(13px, calc(24px * 1.15)) * var(--fs,0.92));color:#ffd166;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 3px #000,0 0 12px rgba(255,180,40,.45)}
+.float-dmg.crit{font-size:calc(max(13px, calc(31px * 1.15)) * var(--fs,0.92))!important;color:#ff4a3a!important;white-space:nowrap;text-shadow:0 0 14px rgba(255,60,50,.9),0 2px 0 #5a0000,0 0 3px #000!important}
 .armor{cursor:pointer}
 
 body.bright .enemy-name-row .armor{font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92));padding:2px 8px}
@@ -1005,18 +1007,43 @@ body.bright .story-text{font-size:calc(19px * var(--fs,0.92));line-height:1.45}
 body.bright #screenBattle>.tutorial-bubble,
 body.bright #screenBattle>.tutorial-bubble.ult-step{min-height:94px;position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important;z-index:30!important;width:auto!important}
 
-.battle-hint-bar{position:relative;flex:0 0 auto;height:84px;min-height:84px;display:flex;align-items:stretch;z-index:35;margin:0;padding:0;overflow:hidden}
+.battle-hint-bar{position:relative;flex:0 0 auto;height:0;min-height:0;display:flex;align-items:stretch;z-index:35;margin:0;padding:0;overflow:hidden}
+#battleHintBar.has-tutorial{height:max(96px,calc(46px + 52px * var(--fs,0.92)))}
 #battleHintBar .tutorial-bubble{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:8px 11px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'top act' 'text text';align-items:center;column-gap:8px;row-gap:2px;box-sizing:border-box}
 #battleHintBar .tutorial-bubble .tb-top{grid-area:top;font-size:calc(13px * var(--fs,0.92))}
 #battleHintBar .tutorial-bubble p{grid-area:text;font-size:calc(20px * var(--fs,0.92));line-height:1.28}
 #battleHintBar .tutorial-bubble .tb-actions{grid-area:act;justify-content:flex-end}
 #battleHintBar .tutorial-bubble .tb-actions .tb-skip{font-size:calc(13px * var(--fs,0.92))}
-#battleHintBar .toast{position:absolute!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;margin:0;transform:translate(-50%,-50%)!important;max-width:96%;white-space:normal;text-align:center;font-size:calc(18px * var(--fs,0.92));padding:8px 12px;border-radius:14px;line-height:1.3}
-#battleHintBar .toast.show{transform:translate(-50%,-50%)!important;opacity:1}
-#battleHintBar .infect-hint{position:absolute!important;left:8px!important;right:8px!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:auto!important;max-width:none;font-size:calc(16px * var(--fs,0.92));padding:8px 10px}
-#battleHintBar .infect-hint b{font-size:calc(15px * var(--fs,0.92))}
+#screenBattle #toastBox{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(100% + 6px)!important;transform:translateX(-50%)!important;width:min(92%,420px);max-width:100%;max-height:none;margin:0;text-align:center;z-index:60;pointer-events:none;white-space:normal;overflow:visible;text-overflow:clip;font-size:calc(18px * var(--fs,0.92));line-height:1.3;padding:8px 12px;border-radius:14px;background:rgba(4,18,26,.96);border:1px solid var(--line);color:#eaf6ff}
+#screenBattle.tut-on #toastBox,#screenBattle.tut-on .infect-hint{bottom:calc(100% + 6px + 96px + 8px)!important}
+#screenBattle .infect-hint{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(100% + 6px)!important;transform:translateX(-50%)!important;width:min(92%,420px);max-width:none;z-index:58;text-align:center;font-size:calc(16px * var(--fs,0.92));padding:8px 10px}
+#screenBattle .infect-hint b{font-size:calc(15px * var(--fs,0.92))}
 body.bright .story-text{font-size:calc(19px * var(--fs,0.92));line-height:1.45}
 .clone-row{margin-bottom:4px}
+
+/* ===== perf-lite: weak phone mode ===== */
+body.perf-lite .spore,
+body.perf-lite .fx-bit,
+body.perf-lite .fx-burst,
+body.perf-lite .fx-flash,
+body.perf-lite .fx-orb,
+body.perf-lite .fx-spark,
+body.perf-lite .fx-ring,
+body.perf-lite .hit-vignette,
+body.perf-lite .bomb-flash{display:none!important}
+body.perf-lite .tile-infected{animation:none!important}
+body.perf-lite .tile-infected::after{animation:none!important}
+body.perf-lite .hero-card.ready,
+body.perf-lite .hero-card.gain,
+body.perf-lite .daily-gift.ready,
+body.perf-lite .tutorial-hand,
+body.perf-lite .tutorial-arrow,
+body.perf-lite .node.current{animation:none!important}
+body.perf-lite .tile{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 2px 0 rgba(0,0,0,.3)!important}
+body.perf-lite .board{box-shadow:none!important}
+body.perf-lite .tile-infected{box-shadow:0 0 0 2px #ff5c5c,inset 0 0 10px rgba(0,0,0,.55)!important}
+body.perf-lite .virus-art{filter:none!important}
+body.perf-lite .virus-img{-webkit-mask-image:none!important;mask-image:none!important;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))!important}
 </style>
 </head>
 <body class="tiles-cartoon bright">
@@ -1067,6 +1094,7 @@ body.bright .story-text{font-size:calc(19px * var(--fs,0.92));line-height:1.45}
       <button class="icon-btn" onclick="pauseBattle()">⏸</button>
       <div class="level-name"><b id="battleTitle">Горло · 1</b><span id="battleSub">Бронзовый вирус</span></div>
       <span class="coin-pill">💰 <b id="battleCoins">0</b></span>
+      <span class="shard-pill"><span class="star-ico"></span> <b id="battleShards">0</b></span>
     </div>
     <div class="battle-stage" id="battleStage">
       <div class="stage-bg"></div>
@@ -1204,7 +1232,7 @@ body.bright .story-text{font-size:calc(19px * var(--fs,0.92));line-height:1.45}
     <div class="team-row" id="teamRow"></div>
     <div class="section-title"><h3>Ника</h3><span>твоя подопечная</span></div>
     <div id="nikaCard"></div>
-    <div class="section-title"><h3>Все герои</h3><span>Уровень — монеты · талант — звёзды</span></div>
+    <div class="section-title"><h3>Все герои</h3><span>Уровень — монеты</span></div>
     <div id="heroList" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 
@@ -1359,12 +1387,29 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const clamp = (v,a,b) => Math.max(a, Math.min(b, Number(v)||0));
 
-function positionBattleHints(){}
-function toast(msg){
-  const el=$('#toastBox'); if(!el)return;
-  el.textContent=msg; el.classList.add('show');
+function positionBattleHints(){
+  const bar=$('#battleHintBar'); if(!bar)return;
+  const b=$('#tutorialBubble');
+  const on=!!(b&&!b.classList.contains('hidden'));
+  if(bar.classList.contains('has-tutorial')===on)return;
+  bar.classList.toggle('has-tutorial',on);
+  const sb=$('#screenBattle'); if(sb) sb.classList.toggle('tut-on',on);
+  resizeBoard();
+}
+const _toastQ=[]; let _toastBusy=false;
+function _toastPump(){
+  const el=$('#toastBox'); if(!el){_toastQ.length=0;_toastBusy=false;return;}
+  if(!_toastQ.length){_toastBusy=false;el.classList.remove('show');el.textContent='';return;}
+  _toastBusy=true; el.textContent=_toastQ.shift(); el.classList.add('show');
   positionBattleHints();
-  clearTimeout(toast._t); toast._t=setTimeout(()=>{el.classList.remove('show');el.textContent='';},1800);
+  clearTimeout(toast._t);
+  const ms=(typeof B!=='undefined'&&B&&B.screen==='battle')?3400:1800;
+  toast._t=setTimeout(_toastPump,ms);
+}
+function toast(msg){
+  if(_toastQ.length>=3)_toastQ.shift();
+  _toastQ.push(msg);
+  if(!_toastBusy)_toastPump();
 }
 
 /* ===================== STATS ===================== */
@@ -1549,22 +1594,28 @@ function freshSave(){
     tutorialDone:false, storySeen:{}, seenBosses:{},
     nika:{hp:0,regen:0,shield:0},
     purchases:{remove_ads:false},
-    settings:{music:true,sfx:true,vibe:true,musicVolume:.20,sfxVolume:1},
+    settings:{music:true,sfx:true,vibe:true,musicVolume:.20,sfxVolume:1,perfLite:false},
     daily:{lastClaim:'',streak:0,lastFreeBomb:''},
     importedOld:false
   };
 }
+function migrateTalents(s){
+  var ids=Object.keys(s.heroes||{}), refund=0;
+  for(var i=0;i<ids.length;i++){var h=s.heroes[ids[i]]; if(!h)continue; var t=Math.max(0,Math.min(5,h.tier|0)); if(t>0){ refund+=15*t*(t+1)/2; h.tierArchive=t; h.tier=0; } }
+  if(refund>0){ s.shards=clamp((s.shards||0)+refund,0,9999); s.legacyRefund=(s.legacyRefund||0)+refund; }
+  return refund;
+}
 function normalize(raw){
   const s=freshSave();
   if(!raw || typeof raw!=='object') return s;
-  s.coins=clamp(raw.coins,0,9999999); s.bombs=clamp(raw.bombs,0,999); s.shards=clamp(raw.shards,0,9999);
+  s.coins=clamp(raw.coins,0,9999999); s.bombs=clamp(raw.bombs,0,999); s.shards=clamp(raw.shards,0,9999); s.legacyRefund=clamp(raw.legacyRefund||0,0,999999);
   s.cleared=clamp(raw.cleared,0,100); s.totalWins=clamp(raw.totalWins,0,99999);
   const nk=raw.nika||{};
   s.nika={hp:clamp(nk.hp,0,10),regen:clamp(nk.regen,0,10),shield:clamp(nk.shield,0,10)};
   s.tutorialDone=raw.tutorialDone===true; s.importedOld=raw.importedOld===true;
   if(Array.isArray(raw.team)&&raw.team.length===3&&raw.team.every(id=>HEROES[id])) s.team=raw.team.slice();
   if(Array.isArray(raw.unlockedHeroes)) s.unlockedHeroes=[...new Set(['red','green','blue',...raw.unlockedHeroes.filter(id=>HEROES[id])])];
-  for(const id of HERO_ORDER){const h=raw.heroes&&raw.heroes[id];if(h){s.heroes[id].level=clamp(h.level,1,10);s.heroes[id].tier=clamp(h.tier,0,5);}}
+  for(const id of HERO_ORDER){const h=raw.heroes&&raw.heroes[id];if(h){s.heroes[id].level=clamp(h.level,1,10);s.heroes[id].tier=clamp(h.tier,0,5);if(h.tierArchive!=null)s.heroes[id].tierArchive=clamp(h.tierArchive,0,5);}}
   if(raw.stars&&typeof raw.stars==='object'){for(const k of Object.keys(raw.stars)){const n=Number(k);if(n>=1&&n<=100)s.stars[n]=clamp(raw.stars[k],0,3);}}
   if(raw.storySeen&&typeof raw.storySeen==='object') s.storySeen=Object.assign({},raw.storySeen);
   if(raw.seenBosses&&typeof raw.seenBosses==='object') s.seenBosses=Object.assign({},raw.seenBosses);
@@ -1572,6 +1623,7 @@ function normalize(raw){
   const st=raw.settings||{};
   s.settings.music=st.music!==false; s.settings.sfx=st.sfx!==false; s.settings.vibe=st.vibe!==false;
   s.settings.musicVolume=clamp(st.musicVolume??.20,0,1); s.settings.sfxVolume=clamp(st.sfxVolume??1,0,1);
+  s.settings.perfLite=st.perfLite===true;
   if(st.volMigrated!==true){
     if(Math.abs(s.settings.musicVolume-0.7)<0.001)s.settings.musicVolume=0.20;
     if(Math.abs(s.settings.sfxVolume-0.8)<0.001)s.settings.sfxVolume=1;
@@ -1584,6 +1636,7 @@ function normalize(raw){
   const d=raw.daily||{}; s.daily.lastClaim=typeof d.lastClaim==='string'?d.lastClaim:''; s.daily.streak=clamp(d.streak,0,7); s.daily.lastFreeBomb=typeof d.lastFreeBomb==='string'?d.lastFreeBomb:'';
   s.team=s.team.filter(id=>s.unlockedHeroes.includes(id));
   while(s.team.length<3){const id=HERO_ORDER.find(h=>s.unlockedHeroes.includes(h)&&!s.team.includes(h));if(!id)break;s.team.push(id);}
+  migrateTalents(s);
   return s;
 }
 function mergeSave(a,b){
@@ -1594,7 +1647,7 @@ function mergeSave(a,b){
   out.purchases.remove_ads=!!(a.purchases.remove_ads||b.purchases?.remove_ads);
   out.tutorialDone=!!(a.tutorialDone||b.tutorialDone);
   out.stars=Object.assign({},b.stars||{},a.stars||{});
-  for(const id of HERO_ORDER){const hh=b.heroes&&b.heroes[id];if(hh){out.heroes[id].level=Math.max(out.heroes[id].level,clamp(hh.level,1,10));out.heroes[id].tier=Math.max(out.heroes[id].tier,clamp(hh.tier,0,5));}}
+  for(const id of HERO_ORDER){const hh=b.heroes&&b.heroes[id];if(hh){out.heroes[id].level=Math.max(out.heroes[id].level,clamp(hh.level,1,10));out.heroes[id].tier=Math.min(out.heroes[id].tier,clamp(hh.tier,0,5));}}
   out.unlockedHeroes=[...new Set([...(out.unlockedHeroes||[]),...(b.unlockedHeroes||[])])];
   out.storySeen=Object.assign({},b.storySeen||{},a.storySeen||{});
   out.nika={
@@ -1603,6 +1656,7 @@ function mergeSave(a,b){
     shield:Math.max((a.nika&&a.nika.shield)||0,(b.nika&&b.nika.shield)||0)
   };
   out.importedOld=!!(a.importedOld||b.importedOld);
+  migrateTalents(out);
   return normalize(out);
 }
 let S=freshSave();
@@ -1671,7 +1725,7 @@ let cloudSaveTimer=null;
 async function vkCloudSave(){
   if(!vkReady) return;
   try{
-    const data={v:S.v,coins:S.coins,bombs:S.bombs,shards:S.shards,team:S.team,unlockedHeroes:S.unlockedHeroes,heroes:S.heroes,stars:S.stars,cleared:S.cleared,totalWins:S.totalWins,tutorialDone:S.tutorialDone,storySeen:S.storySeen,seenBosses:S.seenBosses,nika:S.nika,purchases:S.purchases,settings:S.settings,daily:S.daily,importedOld:true};
+    const data={v:S.v,coins:S.coins,bombs:S.bombs,shards:S.shards,team:S.team,unlockedHeroes:S.unlockedHeroes,heroes:S.heroes,stars:S.stars,cleared:S.cleared,totalWins:S.totalWins,tutorialDone:S.tutorialDone,storySeen:S.storySeen,seenBosses:S.seenBosses,nika:S.nika,purchases:S.purchases,settings:S.settings,daily:S.daily,legacyRefund:S.legacyRefund||0,importedOld:true};
     await Promise.race([window.vkBridge.send('VKWebAppStorageSet',{key:CLOUD_KEY,value:JSON.stringify(data)}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),2500))]);
     setCloud('сохранено');
   }catch(e){setCloud('ошибка');}
@@ -1804,7 +1858,7 @@ const SHOP_ITEMS=[
   {id:'coins_large',icon:'💰',title:'40 000 монет',desc:'Максимальный набор',price:20},
   {id:'bombs_pack',icon:'💣',title:'5 бомб',desc:'Мгновенно +5 бомб',price:5},
   {id:'bombs_pack_big',icon:'💣',title:'20 бомб',desc:'Мгновенно +20 бомб',price:15},
-  {id:'starter_pack',icon:'🎁',title:'Стартовый набор',desc:'3 000 монет, 5 бомб, 15 осколков',price:10},
+  {id:'starter_pack',icon:'🎁',title:'Стартовый набор',desc:'3 000 монет, 5 бомб, 15 <span class="star-ico" role="img" aria-label="осколки" title="осколки"></span>',price:10},
   {id:'remove_ads',icon:'🚫',title:'Убрать рекламу',desc:'Навсегда отключает межстраничную',price:10},
 ];
 const COIN_ITEMS=[
@@ -1879,8 +1933,9 @@ function floatDamage(amount, targetEl, color, sign, crit){
   const host=targetEl||$('#enemyHp');
   const wrap=host.closest('.stage-enemy')||host.closest('.stage-nika')||host.closest('.enemy-panel')||host.closest('.nika-panel')||$('#screenBattle');
   if(getComputedStyle(wrap).position==='static')wrap.style.position='relative';
-  el.style.left='50%'; el.style.top='30%'; wrap.appendChild(el);
-  setTimeout(()=>el.remove(),900);
+  const _stack=wrap.querySelectorAll('.float-dmg').length;
+  el.style.left='50%'; el.style.top=(26+Math.min(4,_stack)*9)+'%'; wrap.appendChild(el);
+  setTimeout(()=>el.remove(),1200);
 }
 function setVirusArt(level){
   const art=$('#virusArt'); if(!art||!level)return;
@@ -1924,6 +1979,7 @@ function startVirusAnim(container,key,offset){
   img.onload=()=>container.classList.add('has-3d');
   img.onerror=()=>{img.style.display='none';container.classList.remove('has-3d');clearInterval(img._anim);};
   img.src=frames[idx];
+  if(document.body.classList.contains('perf-lite'))return img;
   img._anim=setInterval(()=>{idx=(idx+1)%V3D_FRAMES;img.src=frames[idx];},83);
 }
 function stopVirusAnim(container){
@@ -1938,6 +1994,7 @@ function renderStageParty(){
 }
 function makeSpores(){
   const el=$('#stageSpores'); if(!el||el.dataset.ready)return;
+  if(document.body.classList.contains('perf-lite'))return;
   el.dataset.ready='1';
   for(let i=0;i<6;i++){
     const s=document.createElement('span'); s.className='spore';
@@ -1975,6 +2032,7 @@ function heroCastFx(color){
 }
 function healFx(){
   const host=$('#battleNikaFace'); if(!host)return;
+  if(document.body.classList.contains('perf-lite'))return;
   const r=host.getBoundingClientRect();
   for(let i=0;i<7;i++){
     const s=document.createElement('span'); s.className='fx-spark';
@@ -1987,6 +2045,7 @@ function healFx(){
 }
 function shieldFx(){
   const host=$('#battleNikaFace'); if(!host)return;
+  if(document.body.classList.contains('perf-lite'))return;
   const r=host.getBoundingClientRect();
   const el=document.createElement('div'); el.className='fx-ring';
   el.style.left=(r.left+r.width/2)+'px'; el.style.top=(r.top+r.height/2)+'px';
@@ -1998,8 +2057,8 @@ const COLS=7, ROWS=7;
 const B={ screen:'boot', level:null, enemy:null, player:{hp:100,maxHp:100,shield:0}, board:[], selected:null, busy:false, moves:0, charge:{red:0,green:0,blue:0,yellow:0,purple:0}, blocked:false, tutorial:false, tutorialStep:0, tutorialTarget:[], tutorialDone:false, paused:false, result:'', continued:false, story:null };
 function teamColors(){return B.tutorial?['red','green','blue']:S.team.slice();}
 function boardColors(){return [...teamColors(),'virus'];}
-function heroBase(id){const h=S.heroes[id]||{level:1,tier:0};let v=HEROES[id].base*(1+0.12*(h.level-1)+0.08*h.tier);if(id==='red')v*=1.2;else if(id==='green')v+=2;else if(id==='blue')v+=5;else if(id==='yellow')v+=1;return Math.round(v);}
-function heroUlt(id){const h=S.heroes[id]||{level:1,tier:0};return Math.round(HEROES[id].ult*(1+0.15*(h.level-1)+0.10*h.tier));}
+function heroBase(id){const h=S.heroes[id]||{level:1,tier:0};let v=HEROES[id].base*(1+0.12*(h.level-1));if(id==='red')v*=1.2;else if(id==='green')v+=2;else if(id==='blue')v+=5;else if(id==='yellow')v+=1;return Math.round(v);}
+function heroUlt(id){const h=S.heroes[id]||{level:1,tier:0};return Math.round(HEROES[id].ult*(1+0.15*(h.level-1)));}
 function randomType(){const c=teamColors();return c[Math.floor(Math.random()*c.length)];}
 function makeBoard(){
   let guard=0;
@@ -2069,7 +2128,10 @@ function renderBoard(){applyTileVisuals();}
 function resizeBoard(){
   const wrap=$('#boardWrap'), board=$('#board');
   if(!wrap||!board||B.screen!=='battle')return;
-  const size=Math.max(210,Math.min(wrap.clientWidth,wrap.clientHeight,680));
+  const ap=$('#app'), ar=ap?ap.getBoundingClientRect():null;
+  const sc=ar&&ap.offsetWidth?(ar.width/ap.offsetWidth):1;
+  const r=wrap.getBoundingClientRect(); const w=r.width/sc, h=r.height/sc;
+  const size=Math.max(154,Math.min(w,h,680));
   board.style.width=size+'px'; board.style.height=size+'px';
 }
 function onTile(i){
@@ -2086,6 +2148,7 @@ function onTile(i){
 const TILE_FX_COLOR={red:'#ff5a4e',green:'#7ee36a',blue:'#8fb8ff',yellow:'#ffd166',purple:'#c06bff',virus:'#ff6b9d'};
 function matchBurst(cells){
   if(!cells||!cells.length)return;
+  if(document.body.classList.contains('perf-lite'))return;
   const els=cells.map(i=>document.querySelector('.tile[data-i="'+i+'"]')).filter(Boolean);
   if(!els.length)return;
   let cx=0,cy=0;
@@ -2094,7 +2157,7 @@ function matchBurst(cells){
   const power=cells.length;
   const colors=cells.map(i=>{const t=B.board[i];return TILE_FX_COLOR[(t&&t.type)||'red']||'#ffd166';});
   const n=Math.min(42,8+power*5);
-  for(let k=0;k<n;k++){
+  for(let k=0;k<Math.min(n,12);k++){
     const ang=Math.random()*Math.PI*2, dist=36+Math.random()*(54+power*14);
     const b=document.createElement('span'); b.className='fx-bit';
     b.style.left=cx+'px'; b.style.top=cy+'px';
@@ -2113,7 +2176,7 @@ function matchBurst(cells){
     document.body.appendChild(r); setTimeout(()=>r.remove(),760);
   }
   if(power>=5){
-    const fl=document.createElement('div'); fl.className='fx-flash'; document.body.appendChild(fl); setTimeout(()=>fl.remove(),480);
+    if(!document.body.classList.contains('perf-lite')){const fl=document.createElement('div'); fl.className='fx-flash'; document.body.appendChild(fl); setTimeout(()=>fl.remove(),480);}
     const sc=document.querySelector('#screenBattle');
     if(sc){sc.classList.remove('shake-big');void sc.offsetWidth;sc.classList.add('shake-big');setTimeout(()=>sc.classList.remove('shake-big'),430);}
   }
@@ -2159,7 +2222,7 @@ function damageEnemy(amount,ignoreArmor){
   const toClone=B.enemy.cloneHp>0;
   if(toClone)B.enemy.cloneHp=Math.max(0,B.enemy.cloneHp-dmg);
   else B.enemy.hp=Math.max(0,B.enemy.hp-dmg);
-  floatDamage(dmg,$('#enemyHp'),null,undefined,crit);
+  floatDamage(dmg,toClone?$('#cloneHp'):$('#enemyHp'),'#ffd166',undefined,crit);
   const hitArt=toClone?$('#cloneArt'):$('#virusArt');
   if(hitArt){hitArt.classList.remove('hit');void hitArt.offsetWidth;hitArt.classList.add('hit');setTimeout(()=>hitArt.classList.remove('hit'),340);}
   setVirusMood('hurt',350);
@@ -2172,7 +2235,7 @@ function damageEnemy(amount,ignoreArmor){
 function healPlayer(amount){
   const total=amount+((S.nika&&S.nika.regen)?S.nika.regen*2:0);
   const before=B.player.hp; B.player.hp=Math.min(B.player.maxHp,B.player.hp+total);
-  if(B.player.hp>before){setNikaMood('happy',600);floatDamage(Math.min(total,B.player.maxHp-before),$('#battleHp'),'#ffd166','+');sfx('heal');}
+  if(B.player.hp>before){setNikaMood('happy',600);floatDamage(Math.min(total,B.player.maxHp-before),$('#battleHp'),'#8ef07a','+');sfx('heal');}
   updateHud();
 }
 function clearVirus(n){
@@ -2271,7 +2334,7 @@ async function enemyAttack(mult,clone){
   dmg=Math.max(1,dmg);
   let absorbed=0;
   if(B.player.shield>0){const cap=Math.max(1,Math.ceil(dmg*0.4));absorbed=Math.min(B.player.shield,cap);B.player.shield-=absorbed;dmg-=absorbed;}
-  if(dmg>0){B.player.hp=Math.max(0,B.player.hp-dmg);floatDamage(dmg,$('#battleHp'),null,'-',crit);setNikaMood('hurt',600);if($('#battleStage')){$('#battleStage').classList.add('stage-shake');setTimeout(()=>$('#battleStage').classList.remove('stage-shake'),300);}const stage=$('#battleStage');if(stage){const v=document.createElement('div');v.className='hit-vignette';stage.appendChild(v);setTimeout(()=>v.remove(),500);}}
+  if(dmg>0){B.player.hp=Math.max(0,B.player.hp-dmg);floatDamage(dmg,$('#battleHp'),'#ff8f8f','-',crit);setNikaMood('hurt',600);if($('#battleStage')){$('#battleStage').classList.add('stage-shake');setTimeout(()=>$('#battleStage').classList.remove('stage-shake'),300);}const stage=$('#battleStage');if(stage){const v=document.createElement('div');v.className='hit-vignette';stage.appendChild(v);setTimeout(()=>v.remove(),500);}}
   const ep=$('#enemyPanel'); if(ep){ep.classList.add('attacking');setTimeout(()=>ep.classList.remove('attacking'),380);}
   const art=$('#virusArt'); if(art){art.classList.add('lunge');setTimeout(()=>art.classList.remove('lunge'),430);}
   const ca=$('#cloneArt'); if(ca&&B.enemy.cloneHp>0){ca.classList.add('lunge');setTimeout(()=>ca.classList.remove('lunge'),430);}
@@ -2339,6 +2402,7 @@ function splitEnemy(){
   if(art&&clone){
     clone.innerHTML=art.innerHTML+'<span class="clone-tag">КЛОН</span>';
     clone.className='virus-art clone-art'+(e.boss?' boss':'')+(B.bossArt?' has-boss-art':'');
+    clone.style.setProperty('--strain-hue',art.style.getPropertyValue('--strain-hue')||'0deg');
     clone.classList.remove('hidden');
     if(B.bossArt){const ci=clone.querySelector('.virus-img');if(ci)ci.style.display='block';clone.classList.add('has-3d');}
     else startVirusAnim(clone,B.virusKey||'magenta',8);
@@ -2351,7 +2415,7 @@ function explodeEnemy(){
   const e=B.enemy; if(!e||e.hp<=0)return;
   const raw=Math.round(e.attack*1.4); let dmg=raw,absorbed=0;
   if(B.player.shield>0){const cap=Math.ceil(raw*0.4);absorbed=Math.min(B.player.shield,cap);B.player.shield-=absorbed;dmg-=absorbed;}
-  if(dmg>0){B.player.hp=Math.max(0,B.player.hp-dmg);floatDamage(dmg,$('#battleHp'),null,'-',false);setNikaMood('hurt',700);const stage=$('#battleStage');if(stage){const v=document.createElement('div');v.className='hit-vignette';stage.appendChild(v);setTimeout(()=>v.remove(),500);}}
+  if(dmg>0){B.player.hp=Math.max(0,B.player.hp-dmg);floatDamage(dmg,$('#battleHp'),'#ff8f8f','-',false);setNikaMood('hurt',700);const stage=$('#battleStage');if(stage){const v=document.createElement('div');v.className='hit-vignette';stage.appendChild(v);setTimeout(()=>v.remove(),500);}}
   showBossBanner('ВЗРЫВ! Ника −'+dmg+(absorbed?' (щит '+absorbed+')':''));
   sfx('enemy');vibrate([30,50,30]);if($('#battleStage')){$('#battleStage').classList.add('stage-shake');setTimeout(()=>$('#battleStage').classList.remove('stage-shake'),320);}
 }
@@ -2539,7 +2603,7 @@ function updateHud(){
     if(wasHidden===classicBoss)setTimeout(resizeBoard,60);
   }
   $('#turnsText').textContent=B.moves; $('#bombCount').textContent=S.bombs; $('#bombBtn').disabled=S.bombs<=0;
-  $('#battleCoins').textContent=S.coins;
+  $('#battleCoins').textContent=S.coins; $('#battleShards').textContent=S.shards;
   const cards=$$('#heroDock .hero-card');
   cards.forEach(el=>{const c=el.dataset.color;const ch=B.charge[c]||0;const bar=el.querySelector('.bar i');if(bar)bar.style.width=ch+'%';el.classList.toggle('ready',ch>=100);el.classList.toggle('stolen',B.stolenColor===c);const lab=el.parentElement&&el.parentElement.querySelector('.hero-label');if(lab){const role=lab.dataset.role||'';lab.textContent=ch>=100?'ГОТОВО':role+' · '+ch+'%';lab.classList.toggle('ready',ch>=100);}});
   const base=B.player.hp<=25?'critical':B.player.hp<=50?'worried':'normal';
@@ -2608,7 +2672,7 @@ function startBattle(level,opts){
   const levelName=level?level.chapterName+' · '+level.index:'Тренировка';
   $('#battleTitle').textContent=levelName;
   $('#battleSub').textContent=B.tutorial?'Тренировочный вирус':((B.goal==='survive'?'Выжить '+B.goalTurns+' ходов · ':'')+level.enemy+' · '+(level.mods||[level.type]).map(t=>TRAIT_NAMES[t]||t).join(' + '));
-  $('#battleCoins').textContent=S.coins;
+  $('#battleCoins').textContent=S.coins; $('#battleShards').textContent=S.shards;
   showScreen('battle');
   updateHud(); renderBoard(); setTimeout(resizeBoard,50);
   if(!S.hintChargeSeen&&!B.tutorial){S.hintChargeSeen=true;persist();setTimeout(()=>toast('Собирай тройки цвета — так заряжается ульта. Нажми на круг, когда он заполнится.'),900);}
@@ -2781,10 +2845,14 @@ async function continueBattle(kind){
   $('#resultModal').classList.add('hidden'); setNikaMood('normal'); setVirusMood('angry'); updateHud(); renderBoard(); showScreen('battle'); if(!hasMove())shuffleBoard(); toast('Продолжение: Ника +40 HP');
 }
 function exitBattle(){
+  try{stopVirusAnim($('#virusArt'));stopVirusAnim($('#cloneArt'));}catch(e){}
   $('#resultModal').classList.add('hidden'); $('#pauseModal').classList.add('hidden'); B.paused=false; B.busy=false; showScreen('map');
 }
-function pauseBattle(){if(B.screen!=='battle')return;B.paused=true;$('#pauseModal').classList.remove('hidden');}
-function resumeBattle(){B.paused=false;$('#pauseModal').classList.add('hidden');}
+function pauseBattle(){
+  try{stopVirusAnim($('#virusArt'));stopVirusAnim($('#cloneArt'));}catch(e){}
+  if(B.screen!=='battle')return;B.paused=true;$('#pauseModal').classList.remove('hidden');
+}
+function resumeBattle(){try{setVirusArt(B.level);}catch(e){}B.paused=false;$('#pauseModal').classList.add('hidden');}
 
 /* ===================== TUTORIAL ===================== */
 const TUTORIAL_STEPS=[
@@ -3176,17 +3244,15 @@ function renderHeroes(){
   const el=$('#heroList'); if(!el)return;
   el.innerHTML=HERO_ORDER.map(id=>{
     const h=HEROES[id], unlocked=S.unlockedHeroes.includes(id), st=S.heroes[id], inTeam=S.team.includes(id);
-    const upCost=Math.round(120*Math.pow(1.55,st.level-1)); const tierCost=15*(st.tier+1);
-    const lvlMax=st.level>=10, tierMax=st.tier>=5;
+    const upCost=Math.round(120*Math.pow(1.55,st.level-1));
+    const lvlMax=st.level>=10;
     const bNow=heroBase(id), uNow=heroUlt(id);
-    const bNext=heroBaseAt(id,Math.min(10,st.level+1),st.tier), uNext=heroUltAt(id,Math.min(10,st.level+1),st.tier);
-    const bTal=heroBaseAt(id,st.level,Math.min(5,st.tier+1)), uTal=heroUltAt(id,st.level,Math.min(5,st.tier+1));
+    const bNext=heroBaseAt(id,Math.min(10,st.level+1),0), uNext=heroUltAt(id,Math.min(10,st.level+1),0);
     const lvlLabel=lvlMax?'Максимальный уровень':'Уровень '+st.level+'→'+(st.level+1)+' · +'+(bNext-bNow)+' удар · '+upCost+' 💰';
-    const talLabel=tierMax?'Максимальный талант':'Талант '+st.tier+'→'+(st.tier+1)+' · +'+(bTal-bNow)+' удар · '+tierCost+' <span class="star-ico"></span>';
     return '<div class="hero-big '+(unlocked?'':'locked')+' '+(inTeam?'in-team':'')+'">'
       +'<div class="hero-big-head"><span class="hero-icon" style="--c:'+h.color+'">'+heroIconImg(id)+'</span><div class="hinfo"><b>'+h.name+'</b><small>'+h.role+' · '+h.passive+'</small></div><span class="hero-lvl">'+(unlocked?'Ур. '+st.level:'🔒')+'</span></div>'
-      +'<div class="hero-stats"><span>Удар '+bNow+'</span><span>Ульта '+uNow+'</span><span>Талант '+st.tier+'</span></div>'
-      +(unlocked?'<div class="hero-actions"><button class="btn btn-ghost" '+(inTeam?'disabled':'')+' onclick="toggleTeam(\''+id+'\')">'+(inTeam?'Уже в твоей команде':'Взять в команду')+'</button><button class="btn btn-primary" onclick="upgradeHero(\''+id+'\')" '+(S.coins<upCost||lvlMax?'disabled':'')+' title="Удар +'+(bNext-bNow)+', ульта +'+(uNext-uNow)+'">'+lvlLabel+'</button><button class="btn btn-warm" onclick="upgradeTier(\''+id+'\')" '+(S.shards<tierCost||tierMax?'disabled':'')+' title="Удар +'+(bTal-bNow)+', ульта +'+(uTal-uNow)+'">'+talLabel+'</button></div>':'<div class="hero-actions"><button class="btn btn-ghost" disabled>Откроется после босса главы '+(id==='yellow'?1:2)+'</button></div>')
+      +'<div class="hero-stats"><span>Удар '+bNow+'</span><span>Ульта '+uNow+'</span></div>'
+      +(unlocked?'<div class="hero-actions"><button class="btn btn-ghost" '+(inTeam?'disabled':'')+' onclick="toggleTeam(\''+id+'\')">'+(inTeam?'Уже в твоей команде':'Взять в команду')+'</button><button class="btn btn-primary" onclick="upgradeHero(\''+id+'\')" '+(S.coins<upCost||lvlMax?'disabled':'')+' title="Удар +'+(bNext-bNow)+', ульта +'+(uNext-uNow)+'">'+lvlLabel+'</button></div>':'<div class="hero-actions"><button class="btn btn-ghost" disabled>Откроется после босса главы '+(id==='yellow'?1:2)+'</button></div>')
       +'</div>';
   }).join('');
   renderNikaCard();
@@ -3203,12 +3269,7 @@ function upgradeHero(id){
   if(S.coins<cost){toast('Недостаточно монет');return;}
   S.coins-=cost; st.level++; persist(); renderHeroes(); renderAll(); toast(HEROES[id].name+': уровень '+st.level);
 }
-function upgradeTier(id){
-  const st=S.heroes[id]; if(st.tier>=5){toast('Максимальный тир');return;}
-  const cost=15*(st.tier+1);
-  if(S.shards<cost){toast('Недостаточно осколков');return;}
-  S.shards-=cost; st.tier++; persist(); renderHeroes(); renderAll(); toast(HEROES[id].name+': способность '+st.tier);
-}
+function upgradeTier(){toast('Улучшения героев — только за монеты');}
 
 /* ===================== SHOP / DAILY / SETTINGS ===================== */
 function renderShop(){
@@ -3251,13 +3312,14 @@ function renderSettings(){
   el.innerHTML='<div class="setting-row"><div>Музыка<small>фоновая музыка</small></div><div class="toggle '+(S.settings.music?'on':'')+'" onclick="toggleSetting(\'music\')"></div></div>'
     +'<div class="setting-row"><div>Звуки<small>удары, лечение, ульты</small></div><div class="toggle '+(S.settings.sfx?'on':'')+'" onclick="toggleSetting(\'sfx\')"></div></div>'
     +'<div class="setting-row"><div>Вибрация<small>на мобильном</small></div><div class="toggle '+(S.settings.vibe?'on':'')+'" onclick="toggleSetting(\'vibe\')"></div></div>'
+    +'<div class="setting-row"><div>Режим экономии<small>слабый телефон: меньше эффектов</small></div><div class="toggle '+(S.settings.perfLite?'on':'')+'" onclick="toggleSetting(\'perfLite\')"></div></div>'
     +'<div class="setting-row"><div>Громкость музыки</div><input type="range" min="0" max="100" value="'+Math.round(S.settings.musicVolume*100)+'" onchange="setVolume(\'music\',this.value)"></div>'
     +'<div class="setting-row"><div>Громкость звуков</div><input type="range" min="0" max="100" value="'+Math.round(S.settings.sfxVolume*100)+'" onchange="setVolume(\'sfx\',this.value)"></div>'
     +'<div class="setting-row" style="display:block;color:#8fa1b8;font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92));line-height:1.5">Музыка: Kevin MacLeod (incompetech.com), CC BY 4.0. Звуки: Kenney.nl, CC0.</div>'
     +'<div class="setting-row"><div>Обучение<small>пройти заново</small></div><button class="btn btn-ghost" onclick="startTutorial()">Начать</button></div>'
     +'<div class="setting-row"><div>Сбросить прогресс<small>монеты, герои, уровни</small></div><button class="btn btn-danger" onclick="confirmReset()">Сбросить</button></div>';
 }
-function toggleSetting(k){S.settings[k]=!S.settings[k];persist();renderSettings();if(k==='music'){if(S.settings.music)startMusic();else stopMusic();}}
+function toggleSetting(k){S.settings[k]=!S.settings[k];persist();renderSettings();if(k==='perfLite')applyPerfMode();if(k==='music'){if(S.settings.music)startMusic();else stopMusic();}}
 function setVolume(k,v){S.settings[k+'Volume']=clamp(Number(v)/100,0,1);persist();applyVolumes();}
 function confirmReset(){showConfirm('Сбросить прогресс?','Это удалит монеты, героев и пройденные уровни. Точно?',resetProgress);}
 async function resetProgress(){
@@ -3270,8 +3332,10 @@ function showConfirm(title,text,onYes){$('#confirmTitle').textContent=title;$('#
 function hideModal(id){$('#'+id).classList.add('hidden');}
 
 /* ===================== SCREENS / RENDER ===================== */
+function applyPerfMode(){document.body.classList.toggle('perf-lite',!!(S.settings&&S.settings.perfLite));}
 function showScreen(name){
   if(B.screen==='battle'&&name!=='battle'&&B.enemy&&B.enemy.hp>0&&!B.result){/* leave battle without result */ B.paused=true;}
+  applyPerfMode();
   B.screen=name;
   $$('.screen').forEach(s=>s.classList.add('hidden'));
   const el=$('#screen'+name.charAt(0).toUpperCase()+name.slice(1));
@@ -3306,7 +3370,7 @@ function renderMap(){
       const extra=(l.boss?'boss ':'')+(l.classic?'classic ':'');
       return '<button class="node '+extra+cls+'" onclick="startLevel('+l.id+')" '+(l.id>S.cleared+1?'disabled':'')+'>'+(l.boss?'☣':l.classic?'🧩':l.id)+'<small>'+(stars?'★'.repeat(stars):'')+'</small></button>';
     }).join('');
-    const chHero=ch.reward?HEROES[ch.reward].name:'осколки';
+    const chHero=ch.reward?HEROES[ch.reward].name:'<span class="star-ico" role="img" aria-label="осколки" title="осколки"></span>';
     return '<div class="chapter '+(locked?'locked':'')+'">'
       +'<div class="chapter-head"><div><div class="chapter-num">Глава '+ch.id+'</div><div class="chapter-name">'+ch.name+'</div></div><div class="chapter-tags"><span class="virus-tag">'+TYPE_NAMES[ch.type]+'</span><span class="skill-tag">'+ch.skill+'</span></div></div>'
       +'<div class="nodes">'+nodes+'</div>'
@@ -3322,7 +3386,7 @@ function renderMap(){
 }
 function renderAll(){
   const set=(id,v)=>{const el=$('#'+id);if(el)el.textContent=v;};
-  set('mapCoins',S.coins);set('mapShards',S.shards);set('heroCoins',S.coins);set('heroShards',S.shards);set('shopCoins',S.coins);set('shopShards',S.shards);set('battleCoins',S.coins);
+  set('mapCoins',S.coins);set('mapShards',S.shards);set('heroCoins',S.coins);set('heroShards',S.shards);set('shopCoins',S.coins);set('shopShards',S.shards);set('battleCoins',S.coins);set('battleShards',S.shards);
   renderAll._t=Date.now();
   updateNavBadges();
 }
@@ -3331,8 +3395,7 @@ function canUpgradeAny(){
     if(S.unlockedHeroes.indexOf(id)<0)return false;
     var st=S.heroes[id]; if(!st)return false;
     var up=Math.round(120*Math.pow(1.55,st.level-1));
-    var tier=15*(st.tier+1);
-    return S.coins>=up || S.shards>=tier;
+    return S.coins>=up;
   });
 }
 function updateNavBadges(){
@@ -3389,6 +3452,7 @@ function init(){
   renderHeroes();
   renderShop();
   renderSettings();
+  applyPerfMode();
   Stats.startSession();
   vkInit().then(()=>setTimeout(initVKBanner,500)).catch(()=>{});
   maybeAutoStartNewbie(firstEver);
@@ -3573,7 +3637,7 @@ body.bright #screenBattle .battle-top .level-name span::before{content:'· ';opa
 body.bright #screenBattle .enemy-bar-row{gap:5px}
 body.bright #screenBattle .enemy-bar-row #cloneHpText{font-size:calc(var(--bfs) - 4px)!important}
 body.bright #screenBattle .clone-label{font-size:calc(12px * var(--fs,0.92));letter-spacing:.04em}
-body.bright #screenBattle .clone-tag{display:none}
+body.bright #screenBattle .clone-tag{display:block;top:2px}
 
 #battleEditorBar{position:absolute!important;z-index:999!important;left:12px!important;right:auto!important;top:10px!important;width:calc(100% - 36px)!important}
 #battleEditorMini{position:absolute!important;z-index:999!important;right:12px!important;top:10px!important}
@@ -3886,10 +3950,12 @@ var BE_toastHome = BE_toastBox ? BE_toastBox.parentNode : null;
 function beMountHints() {
   var bar = document.getElementById('battleHintBar');
   if (!bar) return;
-  ['tutorialBubble', 'infectHint', 'toastBox'].forEach(function (id) {
+  ['tutorialBubble'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el && el.parentNode !== bar) bar.appendChild(el);
   });
+  var tw=$('#boardWrap'), tb=$('#toastBox'); if(tw&&tb&&tb.parentNode!==tw) tw.appendChild(tb);
+  var ih=$('#infectHint'); if(tw&&ih&&ih.parentNode!==tw) tw.appendChild(ih);
 }
 var BE_showScreen0 = showScreen;
 window.showScreen = function (name) {
