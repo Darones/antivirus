@@ -308,6 +308,7 @@ button{font-family:inherit}
 #screenBattle .battle-top .level-name b{font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92))}
 #screenBattle .battle-top .level-name span{font-size:calc(max(13px, calc(8px * 1.15)) * var(--fs,0.92))}
 #screenBattle .battle-stage{height:190px}
+@media(max-width:400px){body.bigfont #screenBattle.tut-on .battle-stage{height:134px}}
 #screenBattle .stage-nika{left:7px;top:6px;width:104px;gap:2px}
 #screenBattle .stage-nika .nika-face{width:44px;height:44px}
 #screenBattle .stage-nika-info{padding:3px 5px;border-radius:8px}
@@ -1008,13 +1009,15 @@ body.bright #screenBattle>.tutorial-bubble,
 body.bright #screenBattle>.tutorial-bubble.ult-step{min-height:94px;position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important;z-index:30!important;width:auto!important}
 
 .battle-hint-bar{position:relative;flex:0 0 auto;height:0;min-height:0;display:flex;align-items:stretch;z-index:35;margin:0;padding:0;overflow:hidden}
-#battleHintBar.has-tutorial{height:max(96px,calc(46px + 52px * var(--fs,0.92)))}
-#battleHintBar .tutorial-bubble{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:8px 11px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'top act' 'text text';align-items:center;column-gap:8px;row-gap:2px;box-sizing:border-box}
+#battleHintBar.has-tutorial{height:96px}
+#battleHintBar .tutorial-bubble{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:8px 11px;border-radius:14px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'top act' 'text text';align-items:center;column-gap:8px;row-gap:2px;box-sizing:border-box}
 #battleHintBar .tutorial-bubble .tb-top{grid-area:top;font-size:calc(13px * var(--fs,0.92))}
+#battleHintBar .tutorial-bubble #tutorialProgress{white-space:nowrap;flex:0 0 auto}
+#battleHintBar .tutorial-bubble .tb-actions .tb-skip{flex:0 0 auto;white-space:nowrap}
 #battleHintBar .tutorial-bubble p{grid-area:text;font-size:calc(20px * var(--fs,0.92));line-height:1.28}
 #battleHintBar .tutorial-bubble .tb-actions{grid-area:act;justify-content:flex-end}
 #battleHintBar .tutorial-bubble .tb-actions .tb-skip{font-size:calc(13px * var(--fs,0.92))}
-#screenBattle #toastBox{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(100% + 6px)!important;transform:translateX(-50%)!important;width:min(92%,420px);max-width:100%;max-height:none;margin:0;text-align:center;z-index:60;pointer-events:none;white-space:normal;overflow:visible;text-overflow:clip;font-size:calc(18px * var(--fs,0.92));line-height:1.3;padding:8px 12px;border-radius:14px;background:rgba(4,18,26,.96);border:1px solid var(--line);color:#eaf6ff}
+#screenBattle #toastBox{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(100% + 6px)!important;transform:translateX(-50%)!important;width:min(92%,420px);max-width:100%;max-height:none;margin:0;text-align:center;z-index:60;pointer-events:none;white-space:normal;overflow:visible;text-overflow:clip;font-size:calc(17px * var(--fs,0.92));line-height:1.28;padding:5px 10px;border-radius:14px;background:rgba(4,18,26,.96);border:1px solid var(--line);color:#eaf6ff}
 #screenBattle.tut-on #toastBox,#screenBattle.tut-on .infect-hint{bottom:calc(100% + 6px + 96px + 8px)!important}
 #screenBattle .infect-hint{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(100% + 6px)!important;transform:translateX(-50%)!important;width:min(92%,420px);max-width:none;z-index:58;text-align:center;font-size:calc(16px * var(--fs,0.92));padding:8px 10px}
 #screenBattle .infect-hint b{font-size:calc(15px * var(--fs,0.92))}
@@ -1406,9 +1409,24 @@ function _toastPump(){
   const ms=(typeof B!=='undefined'&&B&&B.screen==='battle')?3400:1800;
   toast._t=setTimeout(_toastPump,ms);
 }
+function splitToast(msg){
+  const s=String(msg);
+  const lim=document.body.classList.contains('bigfont')?54:78;
+  if(!(typeof B!=='undefined'&&B&&B.screen==='battle')||s.length<=lim)return [s];
+  let cut=-1;
+  for(let i=45;i>=35;i--){if(s.charAt(i)===' '){cut=i;break;}}
+  if(cut<0){for(let i=46;i<s.length-1;i++){if(s.charAt(i)===' '){cut=i;break;}}}
+  if(cut<0)return [s];
+  const a=s.slice(0,cut).trim(), b=s.slice(cut+1).trim();
+  if(!a||!b)return [s];
+  return [a,b];
+}
 function toast(msg){
-  if(_toastQ.length>=3)_toastQ.shift();
-  _toastQ.push(msg);
+  const parts=splitToast(msg);
+  for(let i=0;i<parts.length;i++){
+    if(_toastQ.length>=3)_toastQ.shift();
+    _toastQ.push(parts[i]);
+  }
   if(!_toastBusy)_toastPump();
 }
 
@@ -1592,6 +1610,7 @@ function freshSave(){
     heroes:{red:{level:1,tier:0},green:{level:1,tier:0},blue:{level:1,tier:0},yellow:{level:1,tier:0},purple:{level:1,tier:0}},
     stars:{}, cleared:0, totalWins:0,
     tutorialDone:false, storySeen:{}, seenBosses:{},
+    hintChargeSeen:false,
     nika:{hp:0,regen:0,shield:0},
     purchases:{remove_ads:false},
     settings:{music:true,sfx:true,vibe:true,musicVolume:.20,sfxVolume:1,perfLite:false},
@@ -1612,7 +1631,7 @@ function normalize(raw){
   s.cleared=clamp(raw.cleared,0,100); s.totalWins=clamp(raw.totalWins,0,99999);
   const nk=raw.nika||{};
   s.nika={hp:clamp(nk.hp,0,10),regen:clamp(nk.regen,0,10),shield:clamp(nk.shield,0,10)};
-  s.tutorialDone=raw.tutorialDone===true; s.importedOld=raw.importedOld===true;
+  s.tutorialDone=raw.tutorialDone===true; s.importedOld=raw.importedOld===true; s.hintChargeSeen=raw.hintChargeSeen===true;
   if(Array.isArray(raw.team)&&raw.team.length===3&&raw.team.every(id=>HEROES[id])) s.team=raw.team.slice();
   if(Array.isArray(raw.unlockedHeroes)) s.unlockedHeroes=[...new Set(['red','green','blue',...raw.unlockedHeroes.filter(id=>HEROES[id])])];
   for(const id of HERO_ORDER){const h=raw.heroes&&raw.heroes[id];if(h){s.heroes[id].level=clamp(h.level,1,10);s.heroes[id].tier=clamp(h.tier,0,5);if(h.tierArchive!=null)s.heroes[id].tierArchive=clamp(h.tierArchive,0,5);}}
@@ -1728,7 +1747,7 @@ let cloudSaveTimer=null;
 async function vkCloudSave(){
   if(!vkReady) return;
   try{
-    const data={v:S.v,coins:S.coins,bombs:S.bombs,shards:S.shards,team:S.team,unlockedHeroes:S.unlockedHeroes,heroes:S.heroes,stars:S.stars,cleared:S.cleared,totalWins:S.totalWins,tutorialDone:S.tutorialDone,storySeen:S.storySeen,seenBosses:S.seenBosses,nika:S.nika,purchases:S.purchases,settings:S.settings,daily:S.daily,legacyRefund:S.legacyRefund||0,importedOld:true};
+    const data={v:S.v,coins:S.coins,bombs:S.bombs,shards:S.shards,team:S.team,unlockedHeroes:S.unlockedHeroes,heroes:S.heroes,stars:S.stars,cleared:S.cleared,totalWins:S.totalWins,tutorialDone:S.tutorialDone,storySeen:S.storySeen,seenBosses:S.seenBosses,nika:S.nika,purchases:S.purchases,settings:S.settings,daily:S.daily,legacyRefund:S.legacyRefund||0,hintChargeSeen:S.hintChargeSeen===true,importedOld:true};
     await Promise.race([window.vkBridge.send('VKWebAppStorageSet',{key:CLOUD_KEY,value:JSON.stringify(data)}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),2500))]);
     setCloud('сохранено');
   }catch(e){setCloud('ошибка');}
@@ -2216,7 +2235,7 @@ function addCharge(id,amount){
 }
 function damageEnemy(amount,ignoreArmor){
   let dmg=amount;
-  if(B.enemy.ghostPhase&&!ignoreArmor){toast('Призрак бесплотен — нужна ульта');floatDamage(0,$('#enemyHp'),'#9fc0d0');return;}
+  if(B.enemy.ghostPhase&&!ignoreArmor){toast('Призрак бесплотен — нужна ульта');return;}
   if(!ignoreArmor&&B.enemy.armor>0)dmg=Math.max(1,dmg-B.enemy.armor);
   if(B.enemy.type==='ghost'&&!ignoreArmor)dmg=Math.max(1,Math.round(dmg*0.5));
   const crit=!B.tutorial&&Math.random()<0.1;
@@ -3675,6 +3694,7 @@ function beApplyFont(v) {
   if (v < 0.8) v = 0.8;
   if (v > 1.8) v = 1.8;
   document.documentElement.style.setProperty('--fs', v.toFixed(3));
+  document.body.classList.toggle('bigfont',(parseFloat(v)||0)>=1.45);
   const pct = Math.round(v * 100) + '%';
   const a = document.getElementById('fontPct'); if (a) a.textContent = pct;
   const b = document.getElementById('beFs'); if (b) b.textContent = pct;
