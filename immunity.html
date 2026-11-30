@@ -1500,6 +1500,7 @@ function makeLevels(){
   for(const ch of CHAPTERS){
     for(let i=1;i<=10;i++){
       const boss=i===10;
+      const firstBoss=boss&&ch.id===1;
       const tier=boss?3:(i<=3?0:(i<=6?1:2));
       const early=id<=3;
       const targetTurns=(id<=3?9:(id<=6?11:13))+(id-1)*0.10+(boss?3:0);
@@ -1518,14 +1519,14 @@ function makeLevels(){
         tier, strain, mods,
         name: boss?ch.boss:ch.name+' · '+i,
         enemy: boss?ch.boss:(/вирус$/i.test(strain)?strain:strain+' вирус'),
-        hp, targetTurns:Math.round(targetTurns),
+        hp: firstBoss?290:hp, targetTurns:Math.round(targetTurns),
         armor: Math.floor((ch.id-1)/2)+(boss?1:0),
-        attack: atk, counter: 2,
+        attack: firstBoss?21:atk, counter: firstBoss?3:2,
         goal: (i===3&&ch.id%2===0)?'survive':'kill',
         goalTurns: 9+ch.id,
         classicTarget:0, classicMoves:0, skill: ch.skill,
         reward:{coins:30+ch.id*18+i*10+(boss?150:0),shards:boss?40:5},
-        par: Math.round(targetTurns*0.72)
+        par: firstBoss?16:Math.round(targetTurns*0.72)
       });
     }
   }
@@ -2383,7 +2384,10 @@ function bossPhaseCheck(){
 }
 function applyVirusSkill(type,phase){
   const lvl=B.level;
-  if(type==='bronze'){B.enemy.armor+=1;spawnVirus(2);}
+  if(type==='bronze'){
+    if(!(B.enemy.boss&&B.level&&B.level.chapter===1)||B.enemy.armor<2)B.enemy.armor+=1;
+    spawnVirus(2);
+  }
   else if(type==='splitter'){spawnVirus(2);B.enemy.attack+=1;}
   else if(type==='regen'){B.enemy.hp=Math.min(B.enemy.maxHp,B.enemy.hp+Math.round(B.enemy.maxHp*0.05));spawnVirus(1);}
   else if(type==='explosive'){spawnVirus(2);B.enemy.attack+=1;}
@@ -2450,7 +2454,9 @@ function showBossIntro(level){
   const el=$('#bossIntro'); if(!el)return;
   const nameEl=$('#biName'), trEl=$('#biTraits');
   if(nameEl)nameEl.textContent=level.enemy;
-  if(trEl)trEl.textContent=(level.mods||[level.type]).map(t=>TRAIT_NAMES[t]||t).join(' · ');
+  if(trEl)trEl.textContent=(level.chapter===1&&level.boss)
+    ?'броня · щит до удара · ульта пробивает броню'
+    :(level.mods||[level.type]).map(t=>TRAIT_NAMES[t]||t).join(' · ');
   el.classList.remove('hidden');
   clearTimeout(showBossIntro._t);
   showBossIntro._t=setTimeout(()=>el.classList.add('hidden'),3000);
@@ -2606,7 +2612,7 @@ function startBattle(level,opts){
   showScreen('battle');
   updateHud(); renderBoard(); setTimeout(resizeBoard,50);
   if(!S.hintChargeSeen&&!B.tutorial){S.hintChargeSeen=true;persist();setTimeout(()=>toast('Собирай тройки цвета — так заряжается ульта. Нажми на круг, когда он заполнится.'),900);}
-  if(!B.tutorial&&B.enemy&&B.enemy.armor>0){setTimeout(()=>toast('У вируса броня '+B.enemy.armor+': удары слабее. Ульта Т-киллера пробивает броню.'),2800);}
+  if(!B.tutorial&&B.enemy&&B.enemy.armor>0){setTimeout(()=>toast('У вируса броня '+B.enemy.armor+': удары слабее. Ульта Т-киллера пробивает броню. Щит Антитела ставь до удара.'),2800);}
   if(!B.tutorial&&!hasMove())shuffleBoard();
   if(B.tutorial){showTutorialStep(0);}
   else{Stats.track('level_start',{level:level.id,mode:'battle',boss:!!level.boss});Stats.track('battle_start',{level:level.id,boss:!!level.boss,enemy:level.type});if(level.boss)showBossIntro(level);}
