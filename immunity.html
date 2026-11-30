@@ -1641,6 +1641,9 @@ function normalize(raw){
 }
 function mergeSave(a,b){
   if(!b) return a;
+  var cloudIds=Object.keys((b&&b.heroes)||{}), cloudRefund=0;
+  for(var ci=0;ci<cloudIds.length;ci++){var cid=cloudIds[ci];var ch=b.heroes[cid], lh=(a&&a.heroes)?a.heroes[cid]:null;if(!ch)continue;var ct=Math.max(0,Math.min(5,ch.tier|0));var already=lh&&(lh.tierArchive|0)>0;if(ct>0&&!already){cloudRefund+=15*ct*(ct+1)/2;if(lh){lh.tierArchive=ct;}else{(a.heroes=a.heroes||{})[cid]={level:ch.level||1,tier:0,tierArchive:ct};}}}
+  if(cloudRefund>0){a.shards=Math.max(0,Math.min(9999,(a.shards||0)+cloudRefund));a.legacyRefund=(a.legacyRefund||0)+cloudRefund;}
   const out=Object.assign({},a);
   out.coins=Math.max(a.coins,b.coins||0); out.bombs=Math.max(a.bombs,b.bombs||0); out.shards=Math.max(a.shards,b.shards||0);
   out.cleared=Math.max(a.cleared,b.cleared||0);
@@ -3334,6 +3337,7 @@ function hideModal(id){$('#'+id).classList.add('hidden');}
 /* ===================== SCREENS / RENDER ===================== */
 function applyPerfMode(){document.body.classList.toggle('perf-lite',!!(S.settings&&S.settings.perfLite));}
 function showScreen(name){
+  if(name!=='battle'){try{stopVirusAnim($('#virusArt'));stopVirusAnim($('#cloneArt'));}catch(e){}}
   if(B.screen==='battle'&&name!=='battle'&&B.enemy&&B.enemy.hp>0&&!B.result){/* leave battle without result */ B.paused=true;}
   applyPerfMode();
   B.screen=name;
