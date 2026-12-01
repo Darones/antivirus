@@ -3500,8 +3500,9 @@ function preloadTileArt(){
 function fitApp(){
   const vw=window.innerWidth, vh=window.innerHeight;
   let sc=1;
-  if(vw>=700) sc=Math.min(1,Math.max(0.62,vh/1150));
+  if(vw>=700) sc=Math.min(1.25,Math.max(1,vh/820));
   document.documentElement.style.setProperty('--ui-scale',sc.toFixed(3));
+  if(vw>=700){ try{ beApplyFont(Math.max(Number(beFont())||0.92,1.08)); }catch(e){} } else { try{ beApplyFont(Number(beFont())||0.92); }catch(e){} }
 }
 function init(){
   initMsgLayer();
