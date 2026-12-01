@@ -991,16 +991,15 @@ body.bright .hero-dock{padding:7px 0 2px;gap:7px}
   font-size:calc(13px * var(--fs,0.92));font-weight:800;letter-spacing:.02em}
 body.bright #screenBattle>.tutorial-bubble,
 body.bright #screenBattle>.tutorial-bubble.ult-step{position:absolute!important;left:8px!important;right:8px!important;top:4px!important;bottom:auto!important;margin:0!important;z-index:45!important}
-#toastBox{top:8px!important;bottom:auto!important}
-.toast{transform:translate(-50%,-12px)}
-.toast.show{transform:translate(-50%,0)}
-body.bright .infect-hint{top:8px!important;bottom:auto!important}
+#msgLayer{position:fixed;inset:0;pointer-events:none;z-index:9990}
+#msgLayer #toastBox{position:absolute;left:0;top:0;bottom:auto;right:auto;transform:translateX(-50%);width:max-content;max-width:min(92vw,440px);margin:0;padding:10px 16px;border-radius:14px;background:rgba(8,12,20,.93);border:1px solid rgba(255,255,255,.16);color:#fff;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.5);font-size:calc(16px * min(var(--fs,0.92),1.25));line-height:1.3;white-space:normal;text-overflow:clip;overflow:visible;max-height:none;pointer-events:none}
+body.bright .infect-hint{top:auto;bottom:auto}
 .stage-shake{animation:screenShake .26s ease}
 
 body.bright #screenBattle>.tutorial-bubble p{font-size:calc(20px * var(--fs,0.92));line-height:1.34}
 body.bright #screenBattle>.tutorial-bubble .tb-top{font-size:calc(13px * var(--fs,0.92))}
 body.bright #screenBattle>.tutorial-bubble .tb-actions .tb-skip{font-size:calc(14px * var(--fs,0.92))}
-#toastBox{font-size:calc(18px * var(--fs,0.92));max-width:92%;padding:9px 14px}
+/* toast typography lives in #msgLayer #toastBox */
 body.bright .infect-hint{font-size:calc(16px * var(--fs,0.92));padding:9px 11px}
 body.bright .infect-hint b{font-size:calc(15px * var(--fs,0.92))}
 body.bright .story-text{font-size:calc(19px * var(--fs,0.92));line-height:1.45}
@@ -1017,10 +1016,8 @@ body.bright #screenBattle>.tutorial-bubble.ult-step{min-height:94px;position:sta
 #battleHintBar .tutorial-bubble p{grid-area:text;font-size:calc(20px * var(--fs,0.92));line-height:1.28}
 #battleHintBar .tutorial-bubble .tb-actions{grid-area:act;justify-content:flex-end}
 #battleHintBar .tutorial-bubble .tb-actions .tb-skip{font-size:calc(13px * var(--fs,0.92))}
-#screenBattle #toastBox{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(100% + 6px)!important;transform:translateX(-50%)!important;width:min(92%,420px);max-width:100%;max-height:none;margin:0;text-align:center;z-index:60;pointer-events:none;white-space:normal;overflow:visible;text-overflow:clip;font-size:calc(17px * var(--fs,0.92));line-height:1.28;padding:5px 10px;border-radius:14px;background:rgba(4,18,26,.96);border:1px solid var(--line);color:#eaf6ff}
-#screenBattle.tut-on #toastBox,#screenBattle.tut-on .infect-hint{bottom:calc(100% + 6px + 96px + 8px)!important}
-#screenBattle .infect-hint{position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(100% + 6px)!important;transform:translateX(-50%)!important;width:min(92%,420px);max-width:none;z-index:58;text-align:center;font-size:calc(16px * var(--fs,0.92));padding:8px 10px}
-#screenBattle .infect-hint b{font-size:calc(15px * var(--fs,0.92))}
+#msgLayer .infect-hint{position:absolute;left:0;top:0;bottom:auto;right:auto;transform:translateX(-50%);width:min(92vw,440px);max-width:none;z-index:9990;text-align:center;pointer-events:auto;font-size:calc(16px * var(--fs,0.92));padding:8px 10px}
+#msgLayer .infect-hint b{font-size:calc(15px * var(--fs,0.92))}
 body.bright .story-text{font-size:calc(19px * var(--fs,0.92));line-height:1.45}
 .clone-row{margin-bottom:4px}
 
@@ -1390,6 +1387,48 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const clamp = (v,a,b) => Math.max(a, Math.min(b, Number(v)||0));
 
+function initMsgLayer(){
+  let layer=$('#msgLayer');
+  if(!layer){layer=document.createElement('div');layer.id='msgLayer';document.body.appendChild(layer);}
+  const tb=$('#toastBox'); if(tb&&tb.parentNode!==layer)layer.appendChild(tb);
+  const ih=$('#infectHint'); if(ih&&ih.parentNode!==layer)layer.appendChild(ih);
+}
+function placeToast(){
+  const layer=$('#msgLayer'); if(!layer)return;
+  const ar=$('#app')?$('#app').getBoundingClientRect():null;
+  const vh=window.innerHeight||0;
+  const inBattle=(typeof B!=='undefined'&&B&&B.screen==='battle');
+  const bd=$('#board'), br=bd?bd.getBoundingClientRect():null;
+  const tbub=$('#tutorialBubble');
+  const el=$('#toastBox');
+  if(el){
+    const th=el.offsetHeight||0;
+    let cx=ar?(ar.left+ar.width/2):((window.innerWidth||0)/2);
+    let top=(ar?ar.top:0)+10;
+    if(inBattle&&br&&br.width){
+      cx=br.left+br.width/2;
+      let anchor=br.top;
+      if(tbub&&!tbub.classList.contains('hidden')){const tr=tbub.getBoundingClientRect();if(tr.height)anchor=tr.top;}
+      top=anchor-8-th;
+    }
+    if(top<10)top=10;
+    if(vh&&top+th>vh-10)top=Math.max(10,vh-10-th);
+    el.style.left=cx+'px'; el.style.top=top+'px';
+  }
+  const ih=$('#infectHint');
+  if(ih&&!ih.classList.contains('hidden')){
+    const ihh=ih.offsetHeight||0;
+    let cx=ar?(ar.left+ar.width/2):((window.innerWidth||0)/2);
+    let top=(ar?ar.top:0)+10;
+    if(inBattle&&br&&br.width){
+      cx=br.left+br.width/2;
+      top=br.top-8-ihh;
+      if(el&&el.classList.contains('show'))top=br.top-8-(el.offsetHeight||0)-6-ihh;
+    }
+    if(top<10)top=10;
+    ih.style.left=cx+'px'; ih.style.top=top+'px';
+  }
+}
 function positionBattleHints(){
   const bar=$('#battleHintBar'); if(!bar)return;
   const b=$('#tutorialBubble');
@@ -1404,6 +1443,7 @@ function _toastPump(){
   const el=$('#toastBox'); if(!el){_toastQ.length=0;_toastBusy=false;return;}
   if(!_toastQ.length){_toastBusy=false;el.classList.remove('show');el.textContent='';return;}
   _toastBusy=true; el.textContent=_toastQ.shift(); el.classList.add('show');
+  toast._last=el.textContent; toast._lastAt=Date.now(); placeToast();
   positionBattleHints();
   clearTimeout(toast._t);
   const ms=(typeof B!=='undefined'&&B&&B.screen==='battle')?3400:1800;
@@ -1422,11 +1462,10 @@ function splitToast(msg){
   return [a,b];
 }
 function toast(msg){
-  const parts=splitToast(msg);
-  for(let i=0;i<parts.length;i++){
-    if(_toastQ.length>=3)_toastQ.shift();
-    _toastQ.push(parts[i]);
-  }
+  const txt=String(msg);
+  if(toast._last===txt&&(Date.now()-(toast._lastAt||0))<2500)return;
+  if(_toastQ.length>=3)_toastQ.shift();
+  _toastQ.push(txt);
   if(!_toastBusy)_toastPump();
 }
 
@@ -2556,6 +2595,7 @@ function showInfectHint(){
   const el=$('#infectHint'); if(!el)return;
   positionBattleHints();
   el.classList.remove('hidden');
+  placeToast();
   clearTimeout(showInfectHint._t);
   showInfectHint._t=setTimeout(()=>el.classList.add('hidden'),4200);
 }
@@ -3464,6 +3504,7 @@ function fitApp(){
   document.documentElement.style.setProperty('--ui-scale',sc.toFixed(3));
 }
 function init(){
+  initMsgLayer();
   fitApp();
   let firstEver=false;
   try{firstEver=!safeStorage.get(SAVE_KEY);}catch(e){firstEver=false;}
@@ -3490,7 +3531,7 @@ function init(){
   });
   window.addEventListener('pagehide',()=>{Stats.endSession();});
   window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible')Stats.startSession();});
-  window.addEventListener('resize',()=>{fitApp();resizeBoard();positionBattleHints();if(B.tutorial&&B.tutorialStep===2)positionTutorialArrow(B.tutorialHero);});
+  window.addEventListener('resize',()=>{fitApp();resizeBoard();positionBattleHints();placeToast();if(B.tutorial&&B.tutorialStep===2)positionTutorialArrow(B.tutorialHero);});
   document.addEventListener('pointerdown',unlockAudio,{once:true});
 }
 document.addEventListener('DOMContentLoaded',init);
@@ -3978,8 +4019,6 @@ function beMountHints() {
     var el = document.getElementById(id);
     if (el && el.parentNode !== bar) bar.appendChild(el);
   });
-  var tw=$('#boardWrap'), tb=$('#toastBox'); if(tw&&tb&&tb.parentNode!==tw) tw.appendChild(tb);
-  var ih=$('#infectHint'); if(tw&&ih&&ih.parentNode!==tw) tw.appendChild(ih);
 }
 var BE_showScreen0 = showScreen;
 window.showScreen = function (name) {
@@ -3987,9 +4026,9 @@ window.showScreen = function (name) {
   if (name === 'battle') {
     beMountHints();
     setTimeout(beApplyLayout, 60);
-  } else if (BE_toastBox && BE_toastHome && BE_toastBox.parentNode !== BE_toastHome) {
-    BE_toastHome.appendChild(BE_toastBox);
   }
+  initMsgLayer();
+  placeToast();
 };
 
 /* boot */
