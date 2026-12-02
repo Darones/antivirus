@@ -1970,10 +1970,12 @@ function setCloud(t){const el=$('#cloudStatus');if(el)el.textContent='облак
 function setBoot(t){const el=$('#bootStatus');if(el)el.textContent=t;}
 
 /* ===================== ADS ===================== */
-const AD={lastInt:0,lastRew:0,dayCount:0,dayReset:Date.now()+86400000,pending:false,pendingSince:0};
+const AD={lastInt:0,lastRew:0,dayCount:0,dayReset:Date.now()+86400000,pending:false,pendingSince:0,intNoFill:false};
 const AD_LOCAL_DEMO=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 function adBlockReason(kind){
   if(kind==='interstitial'&&S.purchases.remove_ads) return 'ads-off';
+  // нет филла в этом бою/сессии — просто пропускаем, без ошибок игроку
+  if(kind==='interstitial'&&AD.intNoFill) return 'nofill';
   const now=Date.now();
   if(now>=AD.dayReset){AD.dayCount=0;AD.dayReset=now+86400000;}
   if(AD.pending&&now-(AD.pendingSince||0)>70000){AD.pending=false;}
@@ -1990,6 +1992,7 @@ function adAvailable(kind){
   return !!vkReady&&!!window.vkBridge;
 }
 function adBlockToast(why){
+  if(why==='nofill')return; // рекламы нет — молча пропускаем
   if(why==='cooldown')toast('Подожди 20 секунд');
   else if(why==='daily-limit')toast('Лимит рекламы на сегодня');
   else if(why==='pending')toast('Реклама уже загружается');
@@ -2003,6 +2006,7 @@ function adErrText(e){
   if(typeof m==='string'&&m)return m.slice(0,90);
   try{return JSON.stringify(e).slice(0,90);}catch(_){return String(e).slice(0,90);}
 }
+function adNoFillErr(e){return /hasn'?t banners|no ads|no_ads|nofill|no fill/i.test(adErrText(e));}
 function adCanFallback(kind){return kind==='rewarded'&&window.Platform.mode==='ok';}
 async function adShowRaw(kind){
   if(!adCanShow(kind)) return false;
@@ -2020,9 +2024,21 @@ async function adShowRaw(kind){
       const c=await Promise.race([window.vkBridge.send('VKWebAppCheckNativeAds',{ad_format:fmt}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('check-timeout')),2000))]);
       pre=!!(c&&(c.result!==undefined?c.result:c.success));
     }catch(e){pre=null;}
+    // interstitial: VK прямо сказал «рекламы нет» — не зовём показ и не считаем это провалом
+    if(kind==='interstitial'&&pre===false){
+      AD.intNoFill=true;
+      Stats.track('ad_nofill',{kind,reason:'precheck-false'});
+      return false;
+    }
     const ms=kind==='rewarded'?120000:60000;
     const r=await Promise.race([window.vkBridge.send('VKWebAppShowNativeAds',{ad_format:fmt}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('ad-timeout')),ms))]);
     const ok=!!(r&&(r.result===true||r.success===true));
+    // interstitial без филла — это не провал показа: no-fill, дальше в этом бою не пробуем
+    if(!ok&&kind==='interstitial'){
+      AD.intNoFill=true;
+      Stats.track('ad_nofill',{kind,reason:r?'result-false':'no-result'});
+      return false;
+    }
     Stats.track('ad_watch',{kind,ok,pre:pre===null?'?':(pre?'1':'0'),err:ok?'':(r?'result-false':'no-result')});
     if(!ok&&adCanFallback(kind)){
       Stats.track('ad_fallback',{kind,reason:'result-false'});
@@ -2033,6 +2049,12 @@ async function adShowRaw(kind){
     return ok;
   }catch(e){
     const err=adErrText(e);
+    // interstitial: «hasn't banners» / «No ads» — тоже no-fill, а не провал показа
+    if(kind==='interstitial'&&adNoFillErr(e)){
+      AD.intNoFill=true;
+      Stats.track('ad_nofill',{kind,reason:err});
+      return false;
+    }
     Stats.track('ad_watch',{kind,ok:false,err});
     if(adCanFallback(kind)){
       Stats.track('ad_fallback',{kind,reason:err});
@@ -2162,7 +2184,7 @@ function armorHelp(){
   const a=B.enemy?B.enemy.armor:0;
   toast(a>0?('Броня '+a+': каждый удар слабее на '+a+'. Ульта Т-киллера пробивает броню.'):'У этого вируса нет брони');
 }
-function floatDamage(amount, targetEl, color, sign, crit){
+function floatDamage(amount, targetEl, color, sign, crit, at){
   const host=targetEl||$('#enemyHp');
   const toEnemy=!!(host&&(host.id==='enemyHp'||host.id==='cloneHp'));
   const el=document.createElement('div');
@@ -2175,11 +2197,22 @@ function floatDamage(amount, targetEl, color, sign, crit){
   // Все контейнеры позиционированы в CSS (.stage-enemy/.stage-nika — absolute,
   // .enemy-panel/.nika-panel/.fx-host — relative): getComputedStyle в бою не нужен.
   const _stack=wrap.querySelectorAll('.float-dmg').length;
-  const dx=(10+Math.random()*4)*(Math.random()<0.5?-1:1);
-  el.style.left='calc(50% + '+dx.toFixed(1)+'px)';
-  el.style.top=(24+Math.min(4,_stack)*9)+'%';
+  if(at){el.style.left=at.x+'px';el.style.top=at.y+'px';}
+  else{
+    const dx=(10+Math.random()*4)*(Math.random()<0.5?-1:1);
+    el.style.left='calc(50% + '+dx.toFixed(1)+'px)';
+    el.style.top=(24+Math.min(4,_stack)*9)+'%';
+  }
   wrap.appendChild(el);
   setTimeout(()=>el.remove(),1480);
+}
+// Точка для цифры поглощения: на строке щита Ники, слева (не спорит с цифрой щита и HP).
+function shieldFloatAt(){
+  const sh=$('#battleShield'), wrap=sh&&sh.closest('.stage-nika');
+  if(!sh||!wrap)return null;
+  const r=sh.getBoundingClientRect(), wr=wrap.getBoundingClientRect();
+  if(!r.width&&!r.height)return null;
+  return {x:Math.round(wr.width*0.26),y:Math.round(r.top-wr.top+2)};
 }
 function setVirusArt(level){
   const art=$('#virusArt'); if(!art||!level)return;
@@ -2671,10 +2704,8 @@ async function enemyAttack(mult,clone){
   await sleep(150);
   if(B.player.shield>0){const cap=Math.max(1,Math.ceil(dmg*0.4));absorbed=Math.min(B.player.shield,cap);B.player.shield-=absorbed;dmg-=absorbed;}
   if(dmg>0){B.player.hp=Math.max(0,B.player.hp-dmg);floatDamage(dmg,$('#battleHp'),'#ff8f8f','-',crit);setNikaMood('hurt',600);if($('#battleStage')){$('#battleStage').classList.add('stage-shake');setTimeout(()=>$('#battleStage').classList.remove('stage-shake'),300);}const stage=$('#battleStage');if(stage){const v=document.createElement('div');v.className='hit-vignette';stage.appendChild(v);setTimeout(()=>v.remove(),500);}}
-  const label=(clone?'Клон: ':'')+(crit?'Крит! ':'');
-  toast(label+(absorbed>0?'Щит принял '+absorbed+' · Ника −'+dmg+' HP':'Ника −'+dmg+' HP'));
-  // один раз за аккаунт объясняем, что щит съел часть удара (не в обучении и не спамим)
-  if(absorbed>0&&!B.tutorial&&!S.hintShieldSeen){S.hintShieldSeen=true;persist();setTimeout(()=>{if(B.screen==='battle'&&!B.result&&B.player.hp>0)toast('Щит принял часть удара, остальное ушло в HP Ники');},1500);}
+  // Текстовых отчётов об атаке нет: вместо них — цифры урона (HP + поглощение щитом).
+  if(absorbed>0)floatDamage(absorbed,$('#battleShield'),'#7ecbff','−',false,shieldFloatAt());
   updateHud();
 }
 async function endTurn(){
@@ -2686,7 +2717,7 @@ async function endTurn(){
   if(B.frozenTurns>0){B.frozenTurns--;if(B.frozenTurns<=0){B.frozen.clear();toast('Лёд растаял');applyTileVisuals();}}
   if(B.fogTurns>0){B.fogTurns--;if(B.fogTurns<=0){B.fogTurns=0;toast('Туман рассеялся');applyTileVisuals();}}
   if(B.stolenTurns>0){B.stolenTurns--;if(B.stolenTurns<=0){B.stolenColor=null;toast('Цвет вернулся в игру');}}
-  if(B.poison>0){B.player.hp=Math.max(0,B.player.hp-2*B.poison);setNikaMood('hurt',500);toast('Яд: Ника −'+(2*B.poison)+' HP');}
+  if(B.poison>0){B.player.hp=Math.max(0,B.player.hp-2*B.poison);setNikaMood('hurt',500);floatDamage(2*B.poison,$('#battleHp'),'#b6ff7a','−');}
   if(B.player.hp<=0){updateHud();return;}
   const infRate=virusCount()/(ROWS*COLS);
   if(infRate>=0.15&&B.player.hp>0){
@@ -2751,8 +2782,8 @@ function explodeEnemy(){
   const raw=Math.round(e.attack*1.4); let dmg=raw,absorbed=0;
   if(B.player.shield>0){const cap=Math.ceil(raw*0.4);absorbed=Math.min(B.player.shield,cap);B.player.shield-=absorbed;dmg-=absorbed;}
   if(dmg>0){B.player.hp=Math.max(0,B.player.hp-dmg);floatDamage(dmg,$('#battleHp'),'#ff8f8f','-',false);setNikaMood('hurt',700);const stage=$('#battleStage');if(stage){const v=document.createElement('div');v.className='hit-vignette';stage.appendChild(v);setTimeout(()=>v.remove(),500);}}
-  showBossBanner('ВЗРЫВ! Ника −'+dmg+' HP'+(absorbed?' · Щит принял '+absorbed:''));
-  sfx('enemy');vibrate([30,50,30]);if($('#battleStage')){$('#battleStage').classList.add('stage-shake');setTimeout(()=>$('#battleStage').classList.remove('stage-shake'),320);}
+  if(absorbed>0)floatDamage(absorbed,$('#battleShield'),'#7ecbff','−',false,shieldFloatAt());
+  showBossBanner('ВЗРЫВ!');sfx('enemy');vibrate([30,50,30]);if($('#battleStage')){$('#battleStage').classList.add('stage-shake');setTimeout(()=>$('#battleStage').classList.remove('stage-shake'),320);}
 }
 function spreadVirus(){
   const infected=[]; B.board.forEach((t,i)=>{if(t.infected)infected.push(i);});
@@ -2768,7 +2799,7 @@ function spreadVirus(){
       if(B.board[i2]&&!B.board[i2].infected&&!cand.includes(i2))cand.push(i2);
     }
   }
-  if(!cand.length){B.player.hp=Math.max(0,B.player.hp-4);setNikaMood('hurt',500);toast('Заражение: Ника −4 HP');return;}
+  if(!cand.length){const chip=4;B.player.hp=Math.max(0,B.player.hp-chip);setNikaMood('hurt',500);floatDamage(chip,$('#battleHp'),'#ff9a8f','−');return;}
   B.board[cand[Math.floor(Math.random()*cand.length)]].infected=true;
   showInfectHint();
   applyTileVisuals();
@@ -3015,6 +3046,7 @@ function startBattle(level,opts){
   B.goal=level.goal||'kill'; B.goalTurns=level.goalTurns||0;
   B.moves=0; B.blocked=false; B.busy=false; B.paused=false; B.result=''; B.continued=false; B.continueBusy=false; B.skipInterstitial=false; B.rewardDoubled=false; B.ultHintShown=false;
   B.classic=null; B.classicSeen=false; B.classicFailed=false; B.infWarned=false; B.healBlock=0; B.frozen=new Set(); B.frozenTurns=0; B.poison=0; B.stolenColor=null; B.stolenTurns=0; B.fogTurns=0; B.lastMatchTypes=[];
+  AD.intNoFill=false; // новый бой — можно снова проверить филл interstitial
   if(B.tutorial){B.enemy.name='Тренировочный вирус';B.enemy.hp=999;B.enemy.maxHp=999;B.enemy.attack=0;B.enemy.counter=99;makeBoard();}
   else{
     makeBoard();
@@ -3936,10 +3968,10 @@ function init(){
       if(B.tutorial)props.step=(B.tutorialStep|0)+1;
       Stats.track('app_close',props);Stats.endSession();pauseMusic();
     }
-    else{Stats.startSession();if(!AD.pending)resumeMusic();}
+    else{Stats.startSession();AD.intNoFill=false;if(!AD.pending)resumeMusic();}
   });
   window.addEventListener('pagehide',()=>{Stats.endSession();});
-  window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible')Stats.startSession();});
+  window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible'){Stats.startSession();AD.intNoFill=false;}});
   let _rszTimer=null;
   const onViewportResize=()=>{
     clearTimeout(_rszTimer);
