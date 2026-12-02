@@ -1153,6 +1153,126 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
 /* слой частиц: один контейнер на все burst'ы */
 #fxLayer{position:fixed;inset:0;pointer-events:none;z-index:315;overflow:hidden}
 .fx-batch{position:absolute;inset:0;pointer-events:none}
+
+/* ===== SHORT-2026-12-02: компактный бой на низких окнах =====
+   Окно высотой <=740 (десктоп 660x660): сцена и док ниже, доска крупнее.
+   412x892 не задеваем: там высота >740 и остаются stage 270 / board 400. */
+@media (max-height:740px){
+  #app #screenBattle:not(.custom-layout) .battle-stage{
+    flex:0 0 auto;
+    height:clamp(140px,22vh,165px);
+    min-height:140px;
+    max-height:165px;
+  }
+  /* сцена: Ника компактнее, панель уже и ниже */
+  #app #screenBattle:not(.custom-layout) .stage-nika{left:5px;top:5px;width:92px;gap:1px}
+  #app #screenBattle:not(.custom-layout) .stage-nika .nika-face{width:40px;height:40px}
+  #app #screenBattle:not(.custom-layout) .stage-nika-info{padding:2px 4px;border-radius:7px}
+  #app #screenBattle:not(.custom-layout) .stage-mini-label{font-size:10px;margin-bottom:1px;gap:3px}
+  #app #screenBattle:not(.custom-layout) .stage-mini-label b{font-size:11px}
+  #app #screenBattle:not(.custom-layout) .stage-mini-label span{font-size:10px}
+  #app #screenBattle:not(.custom-layout) .stage-nika-info .bar{height:4px}
+  #app #screenBattle:not(.custom-layout) .stage-shield{font-size:10px;margin-top:0}
+  /* сцена: враг компактнее */
+  #app #screenBattle:not(.custom-layout) .stage-enemy{right:3px;top:2px;width:calc(100% - 96px)}
+  #app #screenBattle:not(.custom-layout) .enemy-name-row{font-size:12px;gap:4px;margin-bottom:0;width:100%;justify-content:center}
+  #app #screenBattle:not(.custom-layout) .enemy-name-row .armor{font-size:9px;padding:0 4px}
+  #app #screenBattle:not(.custom-layout) .virus-art{width:96px;height:82px}
+  #app #screenBattle:not(.custom-layout) .stage-enemy:not(.cloned) .virus-art.has-boss-art{width:100px;height:86px}
+  #app #screenBattle:not(.custom-layout) .enemy-bar-row{max-width:190px;gap:4px;margin-top:0}
+  #app #screenBattle:not(.custom-layout) .enemy-bar-row .bar{height:5px}
+  #app #screenBattle:not(.custom-layout) .enemy-bar-row #enemyHpText,
+  #app #screenBattle:not(.custom-layout) .enemy-bar-row #cloneHpText{font-size:10px!important}
+  #app #screenBattle:not(.custom-layout) .intent-chip{font-size:10px;padding:1px 5px;gap:4px;margin-top:1px}
+  /* док героев */
+  #app #screenBattle:not(.custom-layout) .hero-dock{padding:4px 0 0;gap:6px}
+  #app #screenBattle:not(.custom-layout) .hero-slot{gap:2px}
+  #app #screenBattle:not(.custom-layout) .hero-card{width:64px;height:64px}
+  #app #screenBattle:not(.custom-layout) .hero-badge{min-width:18px;height:18px;font-size:10px;padding:0 4px}
+  #app #screenBattle:not(.custom-layout) .hero-label{font-size:11px;line-height:14px}
+  /* нижняя строка */
+  #app #screenBattle:not(.custom-layout) .meta-row{min-height:18px;padding:1px 6px;font-size:11px;gap:5px}
+  #app #screenBattle:not(.custom-layout) .meta-row .bomb-btn{padding:1px 5px;font-size:10px}
+  #app #screenBattle:not(.custom-layout) .meta-row .infection b{font-size:11px}
+  #app #screenBattle:not(.custom-layout) .meta-row .turns b{font-size:12px}
+}
+/* очень низкие окна: ещё на шаг меньше */
+@media (max-height:620px){
+  #app #screenBattle:not(.custom-layout) .battle-stage{height:clamp(125px,22vh,140px);min-height:125px;max-height:140px}
+  #app #screenBattle:not(.custom-layout) .stage-nika .nika-face{width:36px;height:36px}
+  #app #screenBattle:not(.custom-layout) .virus-art{width:88px;height:74px}
+  #app #screenBattle:not(.custom-layout) .hero-card{width:56px;height:56px}
+  #app #screenBattle:not(.custom-layout) .hero-label{font-size:10px}
+  #app #screenBattle:not(.custom-layout) .hero-badge{min-width:17px;height:17px;font-size:9px}
+}
+/* сохраняем прежнее исключение для крупного шрифта в обучении на 360 */
+@media (max-height:740px) and (max-width:400px){
+  body.bigfont #app #screenBattle.tut-on:not(.custom-layout) .battle-stage{height:134px;min-height:134px;max-height:134px}
+}
+
+/* ===== VK-2026-12-03: safe area под кнопки клиента ВК/ОК =====
+   Клиент рисует свои кнопки поверх правого верхнего угла iframe,
+   поэтому шапки оставляем 48px справа: валюты и шестерёнка не под ними. */
+#screenBattle .battle-top{padding-right:48px}
+.map-head{padding-right:48px}
+#screenHeroes .topbar,#screenShop .topbar{padding-right:48px}
+/* шапки не должны выдавливать правые элементы за экран */
+.battle-top>.icon-btn{flex:0 0 32px;width:32px;height:32px}
+.topbar>.icon-btn{flex:0 0 auto}
+#screenHeroes .topbar .coin-pill,#screenHeroes .topbar .shard-pill,
+#screenShop .topbar .coin-pill,#screenShop .topbar .shard-pill{flex:0 0 auto}
+.map-head .grow{flex:1 1 auto;min-width:0}
+.map-head .map-title,.map-head .map-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screenMap .map-head .coin-pill,#screenMap .map-head .shard-pill{flex:0 0 auto}
+#screenMap .map-head .icon-btn{flex:0 0 32px;width:32px;height:32px}
+@media(max-width:480px){
+  .map-head{gap:5px}
+  #screenMap .map-head .nika-avatar-wrap{width:36px;height:36px;flex:0 0 36px}
+  #screenMap .map-head .nika-face{width:34px;height:34px}
+  #screenMap .map-head .coin-pill,#screenMap .map-head .shard-pill{padding:3px 6px;font-size:12px}
+  #screenMap .map-head .map-title{font-size:18px}
+  #screenMap .map-head .map-sub{font-size:11px}
+}
+@media(max-width:400px){
+  .map-head{gap:4px}
+  #screenMap .map-head .nika-avatar-wrap{width:32px;height:32px;flex:0 0 32px}
+  #screenMap .map-head .nika-face{width:30px;height:30px}
+  #screenMap .map-head .coin-pill,#screenMap .map-head .shard-pill{padding:2px 5px;font-size:11px}
+  #screenMap .map-head .map-title{font-size:15px}
+  #screenMap .map-head .map-sub{font-size:10px}
+  #screenMap .map-head .icon-btn{flex:0 0 28px;width:28px;height:28px}
+}
+
+/* ===== пауза: SVG по центру круга ===== */
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.icon-btn>svg{display:block;flex:0 0 auto}
+
+/* ===== VK-2026-12-03: результат боя без прокрутки и затемнения ===== */
+#resultCard.victory-card,#resultCard.defeat-card{max-height:none;overflow:visible;padding:0 14px 14px;gap:6px}
+#resultCard .victory-hero{width:calc(100% + 12px);margin:0 -6px 4px;height:190px;border-radius:14px}
+#resultCard .victory-hero img{object-position:center 30%}
+#resultCard .victory-bubble{margin:2px auto 6px;padding:7px 10px;font-size:calc(max(12px, calc(10px * 1.15)) * var(--fs,0.92));line-height:1.25}
+#resultCard .victory-title{font-size:calc(max(20px, calc(23px * 1.15)) * var(--fs,0.92))!important}
+#resultCard p{font-size:calc(max(12px, calc(10px * 1.15)) * var(--fs,0.92));line-height:1.32}
+#resultCard .v-stars{font-size:calc(max(20px, calc(24px * 1.15)) * var(--fs,0.92));letter-spacing:3px}
+#resultCard .v-rewards span{padding:4px 8px;font-size:calc(max(11px, calc(9.5px * 1.15)) * var(--fs,0.92))}
+#resultCard .result-actions{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+#resultCard .result-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+#resultCard .result-row .btn:only-child{grid-column:1/-1}
+#resultCard .result-actions .btn{padding:8px 10px;font-size:calc(max(12px, calc(10.5px * 1.15)) * var(--fs,0.92));min-height:36px;line-height:1.15}
+#resultCard .v-upgrade{background:transparent;border:1px solid var(--line);color:var(--muted);box-shadow:none;min-height:32px;padding:6px 10px;font-weight:700}
+#resultCard.defeat-card .modal-actions .btn{padding:8px 10px;font-size:calc(max(12px, calc(10.5px * 1.15)) * var(--fs,0.92));min-height:36px;line-height:1.15}
+@media(max-height:740px){
+  #resultCard.victory-card,#resultCard.defeat-card{padding:0 12px 12px;gap:5px}
+  #resultCard .victory-hero{height:150px;margin-bottom:2px}
+  #resultCard .victory-bubble{margin:0 auto 4px;padding:6px 9px;font-size:calc(max(11px, calc(9.5px * 1.15)) * var(--fs,0.92));line-height:1.2}
+  #resultCard .victory-title{font-size:calc(max(19px, calc(21px * 1.15)) * var(--fs,0.92))!important}
+  #resultCard p{font-size:calc(max(11.5px, calc(9.5px * 1.15)) * var(--fs,0.92));line-height:1.3}
+  #resultCard .v-stars{font-size:calc(max(18px, calc(21px * 1.15)) * var(--fs,0.92))}
+  #resultCard .v-rewards span{padding:3px 7px;font-size:11px}
+  #resultCard .result-actions{gap:5px;margin-top:0}
+  #resultCard .result-actions .btn,#resultCard.defeat-card .modal-actions .btn{min-height:32px;padding:6px 8px;font-size:12px}
+}
 </style>
 </head>
 <body class="tiles-cartoon bright">
@@ -1200,7 +1320,7 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
   <!-- BATTLE -->
   <div class="screen hidden" id="screenBattle">
     <div class="battle-top">
-      <button class="icon-btn" onclick="pauseBattle()">⏸</button>
+      <button class="icon-btn" onclick="pauseBattle()" aria-label="Пауза"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1.5" fill="currentColor"></rect><rect x="9.5" y="2.5" width="3" height="11" rx="1.5" fill="currentColor"></rect></svg></button>
       <div class="level-name"><b id="battleTitle">Горло · 1</b><span id="battleSub">Бронзовый вирус</span></div>
       <span class="coin-pill">💰 <b id="battleCoins">0</b></span>
       <span class="shard-pill"><span class="star-ico"></span> <b id="battleShards">0</b></span>
@@ -3207,13 +3327,15 @@ function showResult(type,data){
     B.lastVictoryIdx=_vi;
     const _va=VICTORY_ART[_vi];
     $('#resultCard').className='modal-card victory-card';
-    $('#resultCard').innerHTML='<div class="victory-bubble">'+_va.text+'</div><div class="victory-hero"><img src="'+_va.img+'" alt=""><div class="victory-shade"></div></div>'
+    $('#resultCard').innerHTML='<div class="victory-bubble">'+_va.text+'</div><div class="victory-hero"><img src="'+_va.img+'" alt=""></div>'
       +'<h3 class="victory-title">Победа!</h3><p>'+(classicWin?'Заражение очищено. Ника дышит ровнее.':(B.goal==='survive'?'Ты выстоял! Ника в безопасности.':lvl.enemy+' обезврежен. Ника дышит ровнее.'))+'</p>'
       +'<div class="stars v-stars">'+starHtml+'</div>'
       +'<div class="reward-pill v-rewards"><span>💰 <b>+'+data.coins+'</b></span><span><span class="star-ico"></span> <b>+'+data.shards+'</b></span></div>'
-      +'<div class="modal-actions">'
+      +'<div class="modal-actions result-actions">'
+      +'<div class="result-row">'
       +((adAvailable('rewarded')||AD_LOCAL_DEMO)?'<button class="btn btn-warm v-double" onclick="doubleReward()">📺 ×2 награды</button>':'')
       +'<button class="btn btn-primary" onclick="nextFromResult()">Дальше</button>'
+      +'</div>'
       +(canUpgradeAny()?'<button class="btn btn-ghost v-upgrade" onclick="resultToHeroes()">🛡 Улучшить героев</button>':'')
       +'</div>';
   }else{
@@ -3226,7 +3348,7 @@ function showResult(type,data){
     if(B.lastDefeatTip===_di)_di=(_di+1)%DEFEAT_TIPS.length;
     B.lastDefeatTip=_di;
     $('#resultCard').innerHTML='<div class="victory-bubble defeat-bubble">'+DEFEAT_TIPS[_di]+'</div>'
-      +'<div class="victory-hero defeat-hero"><img src="assets/nika/nika-defeat.jpg" alt=""><div class="victory-shade"></div></div>'
+      +'<div class="victory-hero defeat-hero"><img src="assets/nika/nika-defeat.jpg" alt=""></div>'
       +'<h3 class="defeat-title">Ника устала</h3><p>'+defeatText+'</p>'
       +((S.help&&B.level&&(S.help[B.level.id]||0)<3)?'<div class="pity-hint">💪 Следующая попытка будет легче</div>':'')
       +'<div class="modal-actions">'
@@ -3848,7 +3970,11 @@ function claimDaily(){
   if(!dailyAvailable()){toast('Уже получено');return;}
   const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);const ystr=yesterday.getFullYear()+'-'+String(yesterday.getMonth()+1).padStart(2,'0')+'-'+String(yesterday.getDate()).padStart(2,'0');
   S.daily.streak=(S.daily.lastClaim===ystr)?Math.min(7,S.daily.streak+1):1;
-  const r=dailyReward(S.daily.streak); S.coins+=r.coins; S.bombs=Math.min(999,S.bombs+r.bombs); S.daily.lastClaim=todayStr(); persist(); renderAll(); updateHeader(); hideModal('dailyModal'); toast('Бонус: +'+r.coins+' монет'+(r.bombs?' +'+r.bombs+' бомб':''));
+  const r=dailyReward(S.daily.streak); S.coins+=r.coins; S.bombs=Math.min(999,S.bombs+r.bombs); S.daily.lastClaim=todayStr(); persist();
+  // Сразу обновляем шапку карты: снимаем мигание и красный «!» с кнопки бонуса, не ждём таймера 30 с
+  if($('#mapCoins')&&$('#dailyBtn'))renderMapHeader();
+  const _dailyBtn=$('#dailyBtn'); if(_dailyBtn)_dailyBtn.classList.remove('ready');
+  renderAll(); updateHeader(); hideModal('dailyModal'); toast('Бонус: +'+r.coins+' монет'+(r.bombs?' +'+r.bombs+' бомб':''));
 }
 function renderSettings(){
   const el=$('#settingsList'); if(!el)return;
