@@ -161,8 +161,10 @@ button{font-family:inherit}
 .nav button.active b{filter:drop-shadow(0 0 7px rgba(47,134,216,.7))}
 
 /* battle */
-.battle-top{display:flex;align-items:center;gap:7px;flex:0 0 auto;height:34px;min-height:34px;max-height:34px;overflow:hidden}
-.battle-top .level-name{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.battle-top{display:flex;align-items:center;gap:6px;flex:0 0 auto;height:34px;min-height:34px;max-height:34px;overflow:hidden}
+.battle-top .level-name{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+/* валюта в шапке боя: плашки не сжимаются и не раздуваются от --fs, чтобы число не резалось */
+#screenBattle .battle-top .coin-pill,#screenBattle .battle-top .shard-pill{flex:0 0 auto;white-space:nowrap;min-width:max-content;padding:5px 10px;line-height:1.1;font-size:calc(min(19px, 16px * var(--fs,0.92)))}
 .battle-top .level-name b{display:block;font-size:calc(max(13px, calc(12px * 1.15)) * var(--fs,0.92));line-height:1.14;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .battle-top .level-name span{display:block;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));line-height:1.14;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nika-panel{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:7px 9px}
@@ -479,13 +481,16 @@ body.tiles-art .tile-svg{display:none}
 .hero-card.tutorial-target{animation:readyPulse .8s infinite;box-shadow:0 0 0 2px #fff,0 5px 0 rgba(0,0,0,.35)}
 @keyframes readyPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 .meta-row{display:flex;align-items:center;gap:8px;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));color:var(--muted);min-height:20px}
-.infection{display:flex;align-items:center;gap:5px;flex:1;min-width:0}
-.infection .bar{flex:1;height:4px}
-.infection b{color:#ffb1c9;min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.infection{display:flex;align-items:center;gap:5px;flex:1 1 auto;min-width:0}
+.infection .inf-label{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}
+.infection .bar{flex:1 1 auto;height:4px;min-width:44px}
+.meta-row.tight .infection .inf-word{display:none}
+.infection b{color:#ffb1c9;min-width:28px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .infection.hot b{color:#ff8a7a}
 .infection.hot .bar i{box-shadow:0 0 8px rgba(255,92,92,.8)}
-.meta-row .turns{white-space:nowrap}
+.meta-row .turns{white-space:nowrap;flex:0 0 auto}
 .meta-row .turns b{color:#fff}
+.meta-row .bomb-btn{flex:0 0 auto}
 .bomb-btn{border:1px solid rgba(255,209,102,.3);background:rgba(255,209,102,.1);color:var(--yellow);border-radius:9px;padding:3px 7px;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));font-weight:800;cursor:pointer;white-space:nowrap}
 .bomb-btn:disabled{opacity:.4}
 .boss-banner{position:absolute;left:50%;top:34px;transform:translateX(-50%);z-index:35;background:repeating-linear-gradient(0deg,rgba(126,227,106,.06) 0 1px,transparent 1px 4px),linear-gradient(100deg,rgba(5,10,6,.97),rgba(14,28,16,.97));border:1px solid rgba(126,227,106,.4);border-left:3px solid #ff5c5c;color:#e6ffe9;font-family:ui-monospace,Consolas,monospace;font-size:calc(max(13px, calc(9px * 1.15)) * var(--fs,0.92));letter-spacing:.08em;padding:7px 12px;border-radius:3px;white-space:normal;max-width:92%;text-align:center;text-transform:uppercase;box-shadow:0 0 24px rgba(126,227,106,.16),inset 0 0 18px rgba(126,227,106,.05);clip-path:polygon(0 0,100% 0,100% 72%,96% 100%,0 100%);animation:bossIn .25s ease}
@@ -1026,7 +1031,7 @@ body.bright #screenBattle>.tutorial-bubble,
 body.bright #screenBattle>.tutorial-bubble.ult-step{position:absolute!important;left:8px!important;right:8px!important;top:4px!important;bottom:auto!important;margin:0!important;z-index:45!important}
 #msgLayer{position:fixed;inset:0;pointer-events:none;z-index:9990}
 #msgLayer #toastBox{position:absolute;left:0;top:0;bottom:auto;right:auto;transform:translateX(-50%);width:max-content;max-width:min(92vw,440px);margin:0;padding:10px 16px;border-radius:14px;background:linear-gradient(160deg,rgba(15,55,95,.97),rgba(8,32,56,.97));border:1px solid rgba(255,209,102,.45);color:#f2f9ff;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);font-size:calc(16px * min(var(--fs,0.92),1.25));line-height:1.34;white-space:normal;text-overflow:clip;overflow:visible;pointer-events:none;word-break:normal;overflow-wrap:break-word}
-#msgLayer #toastBox .toast-txt{display:block;max-height:calc(2.68em + 1px);overflow:hidden}
+#msgLayer #toastBox .toast-txt{display:block;max-height:none;overflow:visible;line-height:1.28}
 #msgLayer #toastBox::after{content:'';position:absolute;left:50%;bottom:-7px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:rgba(8,32,56,.97);border-right:1px solid rgba(255,209,102,.45);border-bottom:1px solid rgba(255,209,102,.45);border-bottom-right-radius:2px;pointer-events:none}
 #msgLayer #toastBox.in-battle{font-size:calc(20px * min(max(var(--fs,0.92),.92),1.08));padding:11px 16px;border-radius:14px;border-color:rgba(255,209,102,.55);box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
 body.bright .infect-hint{top:auto;bottom:auto}
@@ -1260,7 +1265,7 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
     </div>
     <div class="hero-dock" id="heroDock"></div>
     <div class="meta-row">
-      <div class="infection"><span id="infectionLabel">Заражение</span><div class="bar inf"><i id="infectionBar"></i></div><b id="infectionText">0%</b></div>
+      <div class="infection"><span class="inf-label" id="infectionLabel"><span class="inf-ico" aria-hidden="true">☣</span><span class="inf-word" id="infectionWord">Заражение</span></span><div class="bar inf"><i id="infectionBar"></i></div><b id="infectionText">0%</b></div>
       <div class="turns">Ходы <b id="turnsText">0</b></div>
       <button class="bomb-btn" id="bombBtn" onclick="useBomb()">💣 <b id="bombCount">0</b></button>
     </div>
@@ -1502,6 +1507,7 @@ function cacheBoardRect(){
     x0:a.left,y0:a.top,stepsX:b.left-a.left,stepsY:c.top-a.top,cell:a.width,
     headBottom:hr?hr.bottom:0};
   cacheFxAnchors();
+  syncMetaRow();
   return B.boardRect;
 }
 function tilePoint(i,rect){
@@ -1547,6 +1553,21 @@ function placeToast(){
     if(top<10)top=10;
     ih.style.left=cx+'px'; ih.style.top=top+'px';
   }
+}
+/* Нижняя строка боя: при крупном шрифте слово «Заражение» убираем, оставляем ☣ —
+   иначе полоса заражения сжимается в 0 и «Ходы»/бомба наезжают друг на друга.
+   Решение кэшируется по ширине и масштабу шрифта, чтобы не дёргаться каждую отрисовку. */
+function syncMetaRow(){
+  if(typeof B==='undefined'||!B||B.screen!=='battle')return;
+  const row=document.querySelector('#screenBattle .meta-row'); if(!row)return;
+  const inf=row.querySelector('.infection'), lab=row.querySelector('.inf-label'), pct=row.querySelector('#infectionText');
+  // ключ без чтения layout: ширина окна + масштаб шрифта + текст «N кл.»
+  const key=(window.innerWidth||0)+'|'+(document.documentElement.style.getPropertyValue('--fs')||'')+'|'+(pct?pct.textContent:'');
+  if(syncMetaRow._k===key)return;
+  syncMetaRow._k=key;
+  row.classList.remove('tight');
+  const tight=row.scrollWidth>row.clientWidth+1||(!!inf&&inf.scrollWidth>inf.clientWidth+1)||(!!lab&&lab.scrollWidth>lab.clientWidth+1);
+  row.classList.toggle('tight',tight);
 }
 function positionBattleHints(){
   const bar=$('#battleHintBar'); if(!bar)return;
@@ -1788,6 +1809,7 @@ function freshSave(){
     tutorialDone:false, storySeen:{}, seenBosses:{},
     hintChargeSeen:false,
     hintUltSeen:false,
+    hintShieldSeen:false,
     help:{},
     nika:{hp:0,regen:0,shield:0},
     purchases:{remove_ads:false},
@@ -1811,6 +1833,7 @@ function normalize(raw){
   s.nika={hp:clamp(nk.hp,0,10),regen:clamp(nk.regen,0,10),shield:clamp(nk.shield,0,10)};
   s.tutorialDone=raw.tutorialDone===true; s.importedOld=raw.importedOld===true; s.hintChargeSeen=raw.hintChargeSeen===true;
   s.hintUltSeen=raw.hintUltSeen===true;
+  s.hintShieldSeen=raw.hintShieldSeen===true;
   s.help={};
   if(raw.help&&typeof raw.help==='object'){
     for(const k of Object.keys(raw.help)){const n=Number(k);const v=clamp(raw.help[k],0,3);if(n>=1&&n<=100&&v>0)s.help[n]=v;}
@@ -1859,6 +1882,7 @@ function mergeSave(a,b){
   out.unlockedHeroes=[...new Set([...(out.unlockedHeroes||[]),...(b.unlockedHeroes||[])])];
   out.storySeen=Object.assign({},b.storySeen||{},a.storySeen||{});
   out.hintUltSeen=!!(a.hintUltSeen||b.hintUltSeen);
+  out.hintShieldSeen=!!(a.hintShieldSeen||b.hintShieldSeen);
   out.help=Object.assign({},b.help||{});
   for(const k of Object.keys(a.help||{})) out.help[k]=Math.max(out.help[k]||0,a.help[k]||0);
   for(const k of Object.keys(out.help)){const v=clamp(out.help[k],0,3);if(v>0)out.help[k]=v;else delete out.help[k];}
@@ -1937,7 +1961,7 @@ let cloudSaveTimer=null;
 async function vkCloudSave(){
   if(!vkReady) return;
   try{
-    const data={v:S.v,coins:S.coins,bombs:S.bombs,shards:S.shards,team:S.team,unlockedHeroes:S.unlockedHeroes,heroes:S.heroes,stars:S.stars,cleared:S.cleared,totalWins:S.totalWins,tutorialDone:S.tutorialDone,storySeen:S.storySeen,seenBosses:S.seenBosses,nika:S.nika,purchases:S.purchases,settings:S.settings,daily:S.daily,legacyRefund:S.legacyRefund||0,hintChargeSeen:S.hintChargeSeen===true,hintUltSeen:S.hintUltSeen===true,help:S.help||{},importedOld:true};
+    const data={v:S.v,coins:S.coins,bombs:S.bombs,shards:S.shards,team:S.team,unlockedHeroes:S.unlockedHeroes,heroes:S.heroes,stars:S.stars,cleared:S.cleared,totalWins:S.totalWins,tutorialDone:S.tutorialDone,storySeen:S.storySeen,seenBosses:S.seenBosses,nika:S.nika,purchases:S.purchases,settings:S.settings,daily:S.daily,legacyRefund:S.legacyRefund||0,hintChargeSeen:S.hintChargeSeen===true,hintUltSeen:S.hintUltSeen===true,hintShieldSeen:S.hintShieldSeen===true,help:S.help||{},importedOld:true};
     await Promise.race([window.vkBridge.send('VKWebAppStorageSet',{key:CLOUD_KEY,value:JSON.stringify(data)}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),2500))]);
     setCloud('сохранено');
   }catch(e){setCloud('ошибка');}
@@ -2647,8 +2671,10 @@ async function enemyAttack(mult,clone){
   await sleep(150);
   if(B.player.shield>0){const cap=Math.max(1,Math.ceil(dmg*0.4));absorbed=Math.min(B.player.shield,cap);B.player.shield-=absorbed;dmg-=absorbed;}
   if(dmg>0){B.player.hp=Math.max(0,B.player.hp-dmg);floatDamage(dmg,$('#battleHp'),'#ff8f8f','-',crit);setNikaMood('hurt',600);if($('#battleStage')){$('#battleStage').classList.add('stage-shake');setTimeout(()=>$('#battleStage').classList.remove('stage-shake'),300);}const stage=$('#battleStage');if(stage){const v=document.createElement('div');v.className='hit-vignette';stage.appendChild(v);setTimeout(()=>v.remove(),500);}}
-  const label=(clone?'Клон: ':'')+(crit?'КРИТ! ':'');
-  toast(label+(absorbed>0?'Щит −'+absorbed+', Ника −'+dmg:'Вирус бьёт на '+dmg));
+  const label=(clone?'Клон: ':'')+(crit?'Крит! ':'');
+  toast(label+(absorbed>0?'Щит принял '+absorbed+' · Ника −'+dmg+' HP':'Ника −'+dmg+' HP'));
+  // один раз за аккаунт объясняем, что щит съел часть удара (не в обучении и не спамим)
+  if(absorbed>0&&!B.tutorial&&!S.hintShieldSeen){S.hintShieldSeen=true;persist();setTimeout(()=>{if(B.screen==='battle'&&!B.result&&B.player.hp>0)toast('Щит принял часть удара, остальное ушло в HP Ники');},1500);}
   updateHud();
 }
 async function endTurn(){
@@ -2660,7 +2686,7 @@ async function endTurn(){
   if(B.frozenTurns>0){B.frozenTurns--;if(B.frozenTurns<=0){B.frozen.clear();toast('Лёд растаял');applyTileVisuals();}}
   if(B.fogTurns>0){B.fogTurns--;if(B.fogTurns<=0){B.fogTurns=0;toast('Туман рассеялся');applyTileVisuals();}}
   if(B.stolenTurns>0){B.stolenTurns--;if(B.stolenTurns<=0){B.stolenColor=null;toast('Цвет вернулся в игру');}}
-  if(B.poison>0){B.player.hp=Math.max(0,B.player.hp-2*B.poison);setNikaMood('hurt',500);toast('Яд: Ника −'+(2*B.poison));}
+  if(B.poison>0){B.player.hp=Math.max(0,B.player.hp-2*B.poison);setNikaMood('hurt',500);toast('Яд: Ника −'+(2*B.poison)+' HP');}
   if(B.player.hp<=0){updateHud();return;}
   const infRate=virusCount()/(ROWS*COLS);
   if(infRate>=0.15&&B.player.hp>0){
@@ -2725,7 +2751,7 @@ function explodeEnemy(){
   const raw=Math.round(e.attack*1.4); let dmg=raw,absorbed=0;
   if(B.player.shield>0){const cap=Math.ceil(raw*0.4);absorbed=Math.min(B.player.shield,cap);B.player.shield-=absorbed;dmg-=absorbed;}
   if(dmg>0){B.player.hp=Math.max(0,B.player.hp-dmg);floatDamage(dmg,$('#battleHp'),'#ff8f8f','-',false);setNikaMood('hurt',700);const stage=$('#battleStage');if(stage){const v=document.createElement('div');v.className='hit-vignette';stage.appendChild(v);setTimeout(()=>v.remove(),500);}}
-  showBossBanner('ВЗРЫВ! Ника −'+dmg+(absorbed?' (щит '+absorbed+')':''));
+  showBossBanner('ВЗРЫВ! Ника −'+dmg+' HP'+(absorbed?' · Щит принял '+absorbed:''));
   sfx('enemy');vibrate([30,50,30]);if($('#battleStage')){$('#battleStage').classList.add('stage-shake');setTimeout(()=>$('#battleStage').classList.remove('stage-shake'),320);}
 }
 function spreadVirus(){
@@ -2742,7 +2768,7 @@ function spreadVirus(){
       if(B.board[i2]&&!B.board[i2].infected&&!cand.includes(i2))cand.push(i2);
     }
   }
-  if(!cand.length){B.player.hp=Math.max(0,B.player.hp-4);setNikaMood('hurt',500);toast('Заражение: Ника −4');return;}
+  if(!cand.length){B.player.hp=Math.max(0,B.player.hp-4);setNikaMood('hurt',500);toast('Заражение: Ника −4 HP');return;}
   B.board[cand[Math.floor(Math.random()*cand.length)]].infected=true;
   showInfectHint();
   applyTileVisuals();
@@ -2907,7 +2933,7 @@ function updateHudNow(){
   const cnt=virusCount();
   const inf=Math.round(cnt/(ROWS*COLS)*100);
   setT($('#infectionText'),cnt+' кл.');
-  const lab=$('#infectionLabel'); if(lab)setT(lab,'☣ Заражение');
+  const lab=$('#infectionWord'); if(lab)setT(lab,'Заражение');
   const box=document.querySelector('.infection'); if(box)box.classList.toggle('hot',cnt>0);
   setW($('#infectionBar'),inf+'%');
   const it=$('#infectionText'); if(it){const ic=cnt>0?'#ff8a7a':'#6f9c78';if(it.style.color!==ic)it.style.color=ic;}
@@ -2928,6 +2954,7 @@ function updateHudNow(){
   const base=B.player.hp<=25?'critical':B.player.hp<=50?'worried':'normal';
   const nf=$('#battleNikaFace');
   if(!setNikaMood._busy&&nf){if(!nf.classList.contains('face-happy')&&!nf.classList.contains('face-shake')){const want='nika-face mood-'+base;if(nf.className!==want)nf.className=want;}}
+  syncMetaRow();
 }
 async function useUltimate(id){
   if(B.busy||B.paused||B.screen!=='battle'||B.tutorial&&B.tutorialStep<2)return;
@@ -4156,6 +4183,7 @@ function beApplyFont(v) {
   const b = document.getElementById('beFs'); if (b) b.textContent = pct;
   const r = document.getElementById('fontScale'); if (r) r.value = String(Math.round(v * 100));
   const br = document.getElementById('beFsRange'); if (br) br.value = String(Math.round(v * 100));
+  requestAnimationFrame(function(){ if (typeof syncMetaRow === 'function') syncMetaRow(); });
 }
 function setFontScale(v) {
   beApplyFont(v);
