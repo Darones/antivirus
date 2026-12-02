@@ -161,10 +161,10 @@ button{font-family:inherit}
 .nav button.active b{filter:drop-shadow(0 0 7px rgba(47,134,216,.7))}
 
 /* battle */
-.battle-top{display:flex;align-items:center;gap:7px}
-.battle-top .level-name{flex:1;min-width:0}
-.battle-top .level-name b{display:block;font-size:calc(max(13px, calc(12px * 1.15)) * var(--fs,0.92));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.battle-top .level-name span{font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));color:var(--muted)}
+.battle-top{display:flex;align-items:center;gap:7px;flex:0 0 auto;height:34px;min-height:34px;max-height:34px;overflow:hidden}
+.battle-top .level-name{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.battle-top .level-name b{display:block;font-size:calc(max(13px, calc(12px * 1.15)) * var(--fs,0.92));line-height:1.14;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.battle-top .level-name span{display:block;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));line-height:1.14;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nika-panel{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:7px 9px}
 .nika-panel .nika-face{width:42px;height:42px}
 .nika-panel .info{flex:1;min-width:0}
@@ -234,7 +234,9 @@ button{font-family:inherit}
 .stage-mini-label span{font-size:calc(max(13px, calc(7.5px * 1.15)) * var(--fs,0.92));color:var(--muted);font-variant-numeric:tabular-nums}
 .stage-nika-info .bar{height:5px}
 .stage-shield{font-size:calc(max(13px, calc(7.5px * 1.15)) * var(--fs,0.92));color:var(--blue);margin-top:2px;text-align:right}
-.stage-party{position:absolute;left:10px;bottom:8px;display:flex;gap:4px;z-index:5}
+/* E-2026-12-02: иконки команды на сцене дублируют док героев и на 412 наезжали
+   на HP вируса и intent-chip — слой скрыт, renderStageParty() остаётся для fx-якорей */
+.stage-party{position:absolute;left:10px;bottom:8px;display:none;gap:4px;z-index:5}
 .stage-hero{width:27px;height:27px;border-radius:9px;border:1px solid var(--c,#2f86d8);display:flex;align-items:center;justify-content:center;font-size:calc(max(13px, calc(13px * 1.15)) * var(--fs,0.92));color:var(--c,#2f86d8);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(0,0,0,.26));box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 10px rgba(255,255,255,.10)}
 .stage-hero .hero-icon-img{width:70%;height:70%}
 .stage-hero.cast{animation:heroCast .35s ease}
@@ -258,13 +260,13 @@ button{font-family:inherit}
 .virus-art.boss::after{content:'♛';position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:calc(max(13px, calc(19px * 1.15)) * var(--fs,0.92));line-height:1;color:#ffe066;text-shadow:0 0 10px #ffb84d,0 0 22px rgba(255,184,77,.7);z-index:6;pointer-events:none}
 @keyframes bossAura{0%,100%{opacity:.55}50%{opacity:1}}
 .art-row{display:flex;align-items:flex-end;justify-content:center;gap:3px;position:relative;z-index:2}
-.clone-art{display:none;width:96px;height:86px;opacity:.95;transform:scaleX(-1)}
-.stage-enemy.cloned .virus-art{width:96px;height:86px}
+.clone-art{display:none;width:114px;height:98px;opacity:.95;transform:scaleX(-1)}
+.stage-enemy.cloned .virus-art{width:114px;height:98px}
 .stage-enemy.cloned .clone-art{display:flex}
 .clone-art .virus-img{filter:drop-shadow(0 0 8px rgba(255,92,92,.5))}
 .virus-art.clone-art.has-3d .virus-img{filter:drop-shadow(0 0 8px rgba(255,92,92,.5))}
 .clone-label{font-size:calc(max(13px, calc(7px * 1.15)) * var(--fs,0.92));color:#ffe066;letter-spacing:.08em;white-space:nowrap;font-family:inherit}
-.clone-tag{position:absolute;top:-4px;left:50%;transform:translateX(-50%) scaleX(-1);font-family:ui-monospace,Consolas,monospace;font-size:calc(max(13px, calc(6.5px * 1.15)) * var(--fs,0.92));letter-spacing:.2em;color:#ffe066;text-shadow:0 0 8px #ffb84d;z-index:7;white-space:nowrap;pointer-events:none}
+.clone-tag{position:absolute;top:1px;left:50%;transform:translateX(-50%) scaleX(-1);font-family:ui-monospace,Consolas,monospace;font-size:calc(max(13px, calc(7px * 1.15)) * var(--fs,0.92));font-weight:900;letter-spacing:.14em;line-height:1.2;color:#2a1a00;background:#ffe066;border:1px solid #fff3c4;border-radius:999px;padding:1px 7px;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:7;white-space:nowrap;pointer-events:none}
 .enemy-bar-row #enemyHpText,.enemy-bar-row #cloneHpText{font-size:calc(max(13px, calc(7px * 1.15)) * var(--fs,0.92))!important;font-family:inherit;line-height:1;color:#ffd6e4;font-variant-numeric:tabular-nums;white-space:nowrap}
 .enemy-bar-row #cloneHpText{color:#ffe7ad}
 .virus-art .v-float{animation:virusFloat 3.4s ease-in-out infinite;transform-origin:100px 95px}
@@ -297,7 +299,6 @@ button{font-family:inherit}
 @keyframes sparkUp{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx,0),var(--dy,-40px)) scale(.3)}}
 .fx-ring{position:fixed;width:30px;height:30px;border-radius:50%;border:2px solid #5ab0ff;box-shadow:0 0 18px rgba(90,176,255,.8),inset 0 0 18px rgba(90,176,255,.4);z-index:300;pointer-events:none;transform:translate(-50%,-50%);animation:ringPop .65s ease-out forwards}
 @keyframes ringPop{0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.2)}}
-.float-dmg.crit{font-size:calc(max(13px, calc(18px * 1.15)) * var(--fs,0.92))!important;color:#ffd166!important;text-shadow:0 0 14px rgba(255,209,102,.9),0 2px 0 #5a2a00}
 .hit-vignette{position:absolute;inset:0;z-index:20;pointer-events:none;box-shadow:inset 0 0 70px rgba(255,40,80,.6);animation:hitVignette .45s ease-out forwards}
 .bomb-flash{position:fixed;inset:0;z-index:250;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,230,150,.65),rgba(255,140,40,.3) 38%,transparent 72%);animation:bombFlash .45s ease-out forwards}
 @keyframes bombFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
@@ -307,8 +308,14 @@ button{font-family:inherit}
 #screenBattle{padding:6px 8px 8px;gap:5px}
 #screenBattle .battle-top .level-name b{font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92))}
 #screenBattle .battle-top .level-name span{font-size:calc(max(13px, calc(8px * 1.15)) * var(--fs,0.92))}
-#screenBattle .battle-stage{height:190px}
-@media(max-width:400px){body.bigfont #screenBattle.tut-on .battle-stage{height:134px}}
+#screenBattle:not(.custom-layout) .battle-stage{flex:1 1 auto;height:auto;min-height:190px;max-height:270px}
+@media(max-width:400px){body.bigfont #screenBattle.tut-on:not(.custom-layout) .battle-stage{height:134px;min-height:134px;max-height:134px}}
+/* низкий экран (360x640): сцена ниже, док и мета компактнее — доска крупнее */
+@media(max-height:700px){
+  #app #screenBattle:not(.custom-layout) .battle-stage{min-height:170px;max-height:200px}
+  #app #screenBattle:not(.custom-layout) .hero-dock{padding:4px 0 0}
+  #app #screenBattle:not(.custom-layout) .meta-row{min-height:16px}
+}
 #screenBattle .stage-nika{left:7px;top:6px;width:104px;gap:2px}
 #screenBattle .stage-nika .nika-face{width:44px;height:44px}
 #screenBattle .stage-nika-info{padding:3px 5px;border-radius:8px}
@@ -317,7 +324,8 @@ button{font-family:inherit}
 #screenBattle .stage-mini-label span{font-size:calc(max(13px, calc(7px * 1.15)) * var(--fs,0.92))}
 #screenBattle .stage-nika-info .bar{height:4px}
 #screenBattle .stage-shield{font-size:calc(max(13px, calc(7px * 1.15)) * var(--fs,0.92));margin-top:1px}
-#screenBattle .stage-party{left:7px;bottom:5px;gap:3px}
+#screenBattle .stage-party{left:144px;bottom:82px;gap:3px;flex-direction:column}
+@media(max-width:400px){body.bigfont #screenBattle.tut-on .stage-party{display:none}}
 #screenBattle .stage-hero{width:22px;height:22px;border-radius:7px;font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92))}
 #screenBattle .stage-enemy{right:4px;top:3px;width:calc(100% - 136px);max-width:320px}
 #screenBattle .enemy-name-row{font-size:calc(max(13px, calc(10px * 1.15)) * var(--fs,0.92));margin-bottom:0}
@@ -381,6 +389,9 @@ button{font-family:inherit}
 .tile-fog{color:transparent!important;filter:saturate(.65) brightness(.8)}
 .tile-fog::before{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(max(13px, calc(15px * 1.15)) * var(--fs,0.92));color:rgba(255,255,255,.55);z-index:3;pointer-events:none}
 .board-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+/* В бою (не в редакторе) поле прижато к сцене: убираем flex-gap и вертикальное центрирование */
+#app #screenBattle:not(.custom-layout){gap:0}
+#app #screenBattle:not(.custom-layout) .board-wrap{align-items:flex-start}
 .board{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:5px;width:100%;height:100%;max-width:100%;max-height:100%;touch-action:manipulation;padding:7px;border-radius:20px;background:linear-gradient(160deg,rgba(10,20,11,.86),rgba(3,6,3,.92));border:1px solid rgba(126,227,106,.2);box-shadow:inset 0 0 34px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.03)}
 .tile{
   position:relative;border:0;border-radius:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;
@@ -389,6 +400,12 @@ button{font-family:inherit}
   transition:transform .1s,box-shadow .1s,filter .1s;padding:0;overflow:hidden;text-shadow:0 2px 0 rgba(0,0,0,.42),0 0 9px rgba(0,0,0,.35);
 }
 .tile::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.28),transparent 42%);pointer-events:none}
+/* изоляция раскладки доски: смена 49 плиток не задевает сцену и док.
+   paint здесь нельзя: contain:paint обрезает box-shadow самих плиток (меняет вид). */
+.board{contain:layout}
+.tile{contain:layout}
+#boardWrap{contain:layout}
+#stageSpores{contain:layout paint}
 .tile.selected{outline:2px solid #eaf6ff;outline-offset:1px;transform:scale(1.06);z-index:3}
 .tile-red{background:radial-gradient(circle at 32% 20%,rgba(255,255,255,.65),transparent 34%),linear-gradient(160deg,#ff8a7a,#b82f2f 68%,#6b1212)}
 .tile-green{background:radial-gradient(circle at 32% 20%,rgba(255,255,255,.65),transparent 34%),linear-gradient(160deg,#a6ffa6,#1f9c3f 68%,#0b4a1c)}
@@ -455,6 +472,10 @@ body.tiles-art .tile-svg{display:none}
 .dock-head b{font-size:calc(max(13px, calc(10.5px * 1.15)) * var(--fs,0.92));color:var(--text);letter-spacing:.02em}
 .hero-card.ready{animation:readyPulse 1.3s infinite}
 .hero-card.ready .hero-inner{box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),0 0 18px var(--c,#2f86d8)}
+/* первый раз за бой ульта готова: заметное кольцо, чтобы игрок увидел кнопку */
+.hero-card.ult-hint{box-shadow:0 0 0 3px #ffe066,0 0 22px rgba(255,224,102,.85),0 5px 0 rgba(0,0,0,.35)}
+.hero-card.ult-hint::before{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(255,224,102,.9);animation:ultRing 1s infinite;pointer-events:none;z-index:2}
+@keyframes ultRing{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.09);opacity:.35}}
 .hero-card.tutorial-target{animation:readyPulse .8s infinite;box-shadow:0 0 0 2px #fff,0 5px 0 rgba(0,0,0,.35)}
 @keyframes readyPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 .meta-row{display:flex;align-items:center;gap:8px;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));color:var(--muted);min-height:20px}
@@ -483,12 +504,17 @@ body.tiles-art .tile-svg{display:none}
 .infect-hint.hidden{display:none}
 .infect-hint b{color:#ff8a7a;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));letter-spacing:.08em;white-space:nowrap}
 .infect-hint span{line-height:1.35}
-@keyframes infectHintIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes infectHintIn{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+/* Контейнеры всплывающего урона всегда позиционированы — в бою не читаем getComputedStyle */
+.enemy-panel,.nika-panel,.fx-host{position:relative}
 .float-dmg{
-  position:absolute;z-index:20;font-weight:900;font-size:calc(max(13px, calc(16px * 1.15)) * var(--fs,0.92));color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);
-  pointer-events:none;animation:floatUp 1.15s ease forwards;
+  position:absolute;z-index:20;font-weight:900;font-size:calc(max(13px, calc(24px * 1.15)) * var(--fs,0.92));color:#ffc9c9;text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 3px #000;
+  pointer-events:none;white-space:nowrap;animation:floatUp 1.4s ease forwards;will-change:transform,opacity;
 }
-@keyframes floatUp{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-34px) scale(.9)}}
+.float-dmg.hit-enemy{font-size:calc(max(16px, calc(28px * 1.15)) * var(--fs,0.92));color:#ffd166!important;text-shadow:0 2px 0 #5a3600,-2px 0 0 #5a3600,2px 0 0 #5a3600,0 -2px 0 #5a3600,0 3px 10px rgba(0,0,0,.9),0 0 16px rgba(255,190,60,.55)}
+.float-dmg.hit-enemy.crit{font-size:calc(max(16px, calc(39px * 1.15)) * var(--fs,0.92))!important;color:#ff4a3a!important;text-shadow:0 2px 0 #4a0000,-2px 0 0 #4a0000,2px 0 0 #4a0000,0 -2px 0 #4a0000,0 0 18px rgba(255,60,50,.95)}
+.float-dmg .crit-label{display:inline-block;margin-right:3px;padding:0 4px;border-radius:4px;background:#ff4a3a;color:#fff;font-size:.42em;line-height:1.5;letter-spacing:.06em;vertical-align:middle;text-shadow:none;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,7px) scale(.78)}16%{opacity:1;transform:translate(-50%,0) scale(1.06)}32%{transform:translate(-50%,-2px) scale(1)}100%{opacity:0;transform:translate(-50%,-24px) scale(.94)}}
 .screen-shake{animation:screenShake .28s ease}
 @keyframes screenShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,1px)}}
 .tutorial-bubble{
@@ -578,6 +604,12 @@ body.bright .story-text b{color:#0f2f4d}
 .toggle::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#8fb0c4;top:2px;left:2px;transition:left .16s,background .16s}
 .toggle.on{background:rgba(47,134,216,.25);border-color:rgba(47,134,216,.5)}
 .toggle.on::after{left:20px;background:var(--green)}
+.seg{display:flex;gap:3px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:2px;flex:0 0 auto}
+.seg button{border:0;background:none;color:var(--muted);font-weight:800;font-size:calc(max(13px, calc(10px * 1.15)) * var(--fs,0.92));padding:5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.seg button.on{background:var(--green);color:#06240f}
+body.bright .seg{background:#e8f5ff;border-color:rgba(47,134,216,.28)}
+body.bright .seg button{color:#4f7391}
+body.bright .seg button.on{background:#ffd166;color:#3a2200;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 input[type=range]{width:110px;accent-color:#2f86d8}
 .settings-version{text-align:center;font-size:calc(max(13px, calc(9px * 1.15)) * var(--fs,0.92));color:#5f7f91;padding:8px}
 
@@ -609,6 +641,10 @@ input[type=range]{width:110px;accent-color:#2f86d8}
 .v-rewards span{font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92));padding:6px 10px}
 .v-double{background:linear-gradient(135deg,#ffd166,#f0a93a)!important;border-color:transparent!important;color:#241400!important;font-weight:800}
 .v-double.done{opacity:.6;filter:grayscale(.3)}
+.pity-hint{margin:2px 0 0;padding:6px 10px;border-radius:999px;text-align:center;font-weight:800;
+  font-size:calc(max(13px, calc(10.5px * 1.15)) * var(--fs,0.92));
+  color:#1c7a44;background:#e8fbef;border:1px dashed rgba(28,122,68,.4)}
+.v-upgrade{margin-top:2px}
 .modal-actions{width:100%;display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .ad-card{width:100%;border:1px dashed rgba(255,255,255,.22);border-radius:14px;padding:12px;background:linear-gradient(160deg,rgba(90,176,255,.08),rgba(255,77,141,.05));font-size:calc(max(13px, calc(10px * 1.15)) * var(--fs,0.92));color:var(--muted)}
 .ad-card b{display:block;font-size:calc(max(13px, calc(13px * 1.15)) * var(--fs,0.92));color:#eaf6ff;margin-bottom:4px}
@@ -676,7 +712,6 @@ body.bright .dock-head{background:rgba(7,32,58,.42);border-radius:10px;padding:3
 body.bright #screenBattle .topbar h2{text-shadow:0 2px 6px rgba(0,20,40,.5)}
 body.bright .stage-art{display:none}
 body.bright #resultCard.victory-card{background:radial-gradient(120% 85% at 50% 0%,#2a6fa8 0%,#0f3355 45%,#071d33 100%)}
-body.bright #screenBattle{background:url("assets/battle/scene-cartoon.svg") center/cover no-repeat,#0f4a86}
 body.bright #screenBattle::before{
   content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
   background:linear-gradient(180deg,rgba(6,30,60,.05),rgba(6,25,50,.16));
@@ -840,9 +875,9 @@ body.bright #screenBoot::before{background:linear-gradient(180deg,rgba(4,20,40,.
   border:2px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.22),inset 0 -4px 6px rgba(0,0,0,.2)}
 .nav button.active b{background:radial-gradient(circle at 32% 24%,#fff6d0,transparent 46%),linear-gradient(160deg,#ffd166,#f0a500 65%,#c07a00);
   box-shadow:0 0 14px rgba(255,180,60,.5),0 3px 0 rgba(0,0,0,.22),inset 0 -4px 6px rgba(0,0,0,.18)}
-.nav button.upgrade b{animation:navPulse 1.05s infinite}
+.nav button.has-new b{animation:navPulse 1.05s infinite}
 @keyframes navPulse{0%,100%{box-shadow:0 0 0 rgba(255,180,60,0),0 3px 0 rgba(0,0,0,.22);transform:scale(1)}50%{box-shadow:0 0 20px rgba(255,180,60,.85),0 3px 0 rgba(0,0,0,.22);transform:scale(1.08)}}
-.nav button.upgrade::after{content:'!';position:absolute;top:-2px;right:calc(50% - 27px);width:17px;height:17px;border-radius:50%;
+.nav button.has-new::after{content:'!';position:absolute;top:-2px;right:calc(50% - 27px);width:17px;height:17px;border-radius:50%;
   background:#ff4f6a;color:#fff;font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92));font-weight:900;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 
 .nav button b i{font-style:normal;display:block;filter:grayscale(1) brightness(0) invert(1)}
@@ -857,9 +892,9 @@ body.bright #screenBoot::before{background:linear-gradient(180deg,rgba(4,20,40,.
 .nav button[data-nav="heroes"] b{width:54px;height:54px;font-size:calc(max(13px, calc(26px * 1.15)) * var(--fs,0.92));border-width:3px;
   background:radial-gradient(circle at 32% 24%,#fff7d6,transparent 46%),linear-gradient(160deg,#ffd166,#f0a500 65%,#b86f00);
   box-shadow:0 0 0 2px rgba(255,209,102,.40),0 4px 0 rgba(0,0,0,.22),inset 0 -5px 7px rgba(0,0,0,.18)}
-.nav button.upgrade b{animation:navPulse .9s infinite}
+.nav button.has-new b{animation:navPulse .9s infinite}
 @keyframes navPulse{0%,100%{box-shadow:0 0 0 rgba(255,180,60,0),0 4px 0 rgba(0,0,0,.22);transform:scale(1)}50%{box-shadow:0 0 26px rgba(255,180,60,.95),0 4px 0 rgba(0,0,0,.22);transform:scale(1.1)}}
-.nav button.upgrade::after{width:20px;height:20px;font-size:calc(max(13px, calc(12px * 1.15)) * var(--fs,0.92));top:-3px;right:calc(50% - 32px)}
+.nav button.has-new::after{width:20px;height:20px;font-size:calc(max(13px, calc(12px * 1.15)) * var(--fs,0.92));top:-3px;right:calc(50% - 32px)}
 
 .nika-up{background:#fff;border:1px solid rgba(255,180,60,.55);border-radius:16px;padding:12px;box-shadow:0 6px 14px rgba(30,80,130,.08)}
 .nika-up-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
@@ -892,8 +927,7 @@ body.bright .daily-gift.ready::after{content:'!';position:absolute;top:-7px;righ
 .hero-actions .btn.btn-warm{background:#fff6dc;color:#7a4a00;border:1px solid rgba(240,165,0,.5);box-shadow:0 3px 0 rgba(200,140,20,.16)}
 .hero-actions .btn:disabled{opacity:.72;background:#f3ead6;color:#8a7a5a;border-color:rgba(180,150,100,.4);box-shadow:none}
 
-.float-dmg{font-size:calc(max(13px, calc(24px * 1.15)) * var(--fs,0.92));color:#ffd166;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 3px #000,0 0 12px rgba(255,180,40,.45)}
-.float-dmg.crit{font-size:calc(max(13px, calc(31px * 1.15)) * var(--fs,0.92))!important;color:#ff4a3a!important;white-space:nowrap;text-shadow:0 0 14px rgba(255,60,50,.9),0 2px 0 #5a0000,0 0 3px #000!important}
+.float-dmg.crit{font-size:calc(max(13px, calc(33px * 1.15)) * var(--fs,0.92))!important;white-space:nowrap}
 .armor{cursor:pointer}
 
 body.bright .enemy-name-row .armor{font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92));padding:2px 8px}
@@ -991,7 +1025,10 @@ body.bright .hero-dock{padding:7px 0 2px;gap:7px}
 body.bright #screenBattle>.tutorial-bubble,
 body.bright #screenBattle>.tutorial-bubble.ult-step{position:absolute!important;left:8px!important;right:8px!important;top:4px!important;bottom:auto!important;margin:0!important;z-index:45!important}
 #msgLayer{position:fixed;inset:0;pointer-events:none;z-index:9990}
-#msgLayer #toastBox{position:absolute;left:0;top:0;bottom:auto;right:auto;transform:translateX(-50%);width:max-content;max-width:min(92vw,440px);margin:0;padding:10px 16px;border-radius:14px;background:rgba(8,12,20,.93);border:1px solid rgba(255,255,255,.16);color:#fff;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.5);font-size:calc(16px * min(var(--fs,0.92),1.25));line-height:1.3;white-space:normal;text-overflow:clip;overflow:visible;max-height:none;pointer-events:none}
+#msgLayer #toastBox{position:absolute;left:0;top:0;bottom:auto;right:auto;transform:translateX(-50%);width:max-content;max-width:min(92vw,440px);margin:0;padding:10px 16px;border-radius:14px;background:linear-gradient(160deg,rgba(15,55,95,.97),rgba(8,32,56,.97));border:1px solid rgba(255,209,102,.45);color:#f2f9ff;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);font-size:calc(16px * min(var(--fs,0.92),1.25));line-height:1.34;white-space:normal;text-overflow:clip;overflow:visible;pointer-events:none;word-break:normal;overflow-wrap:break-word}
+#msgLayer #toastBox .toast-txt{display:block;max-height:calc(2.68em + 1px);overflow:hidden}
+#msgLayer #toastBox::after{content:'';position:absolute;left:50%;bottom:-7px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:rgba(8,32,56,.97);border-right:1px solid rgba(255,209,102,.45);border-bottom:1px solid rgba(255,209,102,.45);border-bottom-right-radius:2px;pointer-events:none}
+#msgLayer #toastBox.in-battle{font-size:calc(20px * min(max(var(--fs,0.92),.92),1.08));padding:11px 16px;border-radius:14px;border-color:rgba(255,209,102,.55);box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
 body.bright .infect-hint{top:auto;bottom:auto}
 .stage-shake{animation:screenShake .26s ease}
 
@@ -1006,43 +1043,70 @@ body.bright .story-text{font-size:calc(19px * var(--fs,0.92));line-height:1.45}
 body.bright #screenBattle>.tutorial-bubble,
 body.bright #screenBattle>.tutorial-bubble.ult-step{min-height:94px;position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;margin:0!important;z-index:30!important;width:auto!important}
 
-.battle-hint-bar{position:relative;flex:0 0 auto;height:0;min-height:0;display:flex;align-items:stretch;z-index:35;margin:0;padding:0;overflow:hidden}
-#battleHintBar.has-tutorial{height:96px}
-#battleHintBar .tutorial-bubble{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:8px 11px;border-radius:14px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'top act' 'text text';align-items:center;column-gap:8px;row-gap:2px;box-sizing:border-box}
+.battle-hint-bar{position:relative;flex:0 0 0;height:0;min-height:0;max-height:none;display:block;z-index:38;margin:0;padding:0;overflow:visible;pointer-events:none}
+.battle-hint-bar>*{pointer-events:auto}
+#battleHintBar .tutorial-bubble{position:absolute!important;left:6px!important;right:6px!important;top:auto!important;bottom:6px!important;width:auto!important;height:auto!important;min-height:0!important;max-height:min(46vh,250px);margin:0!important;padding:8px 11px;border-radius:14px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'top act' 'text text';align-items:center;column-gap:8px;row-gap:2px;box-sizing:border-box;box-shadow:0 10px 26px rgba(0,0,0,.55)}
 #battleHintBar .tutorial-bubble .tb-top{grid-area:top;font-size:calc(13px * var(--fs,0.92))}
 #battleHintBar .tutorial-bubble #tutorialProgress{white-space:nowrap;flex:0 0 auto}
 #battleHintBar .tutorial-bubble .tb-actions .tb-skip{flex:0 0 auto;white-space:nowrap}
 #battleHintBar .tutorial-bubble p{grid-area:text;font-size:calc(20px * var(--fs,0.92));line-height:1.28}
 #battleHintBar .tutorial-bubble .tb-actions{grid-area:act;justify-content:flex-end}
 #battleHintBar .tutorial-bubble .tb-actions .tb-skip{font-size:calc(13px * var(--fs,0.92))}
-#msgLayer .infect-hint{position:absolute;left:0;top:0;bottom:auto;right:auto;transform:translateX(-50%);width:min(92vw,440px);max-width:none;z-index:9990;text-align:center;pointer-events:auto;font-size:calc(16px * var(--fs,0.92));padding:8px 10px}
-#msgLayer .infect-hint b{font-size:calc(15px * var(--fs,0.92))}
+#msgLayer .infect-hint{position:absolute;left:0;top:0;bottom:auto;right:auto;transform:translateX(-50%);width:min(92vw,440px);max-width:none;z-index:9990;text-align:center;pointer-events:auto;display:block;font-size:calc(20px * min(max(var(--fs,0.92),.92),1.08));padding:9px 12px;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 22px rgba(255,92,92,.25)}
+#msgLayer .infect-hint b{display:block;margin-bottom:2px;font-size:calc(18px * min(max(var(--fs,0.92),.92),1.08));letter-spacing:.08em}
 body.bright .story-text{font-size:calc(19px * var(--fs,0.92));line-height:1.45}
 .clone-row{margin-bottom:4px}
 
 /* ===== perf-lite: weak phone mode ===== */
 body.perf-lite .spore,
-body.perf-lite .fx-bit,
-body.perf-lite .fx-burst,
 body.perf-lite .fx-flash,
 body.perf-lite .fx-orb,
 body.perf-lite .fx-spark,
 body.perf-lite .fx-ring,
 body.perf-lite .hit-vignette,
 body.perf-lite .bomb-flash{display:none!important}
+/* частиц матча меньше (8/1), но совсем не выключаем: нужен отклик на сборку */
+body.perf-lite .fx-bit{box-shadow:none}
+body.perf-lite .fx-burst{box-shadow:none;background:radial-gradient(circle,var(--c,#ffd166) 18%,transparent 70%)}
 body.perf-lite .tile-infected{animation:none!important}
 body.perf-lite .tile-infected::after{animation:none!important}
 body.perf-lite .hero-card.ready,
 body.perf-lite .hero-card.gain,
+body.perf-lite .stage-hero.cast,
+body.perf-lite .virus-art.hit,
+body.perf-lite .virus-art.hit .virus-img,
+body.perf-lite .virus-art.lunge,
+body.perf-lite .virus-art.lunge .virus-img,
+body.perf-lite .virus-art.has-boss-art .virus-img,
+body.perf-lite .virus-art.boss::before,
+body.perf-lite .virus-art .v-float,
+body.perf-lite .virus-art .v-tent,
 body.perf-lite .daily-gift.ready,
 body.perf-lite .tutorial-hand,
 body.perf-lite .tutorial-arrow,
-body.perf-lite .node.current{animation:none!important}
-body.perf-lite .tile{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 2px 0 rgba(0,0,0,.3)!important}
+body.perf-lite .node.current,
+body.perf-lite .tile-virus{animation:none!important}
+/* perf-lite: готовую ульту не анимируем, но статичная яркая обводка остаётся */
+body.perf-lite .hero-card.ready{box-shadow:0 0 0 3px #ffe066,0 0 14px rgba(255,224,102,.75),0 5px 0 rgba(0,0,0,.35)}
+body.perf-lite .hero-card.ult-hint::before{animation:none!important;opacity:1;transform:none}
+body.perf-lite .stage-shake,
+body.perf-lite .shake-big{animation:none!important}
+body.perf-lite .virus-art.boss::before{opacity:.7}
+body.perf-lite .tile{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 2px 0 rgba(0,0,0,.3)!important;transition:none!important}
+/* глянцевый блик на каждой плитке — лишний слой при перерисовке */
+body.perf-lite .tile::after{display:none!important}
 body.perf-lite .board{box-shadow:none!important}
-body.perf-lite .tile-infected{box-shadow:0 0 0 2px #ff5c5c,inset 0 0 10px rgba(0,0,0,.55)!important}
+/* заражение: вместо дорогого filter — красная полупрозрачная заливка */
+body.perf-lite .tile-infected{box-shadow:0 0 0 2px #ff5c5c,inset 0 0 0 999px rgba(255,40,64,.30)!important;filter:none!important}
+body.perf-lite .tile-virus{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 10px rgba(255,92,92,.45)!important}
 body.perf-lite .virus-art{filter:none!important}
-body.perf-lite .virus-img{-webkit-mask-image:none!important;mask-image:none!important;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))!important}
+body.perf-lite .virus-img{-webkit-mask-image:none!important;mask-image:none!important;filter:none!important}
+/* тень вируса — статичный эллипс, а не drop-shadow на каждом кадре */
+body.perf-lite .art-row::before{content:"";position:absolute;left:50%;bottom:0;width:104px;height:16px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.42),transparent 72%);pointer-events:none;z-index:0}
+body.perf-lite.bright #screenBattle::before{display:none!important}
+/* слой частиц: один контейнер на все burst'ы */
+#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:315;overflow:hidden}
+.fx-batch{position:absolute;inset:0;pointer-events:none}
 </style>
 </head>
 <body class="tiles-cartoon bright">
@@ -1097,7 +1161,7 @@ body.perf-lite .virus-img{-webkit-mask-image:none!important;mask-image:none!impo
     </div>
     <div class="battle-stage" id="battleStage">
       <div class="stage-bg"></div>
-      <img class="stage-art" src="assets/battle/bg.jpg" alt="" onerror="this.style.display='none'">
+      <img class="stage-art" data-src="assets/battle/bg.jpg" alt="" onerror="this.style.display='none'">
       <svg class="stage-veins" viewBox="0 0 480 200" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 168 C60 140 92 176 140 158 C190 138 220 172 280 150 C340 128 380 160 480 132 L480 200 L0 200 Z" fill="rgba(3,12,16,.55)"/>
         <path d="M0 184 C70 160 110 190 170 172 C240 152 280 186 340 166 C400 146 440 172 480 156" fill="none" stroke="rgba(126,227,106,.10)" stroke-width="2"/>
@@ -1176,7 +1240,7 @@ body.perf-lite .virus-img{-webkit-mask-image:none!important;mask-image:none!impo
           <img class="virus-img" alt="" style="display:none">
         </div></div>
         <div class="enemy-bar-row"><div class="bar enemy"><i id="enemyHp" style="width:100%"></i></div><span id="enemyHpText">40/40</span></div>
-        <div class="enemy-bar-row clone-row hidden" id="cloneRow"><span class="clone-label">КЛОН</span><div class="bar enemy clone"><i id="cloneHp" style="width:100%"></i></div><span id="cloneHpText">0/0</span></div>
+        <div class="enemy-bar-row clone-row hidden" id="cloneRow"><span class="clone-label" aria-hidden="true">👥</span><div class="bar enemy clone"><i id="cloneHp" style="width:100%"></i></div><span id="cloneHpText">0/0</span></div>
         <div class="intent-chip"><span class="ic-atk">⚔ <b id="enemyAtk">7</b></span><span class="ic-when">через <b id="enemyCounter">3</b></span></div>
       </div>
       <div class="boss-intro hidden" id="bossIntro" onclick="hideBossIntro()">
@@ -1386,18 +1450,71 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const clamp = (v,a,b) => Math.max(a, Math.min(b, Number(v)||0));
 
+/* Перезапуск CSS-анимации без принудительного layout (без offsetWidth).
+   Удаление класса — в этой задаче, добавление — через два кадра: анимация
+   стартует заново, но браузер не пересчитывает геометрию посередине боя. */
+function replayAnim(el, cls, ms){
+  if(!el)return;
+  el.classList.remove(cls);
+  if(el._replayRaf)cancelAnimationFrame(el._replayRaf);
+  el._replayRaf=requestAnimationFrame(()=>{
+    el._replayRaf=requestAnimationFrame(()=>{
+      el._replayRaf=0;
+      clearTimeout(el._replayT);
+      el.classList.add(cls);
+      el._replayT=setTimeout(()=>el.classList.remove(cls),ms||340);
+    });
+  });
+}
+/* Запись только если значение реально изменилось: меньше style/text invalidation в HUD. */
+function setT(el,t){if(!el)return;t=String(t);if(el.textContent!==t)el.textContent=t;}
+function setW(el,w){if(el&&el.style.width!==w)el.style.width=w;}
+
 function initMsgLayer(){
   let layer=$('#msgLayer');
   if(!layer){layer=document.createElement('div');layer.id='msgLayer';document.body.appendChild(layer);}
-  const tb=$('#toastBox'); if(tb&&tb.parentNode!==layer)layer.appendChild(tb);
+  const tb=$('#toastBox');
+  if(tb){
+    if(tb.parentNode!==layer)layer.appendChild(tb);
+    // текст в обёртке: у пузыря виден хвостик (overflow:visible), а строки режутся внутри
+    if(!tb.querySelector('.toast-txt')){
+      const tx=document.createElement('span'); tx.className='toast-txt'; tb.textContent=''; tb.appendChild(tx);
+    }
+  }
   const ih=$('#infectHint'); if(ih&&ih.parentNode!==layer)layer.appendChild(ih);
+}
+/* Геометрия доски для тостов и частиц: считается на старте боя и на resize,
+   чтобы в бою не читать layout на каждую частицу. */
+function cacheBoardRect(){
+  B.boardRect=null;
+  const bd=$('#board');
+  if(!bd||B.screen!=='battle')return null;
+  const r=bd.getBoundingClientRect();
+  if(!r.width||!r.height)return null;
+  const tiles=(B.tileEls&&B.tileEls.length===ROWS*COLS)?B.tileEls:Array.prototype.slice.call(bd.children);
+  const t0=tiles[0], t1=tiles[1], t7=tiles[COLS];
+  if(!t0||!t1||!t7)return null;
+  const a=t0.getBoundingClientRect(), b=t1.getBoundingClientRect(), c=t7.getBoundingClientRect();
+  if(!a.width||!b.width||!c.width)return null;
+  const head=document.querySelector('#screenBattle .battle-top');
+  const hr=head?head.getBoundingClientRect():null;
+  B.boardRect={left:r.left,top:r.top,width:r.width,height:r.height,right:r.right,bottom:r.bottom,
+    x0:a.left,y0:a.top,stepsX:b.left-a.left,stepsY:c.top-a.top,cell:a.width,
+    headBottom:hr?hr.bottom:0};
+  cacheFxAnchors();
+  return B.boardRect;
+}
+function tilePoint(i,rect){
+  const r=rect||B.boardRect; if(!r)return null;
+  const c=i%COLS, row=Math.floor(i/COLS);
+  return {x:r.x0+c*r.stepsX+r.cell/2, y:r.y0+row*r.stepsY+r.cell/2};
 }
 function placeToast(){
   const layer=$('#msgLayer'); if(!layer)return;
   const ar=$('#app')?$('#app').getBoundingClientRect():null;
   const vh=window.innerHeight||0;
   const inBattle=(typeof B!=='undefined'&&B&&B.screen==='battle');
-  const bd=$('#board'), br=bd?bd.getBoundingClientRect():null;
+  const br=inBattle?(B.boardRect||cacheBoardRect()):null;
   const tbub=$('#tutorialBubble');
   const el=$('#toastBox');
   if(el){
@@ -1407,8 +1524,11 @@ function placeToast(){
     if(inBattle&&br&&br.width){
       cx=br.left+br.width/2;
       let anchor=br.top;
-      if(tbub&&!tbub.classList.contains('hidden')){const tr=tbub.getBoundingClientRect();if(tr.height)anchor=tr.top;}
+      if(tbub&&!tbub.classList.contains('hidden')){const tr=tbub.getBoundingClientRect();if(tr.height)anchor=Math.min(anchor,tr.top);}
       top=anchor-8-th;
+      // не наезжаем на заголовок боя (низ шапки закэширован вместе с доской)
+      const floor=(br.headBottom||0)+4;
+      if(floor>4&&top<floor)top=floor;
     }
     if(top<10)top=10;
     if(vh&&top+th>vh-10)top=Math.max(10,vh-10-th);
@@ -1432,29 +1552,43 @@ function positionBattleHints(){
   const bar=$('#battleHintBar'); if(!bar)return;
   const b=$('#tutorialBubble');
   const on=!!(b&&!b.classList.contains('hidden'));
-  if(bar.classList.contains('has-tutorial')===on)return;
-  bar.classList.toggle('has-tutorial',on);
+  if(bar.classList.contains('has-tutorial')!==on)bar.classList.toggle('has-tutorial',on);
   const sb=$('#screenBattle'); if(sb) sb.classList.toggle('tut-on',on);
-  resizeBoard();
+  // тост всегда держим над подсказкой, чтобы они не наезжали друг на друга
+  placeToast();
+  // Доску не пересчитываем: бар нулевой высоты и не участвует в потоке,
+  // подсказка растёт вверх абсолютным слоем над полем.
 }
 const _toastQ=[]; let _toastBusy=false;
 function _toastPump(){
   const el=$('#toastBox'); if(!el){_toastQ.length=0;_toastBusy=false;return;}
-  if(!_toastQ.length){_toastBusy=false;el.classList.remove('show');el.textContent='';return;}
-  _toastBusy=true; el.textContent=_toastQ.shift(); el.classList.add('show');
-  toast._last=el.textContent; toast._lastAt=Date.now(); placeToast();
+  let tx=el.querySelector('.toast-txt');
+  if(!tx){tx=document.createElement('span'); tx.className='toast-txt'; el.textContent=''; el.appendChild(tx);}
+  if(!_toastQ.length){_toastBusy=false;el.classList.remove('show');tx.textContent='';return;}
+  const inBattle=(typeof B!=='undefined'&&B&&B.screen==='battle');
+  _toastBusy=true; tx.textContent=_toastQ.shift(); el.classList.add('show'); el.classList.toggle('in-battle',inBattle);
+  toast._last=tx.textContent; toast._lastAt=Date.now(); placeToast();
   positionBattleHints();
   clearTimeout(toast._t);
-  const ms=(typeof B!=='undefined'&&B&&B.screen==='battle')?3400:1800;
+  const ms=inBattle?3900:1800;
   toast._t=setTimeout(_toastPump,ms);
 }
 function splitToast(msg){
   const s=String(msg);
-  const lim=document.body.classList.contains('bigfont')?54:78;
-  if(!(typeof B!=='undefined'&&B&&B.screen==='battle')||s.length<=lim)return [s];
+  const inBattle=(typeof B!=='undefined'&&B&&B.screen==='battle');
+  if(!inBattle)return [s];
+  // Оценка «сколько символов влезает в две строки» по реальной ширине пузыря.
+  // Делим только то, что иначе не поместится: две плашки по ~половине.
+  const boxW=Math.min((window.innerWidth||360)*0.92,440)-34;
+  const fsPx=document.body.classList.contains('bigfont')?21:19;
+  const perLine=Math.max(16,Math.floor(boxW/(fsPx*0.55)));
+  if(s.length<=perLine*2)return [s];
+  const half=Math.floor(s.length/2);
   let cut=-1;
-  for(let i=45;i>=35;i--){if(s.charAt(i)===' '){cut=i;break;}}
-  if(cut<0){for(let i=46;i<s.length-1;i++){if(s.charAt(i)===' '){cut=i;break;}}}
+  for(let d=0;d<18&&cut<0;d++){
+    if(s.charAt(half-d)===' ')cut=half-d;
+    else if(s.charAt(half+d)===' ')cut=half+d;
+  }
   if(cut<0)return [s];
   const a=s.slice(0,cut).trim(), b=s.slice(cut+1).trim();
   if(!a||!b)return [s];
@@ -1463,8 +1597,11 @@ function splitToast(msg){
 function toast(msg){
   const txt=String(msg);
   if(toast._last===txt&&(Date.now()-(toast._lastAt||0))<2500)return;
-  if(_toastQ.length>=3)_toastQ.shift();
-  _toastQ.push(txt);
+  const parts=splitToast(txt);
+  for(const part of parts){
+    if(_toastQ.length>=3)_toastQ.shift();
+    _toastQ.push(part);
+  }
   if(!_toastBusy)_toastPump();
 }
 
@@ -1604,6 +1741,7 @@ function makeLevels(){
       const firstBoss=boss&&ch.id===1;
       const tier=boss?3:(i<=3?0:(i<=6?1:2));
       const early=id<=3;
+      const survive=i===3&&ch.id%2===0;
       const targetTurns=(id<=3?9:(id<=6?11:13))+(id-1)*0.10+(boss?3:0);
       const dmgPerTurn=(21+(id-1)*0.25)*(early?0.75:1);
       const hpMul=boss?1.12:1+tier*0.06;
@@ -1613,7 +1751,7 @@ function makeLevels(){
       const prev=ch.id>1?CHAPTERS[ch.id-2].type:null;
       const mods=[sig];
       if(ch.id===1){if(tier===1)mods.push('regen');if(tier>=2)mods.push('splitter');}
-      else if(tier>=1&&prev){mods.push(prev);if(tier>=2&&ch.id>2)mods.push(CHAPTERS[ch.id-3].type);}
+      else if(tier>=1&&prev){mods.push(prev);if(tier>=3&&ch.id>2)mods.push(CHAPTERS[ch.id-3].type);}
       const strain=STRAINS[ch.id][Math.min(2,tier)];
       out.push({
         id:id++, chapter:ch.id, chapterName:ch.name, index:i, type:sig, boss, classic:false,
@@ -1623,8 +1761,8 @@ function makeLevels(){
         hp: firstBoss?290:hp, targetTurns:Math.round(targetTurns),
         armor: Math.floor((ch.id-1)/2)+(boss?1:0),
         attack: firstBoss?21:atk, counter: firstBoss?3:2,
-        goal: (i===3&&ch.id%2===0)?'survive':'kill',
-        goalTurns: 9+ch.id,
+        goal: survive?'survive':'kill',
+        goalTurns: survive?10:(9+ch.id),
         classicTarget:0, classicMoves:0, skill: ch.skill,
         reward:{coins:30+ch.id*18+i*10+(boss?150:0),shards:boss?40:5},
         par: firstBoss?16:Math.round(targetTurns*0.72)
@@ -1649,9 +1787,11 @@ function freshSave(){
     stars:{}, cleared:0, totalWins:0,
     tutorialDone:false, storySeen:{}, seenBosses:{},
     hintChargeSeen:false,
+    hintUltSeen:false,
+    help:{},
     nika:{hp:0,regen:0,shield:0},
     purchases:{remove_ads:false},
-    settings:{music:true,sfx:true,vibe:true,musicVolume:.20,sfxVolume:1,perfLite:false},
+    settings:{music:true,sfx:true,vibe:true,musicVolume:.20,sfxVolume:1,perfLite:false,graphics:'auto',graphicsAuto:false},
     daily:{lastClaim:'',streak:0,lastFreeBomb:''},
     importedOld:false
   };
@@ -1670,6 +1810,11 @@ function normalize(raw){
   const nk=raw.nika||{};
   s.nika={hp:clamp(nk.hp,0,10),regen:clamp(nk.regen,0,10),shield:clamp(nk.shield,0,10)};
   s.tutorialDone=raw.tutorialDone===true; s.importedOld=raw.importedOld===true; s.hintChargeSeen=raw.hintChargeSeen===true;
+  s.hintUltSeen=raw.hintUltSeen===true;
+  s.help={};
+  if(raw.help&&typeof raw.help==='object'){
+    for(const k of Object.keys(raw.help)){const n=Number(k);const v=clamp(raw.help[k],0,3);if(n>=1&&n<=100&&v>0)s.help[n]=v;}
+  }
   if(Array.isArray(raw.team)&&raw.team.length===3&&raw.team.every(id=>HEROES[id])) s.team=raw.team.slice();
   if(Array.isArray(raw.unlockedHeroes)) s.unlockedHeroes=[...new Set(['red','green','blue',...raw.unlockedHeroes.filter(id=>HEROES[id])])];
   for(const id of HERO_ORDER){const h=raw.heroes&&raw.heroes[id];if(h){s.heroes[id].level=clamp(h.level,1,10);s.heroes[id].tier=clamp(h.tier,0,5);if(h.tierArchive!=null)s.heroes[id].tierArchive=clamp(h.tierArchive,0,5);}}
@@ -1681,6 +1826,9 @@ function normalize(raw){
   s.settings.music=st.music!==false; s.settings.sfx=st.sfx!==false; s.settings.vibe=st.vibe!==false;
   s.settings.musicVolume=clamp(st.musicVolume??.20,0,1); s.settings.sfxVolume=clamp(st.sfxVolume??1,0,1);
   s.settings.perfLite=st.perfLite===true;
+  // «Графика: Авто / Высокая / Низкая». Старый тумблер perfLite переносим в «Низкая».
+  s.settings.graphics=(st.graphics==='low'||st.graphics==='high'||st.graphics==='auto')?st.graphics:(st.perfLite===true?'low':'auto');
+  s.settings.graphicsAuto=st.graphicsAuto===true;
   if(st.volMigrated!==true){
     if(Math.abs(s.settings.musicVolume-0.7)<0.001)s.settings.musicVolume=0.20;
     if(Math.abs(s.settings.sfxVolume-0.8)<0.001)s.settings.sfxVolume=1;
@@ -1710,6 +1858,10 @@ function mergeSave(a,b){
   for(const id of HERO_ORDER){const hh=b.heroes&&b.heroes[id];if(hh){out.heroes[id].level=Math.max(out.heroes[id].level,clamp(hh.level,1,10));out.heroes[id].tier=Math.min(out.heroes[id].tier,clamp(hh.tier,0,5));}}
   out.unlockedHeroes=[...new Set([...(out.unlockedHeroes||[]),...(b.unlockedHeroes||[])])];
   out.storySeen=Object.assign({},b.storySeen||{},a.storySeen||{});
+  out.hintUltSeen=!!(a.hintUltSeen||b.hintUltSeen);
+  out.help=Object.assign({},b.help||{});
+  for(const k of Object.keys(a.help||{})) out.help[k]=Math.max(out.help[k]||0,a.help[k]||0);
+  for(const k of Object.keys(out.help)){const v=clamp(out.help[k],0,3);if(v>0)out.help[k]=v;else delete out.help[k];}
   out.nika={
     hp:Math.max((a.nika&&a.nika.hp)||0,(b.nika&&b.nika.hp)||0),
     regen:Math.max((a.nika&&a.nika.regen)||0,(b.nika&&b.nika.regen)||0),
@@ -1735,7 +1887,7 @@ function importOld(){
   S.importedOld=true;
   persistLocal();
 }
-function persistLocal(){safeStorage.set(SAVE_KEY,JSON.stringify(S));}
+function persistLocal(){if(!S.help||typeof S.help!=='object')S.help={};safeStorage.set(SAVE_KEY,JSON.stringify(S));}
 let cloudTimer=null;
 function persist(){persistLocal();scheduleCloud();}
 function scheduleCloud(){clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>vkCloudSave(),500);}
@@ -1785,7 +1937,7 @@ let cloudSaveTimer=null;
 async function vkCloudSave(){
   if(!vkReady) return;
   try{
-    const data={v:S.v,coins:S.coins,bombs:S.bombs,shards:S.shards,team:S.team,unlockedHeroes:S.unlockedHeroes,heroes:S.heroes,stars:S.stars,cleared:S.cleared,totalWins:S.totalWins,tutorialDone:S.tutorialDone,storySeen:S.storySeen,seenBosses:S.seenBosses,nika:S.nika,purchases:S.purchases,settings:S.settings,daily:S.daily,legacyRefund:S.legacyRefund||0,hintChargeSeen:S.hintChargeSeen===true,importedOld:true};
+    const data={v:S.v,coins:S.coins,bombs:S.bombs,shards:S.shards,team:S.team,unlockedHeroes:S.unlockedHeroes,heroes:S.heroes,stars:S.stars,cleared:S.cleared,totalWins:S.totalWins,tutorialDone:S.tutorialDone,storySeen:S.storySeen,seenBosses:S.seenBosses,nika:S.nika,purchases:S.purchases,settings:S.settings,daily:S.daily,legacyRefund:S.legacyRefund||0,hintChargeSeen:S.hintChargeSeen===true,hintUltSeen:S.hintUltSeen===true,help:S.help||{},importedOld:true};
     await Promise.race([window.vkBridge.send('VKWebAppStorageSet',{key:CLOUD_KEY,value:JSON.stringify(data)}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),2500))]);
     setCloud('сохранено');
   }catch(e){setCloud('ошибка');}
@@ -1918,7 +2070,7 @@ const SHOP_ITEMS=[
   {id:'coins_large',icon:'💰',title:'40 000 монет',desc:'Максимальный набор',price:20},
   {id:'bombs_pack',icon:'💣',title:'5 бомб',desc:'Мгновенно +5 бомб',price:5},
   {id:'bombs_pack_big',icon:'💣',title:'20 бомб',desc:'Мгновенно +20 бомб',price:15},
-  {id:'starter_pack',icon:'🎁',title:'Стартовый набор',desc:'3 000 монет, 5 бомб, 15 <span class="star-ico" role="img" aria-label="осколки" title="осколки"></span>',price:10},
+  {id:'starter_pack',icon:'🎁',title:'Стартовый набор',desc:'3 000 монет, 5 бомб, <span style="display:inline;white-space:nowrap">15 <span class="star-ico" style="display:inline-block" role="img" aria-label="осколки" title="осколки"></span></span>',price:10},
   {id:'remove_ads',icon:'🚫',title:'Убрать рекламу',desc:'Навсегда отключает межстраничную',price:10},
 ];
 const COIN_ITEMS=[
@@ -1973,7 +2125,7 @@ function setVirusMood(mood,temp){
   if(art){
     art.classList.remove('mood-smug','mood-angry','mood-hurt','mood-dead');
     art.classList.add('mood-'+mood);
-    if(mood==='hurt'){art.classList.remove('hit');void art.offsetWidth;art.classList.add('hit');setTimeout(()=>art.classList.remove('hit'),340);}
+    if(mood==='hurt'){replayAnim(art,'hit',340);}
   }
   const face=$('#battleVirusFace');
   if(face){
@@ -1987,15 +2139,23 @@ function armorHelp(){
   toast(a>0?('Броня '+a+': каждый удар слабее на '+a+'. Ульта Т-киллера пробивает броню.'):'У этого вируса нет брони');
 }
 function floatDamage(amount, targetEl, color, sign, crit){
-  const el=document.createElement('div'); el.className='float-dmg'+(crit?' crit':'');
-  el.textContent=crit?('КРИТ −'+amount):((sign||'-')+amount);
-  if(color)el.style.color=color;
   const host=targetEl||$('#enemyHp');
+  const toEnemy=!!(host&&(host.id==='enemyHp'||host.id==='cloneHp'));
+  const el=document.createElement('div');
+  el.className='float-dmg'+(toEnemy?' hit-enemy':'')+(crit?' crit':'');
+  if(crit){const b=document.createElement('span'); b.className='crit-label'; b.textContent='КРИТ'; el.appendChild(b);}
+  el.appendChild(document.createTextNode((crit?'−':(sign||'-'))+amount));
+  if(color)el.style.color=color;
   const wrap=host.closest('.stage-enemy')||host.closest('.stage-nika')||host.closest('.enemy-panel')||host.closest('.nika-panel')||$('#screenBattle');
-  if(getComputedStyle(wrap).position==='static')wrap.style.position='relative';
+  if(!wrap)return;
+  // Все контейнеры позиционированы в CSS (.stage-enemy/.stage-nika — absolute,
+  // .enemy-panel/.nika-panel/.fx-host — relative): getComputedStyle в бою не нужен.
   const _stack=wrap.querySelectorAll('.float-dmg').length;
-  el.style.left='50%'; el.style.top=(26+Math.min(4,_stack)*9)+'%'; wrap.appendChild(el);
-  setTimeout(()=>el.remove(),1200);
+  const dx=(10+Math.random()*4)*(Math.random()<0.5?-1:1);
+  el.style.left='calc(50% + '+dx.toFixed(1)+'px)';
+  el.style.top=(24+Math.min(4,_stack)*9)+'%';
+  wrap.appendChild(el);
+  setTimeout(()=>el.remove(),1480);
 }
 function setVirusArt(level){
   const art=$('#virusArt'); if(!art||!level)return;
@@ -2032,15 +2192,16 @@ function startVirusAnim(container,key,offset){
   if(!container)return;
   const img=container.querySelector('.virus-img'); if(!img)return;
   const frames=Array.from({length:V3D_FRAMES},(_,i)=>'assets/virus3d/'+key+'/f'+String(i).padStart(2,'0')+'.png');
-  frames.forEach(src=>{const pre=new Image();pre.src=src;});
+  const lite=document.body.classList.contains('perf-lite');
+  // лёгкий режим: не грузим все 16 кадров разом, они дойдут по одному с частотой 6 к/с
+  if(!lite)frames.forEach(src=>{const pre=new Image();pre.src=src;});
   if(img._anim)clearInterval(img._anim);
   let idx=((offset||0)%V3D_FRAMES+V3D_FRAMES)%V3D_FRAMES;
   img.style.display='block';
   img.onload=()=>container.classList.add('has-3d');
   img.onerror=()=>{img.style.display='none';container.classList.remove('has-3d');clearInterval(img._anim);};
   img.src=frames[idx];
-  if(document.body.classList.contains('perf-lite'))return img;
-  img._anim=setInterval(()=>{idx=(idx+1)%V3D_FRAMES;img.src=frames[idx];},83);
+  img._anim=setInterval(()=>{idx=(idx+1)%V3D_FRAMES;img.src=frames[idx];},lite?160:83);
 }
 function stopVirusAnim(container){
   if(!container)return;
@@ -2066,25 +2227,54 @@ function makeSpores(){
     el.appendChild(s);
   }
 }
+/* Якоря эффектов: координаты героев, вируса и Ники кэшируются на старте боя
+   и на resize, чтобы каждая вспышка не читала layout. */
+function cacheFxAnchors(){
+  B.fxAnchors=null;
+  if(B.screen!=='battle')return;
+  const out={heroes:{},virus:null,nika:null};
+  $$('#stageParty .stage-hero').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.width)out.heroes[el.dataset.color]={x:r.left+r.width/2,y:r.top+r.height/2};
+  });
+  // Сцена команды скрыта (см. .stage-party) — берём якоря с тех же героев в доке.
+  if(!Object.keys(out.heroes).length){
+    $$('#heroDock .hero-card[data-color]').forEach(el=>{
+      const r=el.getBoundingClientRect();
+      if(r.width)out.heroes[el.dataset.color]={x:r.left+r.width/2,y:r.top+r.height/2};
+    });
+  }
+  const v=$('#virusArt'); if(v){const r=v.getBoundingClientRect();if(r.width)out.virus={x:r.left+r.width/2,y:r.top+r.height/2};}
+  const n=$('#battleNikaFace'); if(n){const r=n.getBoundingClientRect();if(r.width)out.nika={x:r.left+r.width/2,y:r.top+r.height/2};}
+  B.fxAnchors=out;
+}
+function anchorOf(el){
+  const A=B.fxAnchors;
+  if(A&&el){
+    if(el.classList&&el.classList.contains('stage-hero')&&el.dataset.color&&A.heroes[el.dataset.color])return A.heroes[el.dataset.color];
+    if(el.id==='virusArt'&&A.virus)return A.virus;
+    if(el.id==='battleNikaFace'&&A.nika)return A.nika;
+  }
+  const r=el.getBoundingClientRect();
+  return r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null;
+}
 function fxFromTo(from,to,color){
   if(!from||!to)return;
-  const a=from.getBoundingClientRect(), b=to.getBoundingClientRect();
-  if(!a.width||!b.width)return;
+  const a=anchorOf(from), b=anchorOf(to);
+  if(!a||!b)return;
   const el=document.createElement('div'); el.className='fx-orb';
   el.style.setProperty('--c',color||'#ffd166');
-  el.style.left=(a.left+a.width/2)+'px'; el.style.top=(a.top+a.height/2)+'px';
+  el.style.left=a.x+'px'; el.style.top=a.y+'px';
   document.body.appendChild(el);
   requestAnimationFrame(()=>{
-    const dx=(b.left+b.width/2)-(a.left+a.width/2);
-    const dy=(b.top+b.height/2)-(a.top+a.height/2);
-    el.style.transform='translate('+dx+'px,'+dy+'px) scale(.35)';
+    el.style.transform='translate('+(b.x-a.x)+'px,'+(b.y-a.y)+'px) scale(.35)';
     el.style.opacity='0';
   });
   setTimeout(()=>el.remove(),380);
 }
 function heroCastFx(color){
   const from=$('#stageParty .stage-hero[data-color="'+color+'"]');
-  if(from){from.classList.remove('cast');void from.offsetWidth;from.classList.add('cast');}
+  if(from)replayAnim(from,'cast',350);
   if(color==='green'){healFx();return;}
   if(color==='blue'||color==='purple'){shieldFx();return;}
   const hero=HEROES[color];
@@ -2093,10 +2283,10 @@ function heroCastFx(color){
 function healFx(){
   const host=$('#battleNikaFace'); if(!host)return;
   if(document.body.classList.contains('perf-lite'))return;
-  const r=host.getBoundingClientRect();
+  const a=anchorOf(host); if(!a)return;
   for(let i=0;i<7;i++){
     const s=document.createElement('span'); s.className='fx-spark';
-    s.style.left=(r.left+r.width/2)+'px'; s.style.top=(r.top+r.height/2)+'px';
+    s.style.left=a.x+'px'; s.style.top=a.y+'px';
     s.style.setProperty('--dx',(Math.random()*64-32).toFixed(0)+'px');
     s.style.setProperty('--dy',(-24-Math.random()*44).toFixed(0)+'px');
     s.style.animationDelay=(i*45)+'ms';
@@ -2106,15 +2296,16 @@ function healFx(){
 function shieldFx(){
   const host=$('#battleNikaFace'); if(!host)return;
   if(document.body.classList.contains('perf-lite'))return;
-  const r=host.getBoundingClientRect();
+  const a=anchorOf(host); if(!a)return;
   const el=document.createElement('div'); el.className='fx-ring';
-  el.style.left=(r.left+r.width/2)+'px'; el.style.top=(r.top+r.height/2)+'px';
+  el.style.left=a.x+'px'; el.style.top=a.y+'px';
   document.body.appendChild(el); setTimeout(()=>el.remove(),750);
 }
 
 /* ===================== BATTLE STATE ===================== */
 const COLS=7, ROWS=7;
-const B={ screen:'boot', level:null, enemy:null, player:{hp:100,maxHp:100,shield:0}, board:[], selected:null, busy:false, moves:0, charge:{red:0,green:0,blue:0,yellow:0,purple:0}, blocked:false, tutorial:false, tutorialStep:0, tutorialTarget:[], tutorialDone:false, paused:false, result:'', continued:false, story:null };
+const B={ screen:'boot', level:null, enemy:null, player:{hp:100,maxHp:100,shield:0}, board:[], selected:null, busy:false, moves:0, charge:{red:0,green:0,blue:0,yellow:0,purple:0}, blocked:false, tutorial:false, tutorialStep:0, tutorialTarget:[], tutorialDone:false, paused:false, result:'', continued:false, story:null, boardSize:0,
+  tileEls:[], boardRect:null, fxAnchors:null, batchHud:false, hudPending:false, hudRaf:0, heroCards:null, heroCardMap:null };
 function teamColors(){return B.tutorial?['red','green','blue']:S.team.slice();}
 function boardColors(){return [...teamColors(),'virus'];}
 function heroBase(id){const h=S.heroes[id]||{level:1,tier:0};let v=HEROES[id].base*(1+0.12*(h.level-1));if(id==='red')v*=1.2;else if(id==='green')v+=2;else if(id==='blue')v+=5;else if(id==='yellow')v+=1;return Math.round(v);}
@@ -2153,19 +2344,24 @@ const V3D_KEY={bronze:'amber',splitter:'magenta',regen:'green',explosive:'red',g
 function buildBoard(){
   const el=$('#board'); if(!el)return;
   el.innerHTML='';
+  const frag=document.createDocumentFragment();
   for(let i=0;i<ROWS*COLS;i++){
     const b=document.createElement('button');
     b.type='button'; b.className='tile'; b.dataset.i=String(i);
     b.onclick=()=>onTile(i);
-    el.appendChild(b);
+    frag.appendChild(b);
   }
+  el.appendChild(frag);
+  B.tileEls=Array.prototype.slice.call(el.children);
   applyTileVisuals();
 }
 function applyTileVisuals(){
   const el=$('#board'); if(!el)return;
-  if(el.children.length!==ROWS*COLS){buildBoard();return;}
+  if(!B.tileEls||B.tileEls.length!==ROWS*COLS||B.tileEls[0].parentNode!==el)B.tileEls=Array.prototype.slice.call(el.children);
+  if(B.tileEls.length!==ROWS*COLS){buildBoard();return;}
   B.board.forEach((tile,i)=>{
-    const b=el.children[i];
+    const b=B.tileEls[i];
+    if(!b)return;
     let cls='tile tile-'+tile.type;
     if(tile.infected)cls+=' tile-infected';
     if(B.selected===i)cls+=' selected';
@@ -2174,25 +2370,43 @@ function applyTileVisuals(){
     if(B.fogTurns>0)cls+=' tile-fog';
     if(b.className!==cls)b.className=cls;
     const img=tile.infected?TILE_IMG.virus:TILE_IMG[tile.type];
-    const key=img?'img-'+(tile.infected?'infected':tile.type):'txt-'+tile.type;
-    if(b.dataset.icon!==key){
-      if(img)b.innerHTML='<img class="tile-svg" src="'+img+'" alt="" draggable="false">';
-      else b.textContent=TILE_ICONS[tile.type]||'';
-      b.dataset.icon=key;
+    if(img){
+      // <img> не пересоздаём: при смене типа меняем только src (без innerHTML и перезагрузки узла)
+      let im=b.firstElementChild;
+      if(!im||im.tagName!=='IMG'){
+        b.textContent='';
+        im=document.createElement('img'); im.className='tile-svg'; im.alt=''; im.draggable=false;
+        b.appendChild(im);
+      }
+      if(im.getAttribute('src')!==img)im.setAttribute('src',img);
+      const ikey='img-'+(tile.infected?'infected':tile.type);
+      if(b.dataset.icon!==ikey)b.dataset.icon=ikey;
+    }else{
+      const key='txt-'+tile.type;
+      if(b.dataset.icon!==key){b.textContent=TILE_ICONS[tile.type]||'';b.dataset.icon=key;}
     }
-    if(tile.infected)b.title='Заражено: собери тройку рядом, чтобы очистить';
+    if(tile.infected){if(b.title.indexOf('Заражено')!==0)b.title='Заражено: собери тройку рядом, чтобы очистить';}
     else if(b.title)b.removeAttribute('title');
   });
 }
 function renderBoard(){applyTileVisuals();}
-function resizeBoard(){
+function resizeBoard(force){
   const wrap=$('#boardWrap'), board=$('#board');
-  if(!wrap||!board||B.screen!=='battle')return;
+  if(!wrap||!board||B.screen!=='battle')return 0;
+  // В бою размер доски фиксируется один раз (B.boardSize) и не пересчитывается
+  // от каждого тоста/режима/клона. force=true — только старт боя, реальный resize
+  // окна и выход из редактора раскладки.
+  if(!force&&B.boardSize)return B.boardSize;
   const ap=$('#app'), ar=ap?ap.getBoundingClientRect():null;
   const sc=ar&&ap.offsetWidth?(ar.width/ap.offsetWidth):1;
   const r=wrap.getBoundingClientRect(); const w=r.width/sc, h=r.height/sc;
-  const size=Math.max(154,Math.min(w,h,680));
+  const raw=Math.max(154,Math.min(w,h,680));
+  if(!isFinite(raw)||raw<=0)return B.boardSize||0;
+  const size=Math.round(raw);
+  if(B.boardSize===size)return size;
+  B.boardSize=size;
   board.style.width=size+'px'; board.style.height=size+'px';
+  return size;
 }
 function onTile(i){
   if(B.busy||B.paused||B.screen!=='battle')return;
@@ -2206,18 +2420,27 @@ function onTile(i){
   B.busy=true;clearTutorialHint();renderBoard();B.lastMatchTypes=[];resolveBoard();
 }
 const TILE_FX_COLOR={red:'#ff5a4e',green:'#7ee36a',blue:'#8fb8ff',yellow:'#ffd166',purple:'#c06bff',virus:'#ff6b9d'};
+function fxLayer(){
+  let l=document.getElementById('fxLayer');
+  if(!l){l=document.createElement('div');l.id='fxLayer';document.body.appendChild(l);}
+  return l;
+}
 function matchBurst(cells){
   if(!cells||!cells.length)return;
-  if(document.body.classList.contains('perf-lite'))return;
-  const els=cells.map(i=>document.querySelector('.tile[data-i="'+i+'"]')).filter(Boolean);
-  if(!els.length)return;
-  let cx=0,cy=0;
-  els.forEach(el=>{const r=el.getBoundingClientRect();cx+=r.left+r.width/2;cy+=r.top+r.height/2;});
-  cx/=els.length; cy/=els.length;
+  const lite=document.body.classList.contains('perf-lite');
+  const rect=B.boardRect||cacheBoardRect();
+  if(!rect)return;
   const power=cells.length;
   const colors=cells.map(i=>{const t=B.board[i];return TILE_FX_COLOR[(t&&t.type)||'red']||'#ffd166';});
-  const n=Math.min(42,8+power*5);
-  for(let k=0;k<Math.min(n,12);k++){
+  // центр — из кэша геометрии доски, без getBoundingClientRect на каждую клетку
+  let cx=0,cy=0,n=0;
+  for(const i of cells){const p=tilePoint(i,rect);if(p){cx+=p.x;cy+=p.y;n++;}}
+  if(!n)return;
+  cx/=n;cy/=n;
+  const bits=lite?8:Math.min(14,8+power*2);
+  const rings=lite?1:Math.min(2,1+Math.floor(power/4));
+  const batch=document.createElement('div'); batch.className='fx-batch';
+  for(let k=0;k<bits;k++){
     const ang=Math.random()*Math.PI*2, dist=36+Math.random()*(54+power*14);
     const b=document.createElement('span'); b.className='fx-bit';
     b.style.left=cx+'px'; b.style.top=cy+'px';
@@ -2225,23 +2448,27 @@ function matchBurst(cells){
     b.style.setProperty('--dy',(Math.sin(ang)*dist-18).toFixed(0)+'px');
     b.style.setProperty('--c',colors[k%colors.length]);
     b.style.animationDelay=(Math.random()*40).toFixed(0)+'ms';
-    document.body.appendChild(b); setTimeout(()=>b.remove(),820);
+    batch.appendChild(b);
   }
-  const rings=1+Math.floor(power/3);
   for(let k=0;k<rings;k++){
     const r=document.createElement('div'); r.className='fx-burst';
     r.style.left=cx+'px'; r.style.top=cy+'px';
     r.style.setProperty('--c',colors[k%colors.length]);
     r.style.animationDelay=(k*55)+'ms';
-    document.body.appendChild(r); setTimeout(()=>r.remove(),760);
+    batch.appendChild(r);
   }
-  if(power>=5){
-    if(!document.body.classList.contains('perf-lite')){const fl=document.createElement('div'); fl.className='fx-flash'; document.body.appendChild(fl); setTimeout(()=>fl.remove(),480);}
-    const sc=document.querySelector('#screenBattle');
-    if(sc){sc.classList.remove('shake-big');void sc.offsetWidth;sc.classList.add('shake-big');setTimeout(()=>sc.classList.remove('shake-big'),430);}
+  if(power>=5&&!lite){
+    const fl=document.createElement('div'); fl.className='fx-flash'; batch.appendChild(fl);
+    replayAnim(document.querySelector('#screenBattle'),'shake-big',430);
   }
+  fxLayer().appendChild(batch);
+  // один общий таймер на весь burst вместо таймера на каждую частицу
+  setTimeout(()=>batch.remove(),900);
 }
-function markClearing(cells){for(const i of cells){const el=document.querySelector('.tile[data-i="'+i+'"]');if(el)el.classList.add('clearing');}matchBurst(cells);}
+function markClearing(cells){
+  for(const i of cells){const el=B.tileEls&&B.tileEls[i];if(el)el.classList.add('clearing');}
+  matchBurst(cells);
+}
 function dropAndRefill(){
   for(let c=0;c<COLS;c++){
     const col=[];
@@ -2267,8 +2494,19 @@ function addCharge(id,amount){
   const before=B.charge[id];
   B.charge[id]=Math.min(100,B.charge[id]+amount);
   if(B.charge[id]>before){
-    const card=document.querySelector('.hero-card[data-color="'+id+'"]');
-    if(card){card.classList.remove('gain');void card.offsetWidth;card.classList.add('gain');setTimeout(()=>card.classList.remove('gain'),320);}
+    const card=(B.heroCardMap&&B.heroCardMap[id])||document.querySelector('.hero-card[data-color="'+id+'"]');
+    if(card)replayAnim(card,'gain',320);
+    if(B.charge[id]>=100&&before<100)onUltReady(id);
+  }
+}
+/* Первый раз за бой ульта готова: подсветить карточку и один раз подсказать. */
+function onUltReady(id){
+  if(B.tutorial)return;
+  const card=(B.heroCardMap&&B.heroCardMap[id])||document.querySelector('.hero-card[data-color="'+id+'"]');
+  if(!B.ultHintShown){
+    B.ultHintShown=true;
+    if(card){card.classList.add('ult-hint');setTimeout(()=>card.classList.remove('ult-hint'),3600);}
+    if(!S.hintUltSeen){S.hintUltSeen=true;persist();toast('Ульта готова — нажми на круг героя');}
   }
 }
 function damageEnemy(amount,ignoreArmor){
@@ -2284,7 +2522,7 @@ function damageEnemy(amount,ignoreArmor){
   else B.enemy.hp=Math.max(0,B.enemy.hp-dmg);
   floatDamage(dmg,toClone?$('#cloneHp'):$('#enemyHp'),'#ffd166',undefined,crit);
   const hitArt=toClone?$('#cloneArt'):$('#virusArt');
-  if(hitArt){hitArt.classList.remove('hit');void hitArt.offsetWidth;hitArt.classList.add('hit');setTimeout(()=>hitArt.classList.remove('hit'),340);}
+  if(hitArt)replayAnim(hitArt,'hit',340);
   setVirusMood('hurt',350);
   sfx(crit?'crit':'hit');
   vibrate(12);
@@ -2344,38 +2582,46 @@ function shuffleBoard(){
   return true;
 }
 async function resolveBoard(){
-  let guard=0, depth=0;
-  while(guard++<30){
-    const runs=findMatches(); if(!runs.length)break;
-    const cells=new Set();
-    for(const run of runs){applyRun(run,depth);for(const i of run.cells)cells.add(i);}
-    updateHud(); markClearing([...cells]); await sleep(140);
-    const clearedInf=[];
-    for(const cell of cells){
-      const rr=Math.floor(cell/COLS),cc=cell%COLS;
-      for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
-        if(!dr&&!dc)continue;
-        const r2=rr+dr,c2=cc+dc;
-        if(r2<0||r2>=ROWS||c2<0||c2>=COLS)continue;
-        const i2=r2*COLS+c2;
-        if(B.board[i2]&&B.board[i2].infected&&!clearedInf.includes(i2)){B.board[i2].infected=false;clearedInf.push(i2);}
+  B.batchHud=true;
+  try{
+    let guard=0, depth=0;
+    while(guard++<30){
+      const runs=findMatches(); if(!runs.length)break;
+      const cells=new Set();
+      for(const run of runs){applyRun(run,depth);for(const i of run.cells)cells.add(i);}
+      updateHud(); markClearing([...cells]); await sleep(220);
+      const clearedInf=[];
+      for(const cell of cells){
+        const rr=Math.floor(cell/COLS),cc=cell%COLS;
+        for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+          if(!dr&&!dc)continue;
+          const r2=rr+dr,c2=cc+dc;
+          if(r2<0||r2>=ROWS||c2<0||c2>=COLS)continue;
+          const i2=r2*COLS+c2;
+          if(B.board[i2]&&B.board[i2].infected&&!clearedInf.includes(i2)){B.board[i2].infected=false;clearedInf.push(i2);}
+        }
       }
+      if(clearedInf.length){sfx('virus');toast('Очищено заражение: '+clearedInf.length);if(B.tutorial)B.tutorialInfCleared=true;}
+      for(const i of cells)B.board[i].type=null;
+      dropAndRefill(); depth++;
+      if(depth>=2)stabilizeBoard();
+      renderBoard(); await sleep(150);
+      if(enemyDefeated()||B.player.hp<=0)break;
     }
-    if(clearedInf.length){sfx('virus');toast('Очищено заражение: '+clearedInf.length);if(B.tutorial)B.tutorialInfCleared=true;}
-    for(const i of cells)B.board[i].type=null;
-    dropAndRefill(); depth++;
-    if(depth>=2)stabilizeBoard();
-    renderBoard(); await sleep(90);
-    if(enemyDefeated()||B.player.hp<=0)break;
+    if(enemyDefeated()&&!B.tutorial){winBattle();return;}
+    if(B.player.hp<=0){loseBattle();return;}
+    await sleep(120);
+    await endTurn();
+    if(B.player.hp<=0){loseBattle();return;}
+    if(enemyDefeated()&&!B.tutorial){winBattle();return;}
+    if(!B.tutorial&&!hasMove())shuffleBoard();
+    B.busy=false;
+    if(B.tutorial)tutorialAfterMove();
+  } finally {
+    // HUD за время каскада обновлялся не чаще раза на кадр; финальный вызов — здесь
+    B.batchHud=false;
+    if(B.hudPending){B.hudPending=false;updateHudNow();}
   }
-  if(enemyDefeated()&&!B.tutorial){winBattle();return;}
-  if(B.player.hp<=0){loseBattle();return;}
-  await endTurn();
-  if(B.player.hp<=0){loseBattle();return;}
-  if(enemyDefeated()&&!B.tutorial){winBattle();return;}
-  if(!B.tutorial&&!hasMove())shuffleBoard();
-  B.busy=false;
-  if(B.tutorial)tutorialAfterMove();
 }
 function stabilizeBoard(){
   let guard=0;
@@ -2393,12 +2639,14 @@ async function enemyAttack(mult,clone){
   let dmg=crit?Math.round(base*1.5):base;
   dmg=Math.max(1,dmg);
   let absorbed=0;
-  if(B.player.shield>0){const cap=Math.max(1,Math.ceil(dmg*0.4));absorbed=Math.min(B.player.shield,cap);B.player.shield-=absorbed;dmg-=absorbed;}
-  if(dmg>0){B.player.hp=Math.max(0,B.player.hp-dmg);floatDamage(dmg,$('#battleHp'),'#ff8f8f','-',crit);setNikaMood('hurt',600);if($('#battleStage')){$('#battleStage').classList.add('stage-shake');setTimeout(()=>$('#battleStage').classList.remove('stage-shake'),300);}const stage=$('#battleStage');if(stage){const v=document.createElement('div');v.className='hit-vignette';stage.appendChild(v);setTimeout(()=>v.remove(),500);}}
+  // Телеграф: сначала рывок/анимация, через ~150 мс — сам урон. Ход остаётся быстрым.
   const ep=$('#enemyPanel'); if(ep){ep.classList.add('attacking');setTimeout(()=>ep.classList.remove('attacking'),380);}
   const art=$('#virusArt'); if(art){art.classList.add('lunge');setTimeout(()=>art.classList.remove('lunge'),430);}
   const ca=$('#cloneArt'); if(ca&&B.enemy.cloneHp>0){ca.classList.add('lunge');setTimeout(()=>ca.classList.remove('lunge'),430);}
-  setVirusMood('angry',500); sfx('enemy'); vibrate(30);
+  setVirusMood('angry',600); sfx('enemy'); vibrate(30);
+  await sleep(150);
+  if(B.player.shield>0){const cap=Math.max(1,Math.ceil(dmg*0.4));absorbed=Math.min(B.player.shield,cap);B.player.shield-=absorbed;dmg-=absorbed;}
+  if(dmg>0){B.player.hp=Math.max(0,B.player.hp-dmg);floatDamage(dmg,$('#battleHp'),'#ff8f8f','-',crit);setNikaMood('hurt',600);if($('#battleStage')){$('#battleStage').classList.add('stage-shake');setTimeout(()=>$('#battleStage').classList.remove('stage-shake'),300);}const stage=$('#battleStage');if(stage){const v=document.createElement('div');v.className='hit-vignette';stage.appendChild(v);setTimeout(()=>v.remove(),500);}}
   const label=(clone?'Клон: ':'')+(crit?'КРИТ! ':'');
   toast(label+(absorbed>0?'Щит −'+absorbed+', Ника −'+dmg:'Вирус бьёт на '+dmg));
   updateHud();
@@ -2407,7 +2655,7 @@ async function endTurn(){
   B.moves++;
   if(B.blocked){B.blocked=false;toast('Антитело заблокировало атаку');}
   else{B.enemy.counter--;if(B.enemy.counter<=0){await enemyAttack();B.enemy.counter=B.enemy.maxCounter;}}
-  if(B.enemy.cloneHp>0&&B.player.hp>0){await enemyAttack(0.6,true);}
+  if(B.enemy.cloneHp>0&&B.player.hp>0){await enemyAttack(0.4,true);}
   if(B.player.hp<=0){updateHud();return;}
   if(B.frozenTurns>0){B.frozenTurns--;if(B.frozenTurns<=0){B.frozen.clear();toast('Лёд растаял');applyTileVisuals();}}
   if(B.fogTurns>0){B.fogTurns--;if(B.fogTurns<=0){B.fogTurns=0;toast('Туман рассеялся');applyTileVisuals();}}
@@ -2442,7 +2690,7 @@ function applyEnemyBehaviors(){
 function applyBehavior(type,tier){
   const e=B.enemy; if(!e||e.hp<=0)return;
   const every=base=>Math.max(2,base-tier);
-  if(type==='regen'){if(B.moves%every(4)===0&&B.healBlock<=0&&e.hp<e.maxHp){e.hp=Math.min(e.maxHp,e.hp+Math.round(e.maxHp*(0.03+tier*0.01)));toast('Регенерация');}}
+  if(type==='regen'){if(B.moves%Math.max(3,4-tier)===0&&B.healBlock<=0&&e.hp<e.maxHp){e.hp=Math.min(e.maxHp,e.hp+Math.round(e.maxHp*(0.03+tier*0.005)));toast('Регенерация');}}
   else if(type==='ice'){if(B.moves%every(5)===0)freezeTiles(2+tier,2);}
   else if(type==='thief'){if(B.moves%every(5)===0&&!B.stolenColor)stealColor(2);}
   else if(type==='fog'){if(B.moves%every(5)===0)B.fogTurns=2+tier;}
@@ -2457,7 +2705,7 @@ function applyBehavior(type,tier){
 }
 function splitEnemy(){
   const e=B.enemy; if(!e||e.splitDone)return;
-  e.splitDone=true;e.cloneMax=Math.max(10,Math.round(e.maxHp*0.42));e.cloneHp=e.cloneMax;
+  e.splitDone=true;e.cloneMax=Math.max(10,Math.round(e.maxHp*0.28));e.cloneHp=e.cloneMax;
   const art=$('#virusArt'), clone=$('#cloneArt');
   if(art&&clone){
     clone.innerHTML=art.innerHTML+'<span class="clone-tag">КЛОН</span>';
@@ -2468,6 +2716,7 @@ function splitEnemy(){
     else startVirusAnim(clone,B.virusKey||'magenta',8);
   }
   const ep=$('#enemyPanel'); if(ep)ep.classList.add('cloned');
+  requestAnimationFrame(cacheFxAnchors);
   showBossBanner('Деление: у вируса появился клон');
   sfx('virus');vibrate([20,40,20]);updateHud();
 }
@@ -2614,66 +2863,77 @@ function showClassicIntro(kind){
 function closeClassicIntro(){const el=$('#classicIntro');if(el)el.classList.add('hidden');}
 function updateHud(){
   if(!B.enemy)return;
+  // во время каскада resolveBoard обновляем HUD не чаще одного раза на кадр
+  if(B.batchHud){
+    B.hudPending=true;
+    if(!B.hudRaf)B.hudRaf=requestAnimationFrame(()=>{B.hudRaf=0;if(!B.hudPending)return;B.hudPending=false;updateHudNow();});
+    return;
+  }
+  updateHudNow();
+}
+function updateHudNow(){
+  if(!B.enemy)return;
   const classicLevel=!!(B.classic&&B.classic.active&&B.classic.phase==='level');
   const classicBoss=!!(B.classic&&B.classic.active&&B.classic.phase==='boss');
   const hpPct=B.player.hp/B.player.maxHp*100;
-  $('#battleHp').style.width=hpPct+'%'; $('#battleHpText').textContent=B.player.hp+'/'+B.player.maxHp;
-  $('#battleShield').textContent=B.player.shield;
-  $('#enemyHp').style.width=(B.enemy.hp/B.enemy.maxHp*100)+'%'; $('#enemyHpText').textContent=B.enemy.hp+'/'+B.enemy.maxHp;
+  setW($('#battleHp'),hpPct+'%'); setT($('#battleHpText'),B.player.hp+'/'+B.player.maxHp);
+  setT($('#battleShield'),B.player.shield);
+  setW($('#enemyHp'),(B.enemy.hp/B.enemy.maxHp*100)+'%'); setT($('#enemyHpText'),B.enemy.hp+'/'+B.enemy.maxHp);
   const cloneOn=B.enemy.cloneHp>0;
   const crow=$('#cloneRow');
-  if(crow){crow.classList.toggle('hidden',!cloneOn);if(cloneOn){$('#cloneHp').style.width=(B.enemy.cloneHp/B.enemy.cloneMax*100)+'%';$('#cloneHpText').textContent=B.enemy.cloneHp+'/'+B.enemy.cloneMax;}}
+  if(crow){crow.classList.toggle('hidden',!cloneOn);if(cloneOn){setW($('#cloneHp'),(B.enemy.cloneHp/B.enemy.cloneMax*100)+'%');setT($('#cloneHpText'),B.enemy.cloneHp+'/'+B.enemy.cloneMax);}}
   let suffix='';
   if(B.enemy.ghostPhase)suffix+=' · бесплотный';
   if((B.enemy.mods||[]).includes('explosive')&&B.enemy.charge>0)suffix+=' · 💥'+(4-B.enemy.charge);
-  $('#enemyName').textContent=B.enemy.name+suffix;
+  setT($('#enemyName'),B.enemy.name+suffix);
   const _arm=$('#enemyArmor');
-  if(_arm){_arm.textContent='🛡 '+B.enemy.armor;_arm.classList.toggle('hidden',!(B.enemy.armor>0));}
+  if(_arm){setT(_arm,'🛡 '+B.enemy.armor);_arm.classList.toggle('hidden',!(B.enemy.armor>0));}
   const art=$('#virusArt'); if(art)art.classList.toggle('ghost',!!B.enemy.ghostPhase);
   const ce=$('#cloneArt');
   if(ce){ce.classList.toggle('hidden',!cloneOn);if(cloneOn&&!ce.innerHTML)ce.innerHTML=(art?art.innerHTML:'')+'<span class="clone-tag">КЛОН</span>';}
   const en=$('#enemyPanel'); if(en)en.classList.toggle('cloned',cloneOn);
-  $('#enemyAtk').textContent=B.classic&&B.classic.active?'—':B.enemy.attack;
-  $('#enemyCounter').textContent=B.classic&&B.classic.active?'—':B.enemy.counter;
+  setT($('#enemyAtk'),B.classic&&B.classic.active?'—':B.enemy.attack);
+  setT($('#enemyCounter'),B.classic&&B.classic.active?'—':B.enemy.counter);
   const ep=$('#enemyPanel'), cp=$('#classicPanel');
   if(ep){ep.classList.toggle('hidden',classicLevel);ep.classList.toggle('windup',!classicLevel&&B.enemy.counter<=1&&!enemyDefeated());}
   if(cp)cp.classList.toggle('hidden',!classicLevel);
   if(classicLevel){
-    $('#classicBar').style.width=Math.min(100,B.classic.cleared/B.classic.target*100)+'%';
-    $('#classicCount').textContent=Math.min(B.classic.cleared,B.classic.target)+' / '+B.classic.target;
-    $('#classicMovesLeft').textContent=Math.max(0,B.classic.moves);
+    setW($('#classicBar'),Math.min(100,B.classic.cleared/B.classic.target*100)+'%');
+    setT($('#classicCount'),Math.min(B.classic.cleared,B.classic.target)+' / '+B.classic.target);
+    setT($('#classicMovesLeft'),Math.max(0,B.classic.moves));
   }
   const mode=classicLevel?'classic':classicBoss?'boss':'battle';
-  if(updateHud._mode!==mode){updateHud._mode=mode;setTimeout(resizeBoard,60);}
+  if(updateHud._mode!==mode)updateHud._mode=mode; // режим меняется, но поле не пересчитываем — размер зафиксирован в B.boardSize
   const cnt=virusCount();
   const inf=Math.round(cnt/(ROWS*COLS)*100);
-  $('#infectionText').textContent=cnt+' кл.';
-  const lab=$('#infectionLabel'); if(lab)lab.textContent='☣ Заражение';
+  setT($('#infectionText'),cnt+' кл.');
+  const lab=$('#infectionLabel'); if(lab)setT(lab,'☣ Заражение');
   const box=document.querySelector('.infection'); if(box)box.classList.toggle('hot',cnt>0);
-  $('#infectionBar').style.width=inf+'%';
-  $('#infectionText').style.color=cnt>0?'#ff8a7a':'#6f9c78';
+  setW($('#infectionBar'),inf+'%');
+  const it=$('#infectionText'); if(it){const ic=cnt>0?'#ff8a7a':'#6f9c78';if(it.style.color!==ic)it.style.color=ic;}
   const cb=$('#classicBanner');
   if(cb){
-    const wasHidden=cb.classList.contains('hidden');
     if(classicBoss){
       cb.classList.remove('hidden');
-      cb.innerHTML='<span>🛡 Щит босса: очисти <b>'+B.classic.target+'</b> вирусов</span><span class="cb-right">Ходы: <b>'+B.classic.moves+'</b> · '+Math.min(B.classic.cleared,B.classic.target)+'/'+B.classic.target+'</span>';
+      const html='<span>🛡 Щит босса: очисти <b>'+B.classic.target+'</b> вирусов</span><span class="cb-right">Ходы: <b>'+B.classic.moves+'</b> · '+Math.min(B.classic.cleared,B.classic.target)+'/'+B.classic.target+'</span>';
+      if(cb._h!==html){cb._h=html;cb.innerHTML=html;}
     }else{
       cb.classList.add('hidden');
     }
-    if(wasHidden===classicBoss)setTimeout(resizeBoard,60);
   }
-  $('#turnsText').textContent=B.moves; $('#bombCount').textContent=S.bombs; $('#bombBtn').disabled=S.bombs<=0;
-  $('#battleCoins').textContent=S.coins; $('#battleShards').textContent=S.shards;
-  const cards=$$('#heroDock .hero-card');
-  cards.forEach(el=>{const c=el.dataset.color;const ch=B.charge[c]||0;const bar=el.querySelector('.bar i');if(bar)bar.style.width=ch+'%';el.classList.toggle('ready',ch>=100);el.classList.toggle('stolen',B.stolenColor===c);const lab=el.parentElement&&el.parentElement.querySelector('.hero-label');if(lab){const role=lab.dataset.role||'';lab.textContent=ch>=100?'ГОТОВО':role+' · '+ch+'%';lab.classList.toggle('ready',ch>=100);}});
+  setT($('#turnsText'),B.moves); setT($('#bombCount'),S.bombs); const bb=$('#bombBtn'); if(bb)bb.disabled=S.bombs<=0;
+  setT($('#battleCoins'),S.coins); setT($('#battleShards'),S.shards);
+  const cards=B.heroCards&&B.heroCards.length?B.heroCards:$$('#heroDock .hero-card');
+  cards.forEach(el=>{const c=el.dataset.color;const ch=B.charge[c]||0;const bar=el.querySelector('.bar i');if(bar)setW(bar,ch+'%');el.classList.toggle('ready',ch>=100);el.classList.toggle('stolen',B.stolenColor===c);const lab=el._label||(el.parentElement&&el.parentElement.querySelector('.hero-label'));if(lab){const role=lab.dataset.role||'';const txt=ch>=100?'ГОТОВО':role+' · '+ch+'%';setT(lab,txt);lab.classList.toggle('ready',ch>=100);}});
   const base=B.player.hp<=25?'critical':B.player.hp<=50?'worried':'normal';
-  if(!setNikaMood._busy){$$('#battleNikaFace').forEach(el=>{if(!el.classList.contains('face-happy')&&!el.classList.contains('face-shake'))el.className='nika-face mood-'+base;});}
+  const nf=$('#battleNikaFace');
+  if(!setNikaMood._busy&&nf){if(!nf.classList.contains('face-happy')&&!nf.classList.contains('face-shake')){const want='nika-face mood-'+base;if(nf.className!==want)nf.className=want;}}
 }
 async function useUltimate(id){
   if(B.busy||B.paused||B.screen!=='battle'||B.tutorial&&B.tutorialStep<2)return;
   if((B.charge[id]||0)<100){toast('Ульта ещё не готова');return;}
   B.busy=true; B.charge[id]=0;
+  const _uc=(B.heroCardMap&&B.heroCardMap[id])||document.querySelector('.hero-card[data-color="'+id+'"]'); if(_uc)_uc.classList.remove('ult-hint');
   Stats.track('ultimate_used',{hero:id,level:B.level?.id});
   sfx('ult'); vibrate(40);
   heroCastFx(id);
@@ -2716,8 +2976,17 @@ function startBattle(level,opts){
   B.level=level; B.tutorial=!!opts.tutorial; B.tutorialStep=0; B.tutorialTarget=[]; B.tutorialDone=false;
   setMusicForLevel(level);
   B.enemy=makeEnemy(level); const hasPurple=teamColors().includes('purple'); const nika=S.nika||{hp:0,regen:0,shield:0}; const maxHp=100+Math.max(0,(level.chapter||1)-1)*10+(hasPurple?10:0)+nika.hp*10; B.player={hp:maxHp,maxHp,shield:nika.shield*5}; B.charge={red:0,green:0,blue:0,yellow:0,purple:0};
+  // pity: после поражений враг слабее до −12% HP и атаки за стак (до 3 стаков)
+  B.pity=0;
+  if(!B.tutorial&&S.help&&S.help[level.id]){
+    B.pity=Math.min(3,S.help[level.id]|0);
+    const k=1-0.12*B.pity;
+    B.enemy.hp=Math.max(10,Math.round(B.enemy.hp*k));
+    B.enemy.maxHp=Math.max(10,Math.round(B.enemy.maxHp*k));
+    B.enemy.attack=Math.round(B.enemy.attack*k*10)/10;
+  }
   B.goal=level.goal||'kill'; B.goalTurns=level.goalTurns||0;
-  B.moves=0; B.blocked=false; B.busy=false; B.paused=false; B.result=''; B.continued=false; B.skipInterstitial=false; B.rewardDoubled=false;
+  B.moves=0; B.blocked=false; B.busy=false; B.paused=false; B.result=''; B.continued=false; B.continueBusy=false; B.skipInterstitial=false; B.rewardDoubled=false; B.ultHintShown=false;
   B.classic=null; B.classicSeen=false; B.classicFailed=false; B.infWarned=false; B.healBlock=0; B.frozen=new Set(); B.frozenTurns=0; B.poison=0; B.stolenColor=null; B.stolenTurns=0; B.fogTurns=0; B.lastMatchTypes=[];
   if(B.tutorial){B.enemy.name='Тренировочный вирус';B.enemy.hp=999;B.enemy.maxHp=999;B.enemy.attack=0;B.enemy.counter=99;makeBoard();}
   else{
@@ -2735,12 +3004,14 @@ function startBattle(level,opts){
   $('#battleSub').textContent=B.tutorial?'Тренировочный вирус':((B.goal==='survive'?'Выжить '+B.goalTurns+' ходов · ':'')+level.enemy+' · '+(level.mods||[level.type]).map(t=>TRAIT_NAMES[t]||t).join(' + '));
   $('#battleCoins').textContent=S.coins; $('#battleShards').textContent=S.shards;
   showScreen('battle');
-  updateHud(); renderBoard(); setTimeout(resizeBoard,50);
+  updateHud(); renderBoard();
+  if(B.pity>0){Stats.track('pity_applied',{level:level.id,stacks:B.pity});setTimeout(()=>toast('Вирус ослаблен: тебе уже легче'),450);}
   if(!S.hintChargeSeen&&!B.tutorial){S.hintChargeSeen=true;persist();setTimeout(()=>toast('Собирай тройки цвета — так заряжается ульта. Нажми на круг, когда он заполнится.'),900);}
   if(!B.tutorial&&B.enemy&&B.enemy.armor>0){setTimeout(()=>toast('У вируса броня '+B.enemy.armor+': удары слабее. Ульта Т-киллера пробивает броню. Щит Антитела ставь до удара.'),2800);}
   if(!B.tutorial&&!hasMove())shuffleBoard();
   if(B.tutorial){showTutorialStep(0);}
   else{Stats.track('level_start',{level:level.id,mode:'battle',boss:!!level.boss});Stats.track('battle_start',{level:level.id,boss:!!level.boss,enemy:level.type});if(level.boss)showBossIntro(level);}
+  setTimeout(()=>Perf.probeStart(),320);
 }
 function startLevel(id){
   const level=LEVELS.find(l=>l.id===id); if(!level)return;
@@ -2754,6 +3025,7 @@ function winBattle(){
   let stars=1;
   if(B.player.hp>=B.player.maxHp*0.4)stars=B.moves<=lvl.par?3:2;
   S.stars[lvl.id]=Math.max(prevStars,stars); S.cleared=Math.max(S.cleared,lvl.id); S.totalWins++;
+  if(S.help&&S.help[lvl.id])delete S.help[lvl.id]; // победа сбрасывает послабление
   const first=!prevStars; const coins=first?lvl.reward.coins:Math.max(10,Math.round(lvl.reward.coins*0.25)); const shards=first?lvl.reward.shards:1;
   B.lastReward={coins,shards};
   S.coins+=coins; S.shards+=shards;
@@ -2764,11 +3036,12 @@ function winBattle(){
   persist();
   Stats.track('battle_end',{level:lvl.id,boss:!!lvl.boss,won:true,stars,turns:B.moves,hp:B.player.hp});
   Stats.track('level_end',{level:lvl.id,won:true,stars,mode:'battle'});
-  setTimeout(()=>showResult('victory',{stars,coins,shards,lvl}),650);
+  setTimeout(()=>showResult('victory',{stars,coins,shards,lvl}),900);
 }
 function loseBattle(){
   if(B.result==='defeat')return;
   B.result='defeat'; B.busy=true; setNikaMood('critical'); setVirusMood('smug'); sfx('lose');
+  if(B.level&&!B.tutorial){S.help=S.help||{};S.help[B.level.id]=Math.min(3,(S.help[B.level.id]||0)+1);persist();}
   Stats.track('battle_end',{level:B.level.id,boss:!!B.level.boss,won:false,turns:B.moves,hp:0,reason:B.classicFailed?'classic':'hp'});
   Stats.track('level_end',{level:B.level.id,won:false,reason:B.classicFailed?'classic':'hp',mode:'battle'});
   setTimeout(()=>showResult('defeat',{lvl:B.level}),500);
@@ -2795,6 +3068,9 @@ const VICTORY_ART=[
 setTimeout(function(){try{VICTORY_ART.forEach(function(a){var im=new Image();im.src=a.img;});}catch(e){}},2500);
 
 function showResult(type,data){
+  // E: не даём боевому тосту висеть поверх модалки победы/поражения
+  if(typeof _toastQ!=='undefined')_toastQ.length=0;
+  const tb=document.getElementById('toastBox'); if(tb){tb.classList.remove('show');}
   B.result=type; const lvl=data.lvl;
   const stars=data.stars||0;
   const starHtml='<span>'+(stars>=1?'★':'<span class="empty">★</span>')+'</span><span>'+(stars>=2?'★':'<span class="empty">★</span>')+'</span><span>'+(stars>=3?'★':'<span class="empty">★</span>')+'</span>';
@@ -2812,6 +3088,7 @@ function showResult(type,data){
       +'<div class="modal-actions">'
       +((adAvailable('rewarded')||AD_LOCAL_DEMO)?'<button class="btn btn-warm v-double" onclick="doubleReward()">📺 ×2 награды</button>':'')
       +'<button class="btn btn-primary" onclick="nextFromResult()">Дальше</button>'
+      +(canUpgradeAny()?'<button class="btn btn-ghost v-upgrade" onclick="resultToHeroes()">🛡 Улучшить героев</button>':'')
       +'</div>';
   }else{
     $('#resultCard').className='modal-card defeat-card';
@@ -2825,6 +3102,7 @@ function showResult(type,data){
     $('#resultCard').innerHTML='<div class="victory-bubble defeat-bubble">'+DEFEAT_TIPS[_di]+'</div>'
       +'<div class="victory-hero defeat-hero"><img src="assets/nika/nika-defeat.jpg" alt=""><div class="victory-shade"></div></div>'
       +'<h3 class="defeat-title">Ника устала</h3><p>'+defeatText+'</p>'
+      +((S.help&&B.level&&(S.help[B.level.id]||0)<3)?'<div class="pity-hint">💪 Следующая попытка будет легче</div>':'')
       +'<div class="modal-actions">'
       +(classicFail
         ?'<button class="btn btn-primary" onclick="retryBattle()">Ещё раз</button><button class="btn btn-ghost" onclick="exitBattle()">В меню</button>'
@@ -2840,7 +3118,7 @@ async function nextFromResult(){
   $('#resultModal').classList.add('hidden');
   const lvl=B.level;
   if(B.result==='victory'&&lvl){
-    if(!B.skipInterstitial&&lvl.id>3&&lvl.id%2===0&&adCanShow('interstitial')){
+    if(!B.skipInterstitial&&lvl.id>=11&&lvl.id%3===0&&adCanShow('interstitial')){
       if(!vkReady){showAdModal();return;}
       const ok=await adShow('interstitial');
       if(!ok&&!vkReady){showAdModal();return;}
@@ -2850,20 +3128,25 @@ async function nextFromResult(){
 }
 function afterVictoryNext(){
   const lvl=B.level;
-  if(B.result==='victory'&&lvl&&lvl.id>=100){startStory('ending',10,()=>showScreen('map'));return;}
-  if(B.result==='victory'&&lvl&&lvl.id%10===5&&!lvl.boss&&!S.storySeen['mid'+lvl.chapter]){
+  if(B.result!=='victory'||!lvl){showScreen('map');return;}
+  if(lvl.id>=100){startStory('ending',10,()=>showScreen('map'));return;}
+  if(lvl.id%10===5&&!lvl.boss&&!S.storySeen['mid'+lvl.chapter]){
     startStory('mid',lvl.chapter,()=>showScreen('map'));return;
   }
-  if(B.result==='victory'&&lvl&&lvl.boss){
-    startStory('outro',lvl.chapter,()=>goNextLevel(lvl.id+1));
-    return;
-  }
-  showScreen('map');
+  if(lvl.boss){startStory('outro',lvl.chapter,()=>showScreen('map'));return;}
+  // обычная победа: сразу следующий уровень, без карты и лишних экранов
+  if(lvl.id===S.cleared)goNextLevel(lvl.id+1);
+  else showScreen('map'); // повтор старого уровня не тащит за собой старую цепочку
 }
 function goNextLevel(id){
   const next=LEVELS.find(l=>l.id===id);
   if(next&&id<=S.cleared+1)startBattle(next);
   else showScreen('map');
+}
+function resultToHeroes(){
+  Stats.track('result_action',{action:'heroes',win:B.result==='victory'});
+  $('#resultModal').classList.add('hidden');
+  showScreen('heroes');
 }
 function retryBattle(){
   Stats.track('result_action',{action:'retry',win:B.result==='victory'});
@@ -2887,23 +3170,36 @@ async function doubleReward(){
   toast('Награды удвоены!');
   Stats.track('reward_double',{coins:r.coins,shards:r.shards});
 }
-async function continueBattle(kind){
-  if(B.continued)return;
-  if(kind==='rewarded'){
-    const why=adBlockReason('rewarded');
-    if(why){Stats.track('ad_blocked',{kind:'rewarded',why});adBlockToast(why);return;}
-    const ok=await adShow('rewarded'); if(!ok){toast('Реклама недоступна');return;}
-    Stats.track('continue_used',{level:B.level.id,kind:'rewarded'});
-  }else{
-    if(S.coins<100){toast('Недостаточно монет');return;}
-    S.coins-=100; persist(); Stats.track('continue_used',{level:B.level.id,kind:'coins'});
-  }
+function applyContinue(free){
   B.continued=true; B.player.hp=Math.max(30,Math.round(B.player.maxHp*0.55)); B.player.shield=15;
   B.poison=0; B.frozen.clear(); B.frozenTurns=0; B.fogTurns=0; B.stolenColor=null; B.stolenTurns=0;
   const viruses=[]; B.board.forEach((t,i)=>{if(t.infected)viruses.push(i);});
   viruses.slice(0,Math.ceil(viruses.length/2)).forEach(i=>{B.board[i].infected=false;});
   B.enemy.counter=B.enemy.maxCounter; B.result=''; B.busy=false;
-  $('#resultModal').classList.add('hidden'); setNikaMood('normal'); setVirusMood('angry'); updateHud(); renderBoard(); showScreen('battle'); if(!hasMove())shuffleBoard(); toast('Продолжение: Ника +40 HP');
+  $('#resultModal').classList.add('hidden'); setNikaMood('normal'); setVirusMood('angry'); updateHud(); renderBoard(); showScreen('battle'); if(!hasMove())shuffleBoard();
+  toast(free?'Реклама недоступна — продолжаем бесплатно':'Продолжение: Ника +40 HP');
+}
+async function continueBattle(kind){
+  if(B.continued||B.continueBusy)return;
+  B.continueBusy=true;
+  try{
+    if(kind==='rewarded'){
+      const why=adBlockReason('rewarded');
+      if(why){Stats.track('ad_blocked',{kind:'rewarded',why});adBlockToast(why);return;}
+      const ok=await adShow('rewarded');
+      if(!ok){
+        // рекламы нет (No ads / таймаут): не блокируем игрока, даём продолжение бесплатно один раз
+        Stats.track('continue_used',{level:B.level.id,kind:'free'});
+        Stats.track('continue_free',{level:B.level.id,reason:'ad_unavailable'});
+        applyContinue(true); return;
+      }
+      Stats.track('continue_used',{level:B.level.id,kind:'rewarded'});
+    }else{
+      if(S.coins<100){toast('Недостаточно монет');return;}
+      S.coins-=100; persist(); Stats.track('continue_used',{level:B.level.id,kind:'coins'});
+    }
+    applyContinue(false);
+  }finally{B.continueBusy=false;}
 }
 function exitBattle(){
   try{stopVirusAnim($('#virusArt'));stopVirusAnim($('#cloneArt'));}catch(e){}
@@ -2911,6 +3207,7 @@ function exitBattle(){
 }
 function pauseBattle(){
   try{stopVirusAnim($('#virusArt'));stopVirusAnim($('#cloneArt'));}catch(e){}
+  try{Perf.probeStop();}catch(e){}
   if(B.screen!=='battle')return;B.paused=true;$('#pauseModal').classList.remove('hidden');
 }
 function resumeBattle(){try{setVirusArt(B.level);}catch(e){}B.paused=false;$('#pauseModal').classList.add('hidden');}
@@ -3252,6 +3549,11 @@ function renderHeroDock(){
       +'<span class="hero-label" data-role="'+roleTxt+'">'+roleTxt+' · 0%</span></div>';
   }).join('');
   renderStageParty();
+  // кэш карточек/подписей: updateHud и addCharge больше не ищут их по DOM
+  B.heroCards=$$('#heroDock .hero-card');
+  B.heroCardMap={};
+  for(const c of B.heroCards){c._label=c.parentElement&&c.parentElement.querySelector('.hero-label');B.heroCardMap[c.dataset.color]=c;}
+  cacheFxAnchors();
 }
 function nikaCost(kind){
   const n=S.nika||{hp:0,regen:0,shield:0};
@@ -3373,14 +3675,24 @@ function renderSettings(){
   el.innerHTML='<div class="setting-row"><div>Музыка<small>фоновая музыка</small></div><div class="toggle '+(S.settings.music?'on':'')+'" onclick="toggleSetting(\'music\')"></div></div>'
     +'<div class="setting-row"><div>Звуки<small>удары, лечение, ульты</small></div><div class="toggle '+(S.settings.sfx?'on':'')+'" onclick="toggleSetting(\'sfx\')"></div></div>'
     +'<div class="setting-row"><div>Вибрация<small>на мобильном</small></div><div class="toggle '+(S.settings.vibe?'on':'')+'" onclick="toggleSetting(\'vibe\')"></div></div>'
-    +'<div class="setting-row"><div>Режим экономии<small>слабый телефон: меньше эффектов</small></div><div class="toggle '+(S.settings.perfLite?'on':'')+'" onclick="toggleSetting(\'perfLite\')"></div></div>'
+    +'<div class="setting-row"><div>Графика<small>Авто подбирает эффекты под телефон</small></div><div class="seg">'
+      +['auto','high','low'].map(g=>'<button class="'+(graphicsMode()===g?'on':'')+'" onclick="setGraphics(\''+g+'\')">'+({auto:'Авто',high:'Высокая',low:'Низкая'}[g])+'</button>').join('')
+    +'</div></div>'
     +'<div class="setting-row"><div>Громкость музыки</div><input type="range" min="0" max="100" value="'+Math.round(S.settings.musicVolume*100)+'" onchange="setVolume(\'music\',this.value)"></div>'
     +'<div class="setting-row"><div>Громкость звуков</div><input type="range" min="0" max="100" value="'+Math.round(S.settings.sfxVolume*100)+'" onchange="setVolume(\'sfx\',this.value)"></div>'
     +'<div class="setting-row" style="display:block;color:#8fa1b8;font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92));line-height:1.5">Музыка: Kevin MacLeod (incompetech.com), CC BY 4.0. Звуки: Kenney.nl, CC0.</div>'
     +'<div class="setting-row"><div>Обучение<small>пройти заново</small></div><button class="btn btn-ghost" onclick="startTutorial()">Начать</button></div>'
     +'<div class="setting-row"><div>Сбросить прогресс<small>монеты, герои, уровни</small></div><button class="btn btn-danger" onclick="confirmReset()">Сбросить</button></div>';
 }
-function toggleSetting(k){S.settings[k]=!S.settings[k];persist();renderSettings();if(k==='perfLite')applyPerfMode();if(k==='music'){if(S.settings.music)startMusic();else stopMusic();}}
+function toggleSetting(k){S.settings[k]=!S.settings[k];persist();renderSettings();if(k==='music'){if(S.settings.music)startMusic();else stopMusic();}}
+function setGraphics(mode){
+  if(GRAPHICS_MODES.indexOf(mode)<0)mode='auto';
+  S.settings.graphics=mode;
+  S.settings.perfLite=(mode==='low'); // legacy-флаг для старых проверок/сохранений
+  Perf.autoLow=false;
+  if(mode==='auto')Perf.heuristic();
+  persist(); applyPerfMode(); renderSettings();
+}
 function setVolume(k,v){S.settings[k+'Volume']=clamp(Number(v)/100,0,1);persist();applyVolumes();}
 function confirmReset(){showConfirm('Сбросить прогресс?','Это удалит монеты, героев и пройденные уровни. Точно?',resetProgress);}
 async function resetProgress(){
@@ -3393,12 +3705,93 @@ function showConfirm(title,text,onYes){$('#confirmTitle').textContent=title;$('#
 function hideModal(id){$('#'+id).classList.add('hidden');}
 
 /* ===================== SCREENS / RENDER ===================== */
-function applyPerfMode(){document.body.classList.toggle('perf-lite',!!(S.settings&&S.settings.perfLite));}
+/* ===================== GRAPHICS / AUTO PERF ===================== */
+const GRAPHICS_MODES=['auto','high','low'];
+function graphicsMode(){const g=S.settings&&S.settings.graphics;return GRAPHICS_MODES.indexOf(g)>=0?g:'auto';}
+function isPerfLite(){
+  const g=graphicsMode();
+  if(g==='low')return true;
+  if(g==='high')return false;
+  return !!Perf.autoLow;
+}
+/* Авто-режим: эвристика устройства + замер первых ~1.5 с боя.
+   На обычном десктопе авто не включает слабый режим (эвристика только для touch). */
+const Perf={
+  autoLow:false,_raf:0,_probed:false,lastProbe:null,
+  heuristic(){
+    if(graphicsMode()!=='auto')return;
+    try{
+      const hc=navigator.hardwareConcurrency||8;
+      const dm=navigator.deviceMemory||8;
+      const save=!!(navigator.connection&&navigator.connection.saveData);
+      const coarse=!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches);
+      if(save||(coarse&&(hc<=4||dm<=3)))this.autoLow=true;
+    }catch(e){}
+  },
+  probeStart(){
+    if(this._probed||graphicsMode()!=='auto'||isPerfLite())return;
+    this.probeStop();
+    let t0=0,last=0,frames=0,sum=0,slow=0;
+    const WARM=700, WINDOW=2400;
+    const step=(ts)=>{
+      this._raf=0;
+      if(graphicsMode()!=='auto'||isPerfLite()||B.screen!=='battle'||B.paused||B.editor||document.hidden)return;
+      if(!t0){t0=ts;last=ts;this._raf=requestAnimationFrame(step);return;}
+      const dt=ts-last;last=ts;
+      // прогрев боя (загрузка спрайтов, первая раскладка) не считаем
+      if(ts-t0>=WARM&&dt<=250){frames++;sum+=dt;if(dt>40)slow++;}
+      if(ts-t0<WINDOW||frames<40){this._raf=requestAnimationFrame(step);return;}
+      this._probed=true;
+      const avg=frames?sum/frames:0;
+      const fine=!!(window.matchMedia&&window.matchMedia('(pointer:fine)').matches);
+      this.lastProbe={avg:+avg.toFixed(1),slow:slow,frames:frames,lowBefore:+(slow/frames).toFixed(3),fine:fine};
+      // На телефоне — порог из аудита (avg>26 мс или >20% кадров >40 мс).
+      // На мыши (десктоп) требуем явно плохую картинку, чтобы авто не трогало нормальные ПК.
+      const bad=fine?(avg>34||slow/frames>0.35):(avg>26||slow/frames>0.2);
+      if(bad){
+        this.autoLow=true;
+        S.settings.graphics='low'; S.settings.perfLite=true; S.settings.graphicsAuto=true;
+        try{persist();}catch(e){}
+        applyPerfMode();
+        try{Stats.track('perf_auto_low',{avg:Math.round(avg),slow,frames});}catch(e){}
+      }
+    };
+    this._raf=requestAnimationFrame(step);
+  },
+  probeStop(){if(this._raf)cancelAnimationFrame(this._raf);this._raf=0;}
+};
+function syncOneVirusAnim(el,offset){
+  if(!el||el.classList.contains('has-boss-art'))return;
+  const img=el.querySelector('.virus-img');
+  if(!img||img.style.display==='none'||!el.classList.contains('has-3d'))return;
+  startVirusAnim(el,B.virusKey||'magenta',offset);
+}
+function syncPerfBattle(lite){
+  if(B.screen!=='battle')return;
+  syncOneVirusAnim($('#virusArt'),0);
+  const clone=$('#cloneArt');
+  if(clone&&!clone.classList.contains('hidden')&&B.enemy&&B.enemy.cloneHp>0)syncOneVirusAnim(clone,8);
+  if(!lite)makeSpores();
+}
+function applyPerfMode(){
+  const lite=isPerfLite();
+  const b=document.body;
+  const changed=b.classList.contains('perf-lite')!==lite;
+  if(changed)b.classList.toggle('perf-lite',lite);
+  if(changed)syncPerfBattle(lite);
+}
+function ensureStageArt(){
+  const el=document.querySelector('#battleStage .stage-art'); if(!el)return;
+  if(el.getAttribute('src'))return;
+  if(document.body.classList.contains('bright'))return; // светлая тема скрывает картинку — не грузим bg.jpg
+  const src=el.dataset.src; if(src)el.src=src;
+}
 function showScreen(name){
   if(name!=='battle'){try{stopVirusAnim($('#virusArt'));stopVirusAnim($('#cloneArt'));}catch(e){}}
+  if(B.screen==='battle'&&name!=='battle'){B.boardRect=null;B.fxAnchors=null;try{Perf.probeStop();}catch(e){}}
   if(B.screen==='battle'&&name!=='battle'&&B.enemy&&B.enemy.hp>0&&!B.result){/* leave battle without result */ B.paused=true;}
-  applyPerfMode();
   B.screen=name;
+  applyPerfMode();
   $$('.screen').forEach(s=>s.classList.add('hidden'));
   const el=$('#screen'+name.charAt(0).toUpperCase()+name.slice(1));
   if(el)el.classList.remove('hidden');
@@ -3409,7 +3802,11 @@ function showScreen(name){
   if(name==='heroes'){renderHeroes();renderAll();}
   if(name==='shop'){renderShop();renderAll();}
   if(name==='settings'){renderSettings();renderAll();}
-  if(name==='battle'){updateHud();renderHeroDock();setTimeout(()=>{resizeBoard();positionBattleHints();},50);setTimeout(()=>{resizeBoard();positionBattleHints();},300);}
+  if(name==='battle'){
+    ensureStageArt();
+    updateHud();renderHeroDock();
+    setTimeout(()=>{resizeBoard(true);cacheBoardRect();positionBattleHints();placeToast();},60);
+  }
   Stats.track('screen',{screen:name});
 }
 function renderMapHeader(){
@@ -3462,7 +3859,7 @@ function canUpgradeAny(){
 }
 function updateNavBadges(){
   var b=document.querySelector('.nav button[data-nav="heroes"]');
-  if(b)b.classList.toggle('upgrade',canUpgradeAny());
+  if(b)b.classList.toggle('has-new',canUpgradeAny());
 }
 function updateHeader(){renderAll();updateNavBadges();}
 
@@ -3481,21 +3878,6 @@ function maybeAutoStartNewbie(firstEver){
     bootPlay();
   },800);
 }
-function preloadTileArt(){
-  return;
-  const names=['red','green','blue','yellow','purple','virus'];
-  let pending=names.length, ok=0;
-  function done(){
-    pending--;
-    if(pending===0&&ok===names.length)document.body.classList.add('tiles-art');
-  }
-  names.forEach(n=>{
-    const im=new Image();
-    im.onload=()=>{ok++;done();};
-    im.onerror=done;
-    im.src='assets/battle/tile-'+n+'.png';
-  });
-}
 function fitApp(){
   const vw=window.innerWidth, vh=window.innerHeight;
   let sc=1;
@@ -3509,13 +3891,13 @@ function init(){
   let firstEver=false;
   try{firstEver=!safeStorage.get(SAVE_KEY);}catch(e){firstEver=false;}
   injectFaces();
-  preloadTileArt();
   importOld();
   renderAll();
   renderMap();
   renderHeroes();
   renderShop();
   renderSettings();
+  Perf.heuristic();
   applyPerfMode();
   Stats.startSession();
   vkInit().then(()=>setTimeout(initVKBanner,500)).catch(()=>{});
@@ -3531,7 +3913,20 @@ function init(){
   });
   window.addEventListener('pagehide',()=>{Stats.endSession();});
   window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible')Stats.startSession();});
-  window.addEventListener('resize',()=>{fitApp();resizeBoard();positionBattleHints();placeToast();if(B.tutorial&&B.tutorialStep===2)positionTutorialArrow(B.tutorialHero);});
+  let _rszTimer=null;
+  const onViewportResize=()=>{
+    clearTimeout(_rszTimer);
+    _rszTimer=setTimeout(()=>{
+      fitApp();
+      resizeBoard(true);
+      cacheBoardRect();
+      positionBattleHints();
+      placeToast();
+      if(B.tutorial&&B.tutorialStep===2)positionTutorialArrow(B.tutorialHero);
+    },150);
+  };
+  window.addEventListener('resize',onViewportResize);
+  window.addEventListener('orientationchange',onViewportResize);
   document.addEventListener('pointerdown',unlockAudio,{once:true});
 }
 document.addEventListener('DOMContentLoaded',init);
@@ -3694,7 +4089,7 @@ body.bright #screenBattle .stage-mini-label{gap:3px}
 body.bright #screenBattle .stage-mini-label b{font-size:calc(14px * var(--fs,0.92));white-space:nowrap}
 body.bright #screenBattle .stage-mini-label span{font-size:calc(13px * var(--fs,0.92));white-space:nowrap}
 body.bright #screenBattle .stage-shield{font-size:calc(12px * var(--fs,0.92))}
-body.bright #screenBattle .battle-top .level-name{display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap}
+body.bright #screenBattle .battle-top .level-name{display:flex;flex-direction:row;align-items:baseline;gap:6px;min-width:0;white-space:nowrap}
 body.bright #screenBattle .battle-top .level-name b{display:inline;flex:0 0 auto;white-space:nowrap}
 body.bright #screenBattle .battle-top .level-name span{flex:1 1 auto;display:inline;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.bright #screenBattle .battle-top .level-name span::before{content:'· ';opacity:.65}
@@ -3709,16 +4104,36 @@ body.bright #screenBattle .clone-tag{display:block;top:2px}
 </style>
 <script>
 /* ============ BATTLE LAYOUT EDITOR (drag + font scale) ============ */
-const BE_KEY = 'antivirus-battle-layout-v2';
+/* v3: сброс старых абсолютных координат (они фиксировали высоту stage/hint и
+   возвращали щель после смены раскладки батча A). Размер шрифта переносим. */
+const BE_KEY = 'antivirus-battle-layout-v3';
+const BE_OLD_KEYS = ['antivirus-battle-layout-v2', 'antivirus-battle-layout-v1'];
 const BE_BLOCKS = [
   { sel: '.battle-top',  key: 'top',   h: false },
   { sel: '.battle-stage', key: 'stage', h: true  },
-  { sel: '#battleHintBar', key: 'hint', h: true },
   { sel: '#boardWrap',   key: 'board', h: true  },
   { sel: '#heroDock',    key: 'dock',  h: false },
   { sel: '.meta-row',    key: 'meta',  h: false }
 ];
 let BE_editorFrom = null;
+
+function beMigrateLayout() {
+  let raw = null;
+  try { raw = localStorage.getItem(BE_KEY); } catch (e) { return; }
+  if (raw) return;
+  let font = 0;
+  for (let i = 0; i < BE_OLD_KEYS.length; i++) {
+    try {
+      const old = JSON.parse(localStorage.getItem(BE_OLD_KEYS[i]) || 'null');
+      if (old && old.fontScale) font = old.fontScale;
+    } catch (e) {}
+  }
+  try {
+    if (font) localStorage.setItem(BE_KEY, JSON.stringify({ fontScale: font, v: 3 }));
+    for (let i = 0; i < BE_OLD_KEYS.length; i++) localStorage.removeItem(BE_OLD_KEYS[i]);
+  } catch (e) {}
+}
+beMigrateLayout();
 
 function beLoad() {
   try { return JSON.parse(localStorage.getItem(BE_KEY) || 'null') || null; } catch (e) { return null; }
@@ -3804,7 +4219,7 @@ function beApplyLayout() {
       beClearBlock(el);
     }
   });
-  requestAnimationFrame(function () { if (typeof resizeBoard === 'function') resizeBoard(); });
+  requestAnimationFrame(function () { if (typeof resizeBoard === 'function') resizeBoard(true); if (typeof cacheBoardRect === 'function') cacheBoardRect(); });
 }
 function beBind(el, key) {
   if (el.dataset.beBound) return;
@@ -3859,7 +4274,7 @@ function beFreeze() {
     beBind(el, b.key);
   });
   requestAnimationFrame(function () {
-    if (typeof resizeBoard === 'function') resizeBoard();
+    if (typeof resizeBoard === 'function') resizeBoard(true);
     beSaveBlocks();
   });
 }
@@ -3907,7 +4322,7 @@ function setEditorBoard(v) {
   wrap.style.height = size + 'px';
   const bv = document.getElementById('beBoardVal'); if (bv) bv.textContent = String(Math.round(size));
   const rng = document.getElementById('beBoardRange'); if (rng) rng.value = String(Math.round(size));
-  if (typeof resizeBoard === 'function') resizeBoard();
+  if (typeof resizeBoard === 'function') resizeBoard(true);
   const L = beLoad() || {};
   L.board = Math.round(size);
   beSave(L);
@@ -3971,7 +4386,7 @@ function closeBattleEditor(silent) {
 }
 function resetBattleLayout() {
   if (typeof B !== 'undefined' && B.editor) closeBattleEditor(true);
-  try { localStorage.removeItem(BE_KEY); } catch (e) {}
+  try { localStorage.removeItem(BE_KEY); for (let i = 0; i < BE_OLD_KEYS.length; i++) localStorage.removeItem(BE_OLD_KEYS[i]); } catch (e) {}
   beApplyFont(0.92);
   const scr = document.getElementById('screenBattle');
   if (scr) {
@@ -3983,7 +4398,7 @@ function resetBattleLayout() {
   }
   if (typeof toast === 'function') toast('Раскладка и шрифт сброшены');
   if (typeof renderSettings === 'function') renderSettings();
-  if (typeof resizeBoard === 'function') resizeBoard();
+  if (typeof resizeBoard === 'function') resizeBoard(true);
 }
 function copyLayout() {
   const txt = JSON.stringify(beLoad() || {}, null, 2);
