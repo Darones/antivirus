@@ -1821,27 +1821,39 @@ function makeLevels(){
       const targetTurns=(id<=3?9:(id<=6?11:13))+(id-1)*0.10+(boss?3:0);
       const dmgPerTurn=(21+(id-1)*0.25)*(early?0.75:1);
       const hpMul=boss?1.12:1+tier*0.06;
-      const hp=Math.round(targetTurns*dmgPerTurn*hpMul);
-      const atk=Math.round(((26+(id-1)*0.08+(boss?2:0)+tier*0.4)*(early?0.7:1))*10)/10;
+      let hp=Math.round(targetTurns*dmgPerTurn*hpMul);
+      let atk=Math.round(((26+(id-1)*0.08+(boss?2:0)+tier*0.4)*(early?0.7:1))*10)/10;
+      if(firstBoss){hp=290;atk=21;}
+      // Ребаланс 7–40: мягче для новых глав, босс 10 не трогаем
+      if(id>=7&&id<=9){hp=Math.round(hp*0.90);atk=Math.round(atk*0.95*10)/10;}
+      else if(id>=11&&id<=40){hp=Math.round(hp*0.85);atk=Math.round(atk*0.80*10)/10;}
+      // 41–100: единая кривая вместо targetTurns*dmgPerTurn
+      if(id>40){
+        hp=Math.round((520+3.2*(id-40))*(boss?1.30:(tier===2?1.08:1.04)));
+        atk=Math.round((28+0.055*(id-41)+(boss?2:0)+tier*0.4)*10)/10;
+        if(id===50){hp=Math.round(hp*0.78);atk=Math.round(atk*0.95*10)/10;}
+        if(id===60){hp=Math.round(hp*0.94);}
+      }
       const sig=ch.type;
       const prev=ch.id>1?CHAPTERS[ch.id-2].type:null;
       const mods=[sig];
-      if(ch.id===1){if(tier===1)mods.push('regen');if(tier>=2)mods.push('splitter');}
-      else if(tier>=1&&prev){mods.push(prev);if(tier>=3&&ch.id>2)mods.push(CHAPTERS[ch.id-3].type);}
+      if(ch.id===1){if(tier===1||tier===2)mods.push('regen');if(tier>=3)mods.push('splitter');}
+      else if(tier>=1&&prev){mods.push(prev);if(tier>=3&&ch.id>=5)mods.push(CHAPTERS[ch.id-3].type);}
       const strain=STRAINS[ch.id][Math.min(2,tier)];
+      const par=firstBoss?16:(id>40?Math.round(hp/32):Math.round(targetTurns*0.72));
       out.push({
         id:id++, chapter:ch.id, chapterName:ch.name, index:i, type:sig, boss, classic:false,
         tier, strain, mods,
         name: boss?ch.boss:ch.name+' · '+i,
         enemy: boss?ch.boss:(/вирус$/i.test(strain)?strain:strain+' вирус'),
-        hp: firstBoss?290:hp, targetTurns:Math.round(targetTurns),
+        hp, targetTurns:Math.round(targetTurns),
         armor: Math.floor((ch.id-1)/2)+(boss?1:0),
-        attack: firstBoss?21:atk, counter: firstBoss?3:2,
+        attack: atk, counter: firstBoss?3:2,
         goal: survive?'survive':'kill',
         goalTurns: survive?10:(9+ch.id),
         classicTarget:0, classicMoves:0, skill: ch.skill,
-        reward:{coins:30+ch.id*18+i*10+(boss?150:0),shards:boss?40:5},
-        par: firstBoss?16:Math.round(targetTurns*0.72)
+        reward:{coins:(ch.id===1)?(30+ch.id*18+i*10+(boss?150:0)):(75+ch.id*48+i*19+(boss?400:0)),shards:boss?40:5},
+        par
       });
     }
   }
@@ -2767,7 +2779,7 @@ async function endTurn(){
   B.moves++;
   if(B.blocked){B.blocked=false;toast('Щит заблокировал атаку');}
   else{B.enemy.counter--;if(B.enemy.counter<=0){await enemyAttack();B.enemy.counter=B.enemy.maxCounter;}}
-  if(B.enemy.cloneHp>0&&B.player.hp>0){await enemyAttack(0.4,true);}
+  if(B.enemy.cloneHp>0&&B.player.hp>0){await enemyAttack((B.level&&B.level.id===10)?0.4:0.25,true);}
   if(B.player.hp<=0){updateHud();return;}
   if(B.frozenTurns>0){B.frozenTurns--;if(B.frozenTurns<=0){B.frozen.clear();toast('Лёд растаял');applyTileVisuals();}}
   if(B.fogTurns>0){B.fogTurns--;if(B.fogTurns<=0){B.fogTurns=0;toast('Туман рассеялся');applyTileVisuals();}}
@@ -3728,7 +3740,7 @@ function renderTeamCards(){
   const el=$('#teamCards'); if(!el)return;
   el.innerHTML=S.team.map(id=>{
     const h=HEROES[id], st=S.heroes[id]||{level:1}, lvlMax=st.level>=10;
-    const cost=Math.round(120*Math.pow(1.55,st.level-1));
+    const cost=Math.round(120*Math.pow(1.45,st.level-1));
     const cap=HERO_STAT_CAPS[id]||HERO_STAT_CAPS.red;
     return '<div class="hero-tcard" data-hero="'+id+'">'
       +'<div class="ht-row">'+heroFaceImg(id)
@@ -3796,7 +3808,7 @@ function renderHeroes(){
 function upgradeHero(id){
   const st=S.heroes[id]; if(!st){toast('Герой не найден');return;}
   if(st.level>=10){toast('Максимальный уровень');return;}
-  const cost=Math.round(120*Math.pow(1.55,st.level-1));
+  const cost=Math.round(120*Math.pow(1.45,st.level-1));
   if(S.coins<cost){toast('Недостаточно монет');return;}
   S.coins-=cost; st.level++; persist(); renderHeroes(); renderAll(); toast(HEROES[id].name+': уровень '+st.level);
 }
@@ -4021,7 +4033,7 @@ function canUpgradeAny(){
   return HERO_ORDER.some(function(id){
     if(S.unlockedHeroes.indexOf(id)<0)return false;
     var st=S.heroes[id]; if(!st)return false;
-    var up=Math.round(120*Math.pow(1.55,st.level-1));
+    var up=Math.round(120*Math.pow(1.45,st.level-1));
     return S.coins>=up;
   });
 }
