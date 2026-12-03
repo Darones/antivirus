@@ -2547,7 +2547,7 @@ function shieldFx(){
 
 /* ===================== BATTLE STATE ===================== */
 const COLS=7, ROWS=7;
-const B={ screen:'boot', level:null, enemy:null, player:{hp:100,maxHp:100,shield:0}, board:[], selected:null, busy:false, moves:0, charge:{red:0,green:0,blue:0,yellow:0,purple:0}, blocked:false, tutorial:false, tutorialStep:0, tutorialTarget:[], tutorialDone:false, paused:false, result:'', continued:false, story:null, boardSize:0,
+const B={ screen:'boot', level:null, enemy:null, player:{hp:100,maxHp:100,shield:0}, board:[], selected:null, busy:false, moves:0, charge:{red:0,green:0,blue:0,yellow:0,purple:0}, blocked:false, tutorial:false, tutorialStep:0, tutorialTarget:[], tutorialDone:false, paused:false, result:'', continued:false, story:null, boardSize:0, lockH:0, lockMT:'',
   tileEls:[], boardRect:null, fxAnchors:null, batchHud:false, hudPending:false, hudRaf:0, heroCards:null, heroCardMap:null };
 function teamColors(){return B.tutorial?['red','green','blue']:S.team.slice();}
 function boardColors(){return [...teamColors(),'virus'];}
@@ -2650,6 +2650,39 @@ function resizeBoard(force){
   B.boardSize=size;
   board.style.width=size+'px'; board.style.height=size+'px';
   return size;
+}
+/* Замок высоты боя: ВК/браузер может менять высоту iframe (панель, адресная строка),
+   и тогда #app вместе с доской и низом «дышит». На время боя фиксируем фактическую
+   высоту app inline и возвращаем её на любые resize. */
+function lockBattleHeight(){
+  const app=$('#app'); if(!app)return 0;
+  // Снять старый inline, чтобы измерить фактическую высоту (баннер ВК уже учтён CSS).
+  app.style.height='';app.style.minHeight='';app.style.maxHeight='';app.style.marginTop='';
+  const h=app.offsetHeight;
+  if(!h)return 0;
+  const mt=getComputedStyle(app).marginTop;
+  B.lockH=h;B.lockMT=mt;
+  const px=h+'px';
+  app.style.height=px;app.style.minHeight=px;app.style.maxHeight=px;app.style.marginTop=mt;
+  return h;
+}
+function applyBattleHeightLock(){
+  const app=$('#app'); if(!app||!B.lockH)return;
+  const px=B.lockH+'px';
+  if(app.style.height!==px)app.style.height=px;
+  if(app.style.minHeight!==px)app.style.minHeight=px;
+  if(app.style.maxHeight!==px)app.style.maxHeight=px;
+  if(B.lockMT&&app.style.marginTop!==B.lockMT)app.style.marginTop=B.lockMT;
+}
+function unlockBattleHeight(){
+  const app=$('#app');
+  if(app){
+    app.style.height='';app.style.minHeight='';app.style.maxHeight='';app.style.marginTop='';
+  }
+  B.lockH=0;B.lockMT='';
+  // Вне боя снова подстраиваем масштаб под текущий экран (важно для карты/героев
+  // после изменения высоты, пока бой был заперт).
+  try{fitApp();}catch(e){}
 }
 function onTile(i){
   if(B.busy||B.paused||B.screen!=='battle')return;
@@ -3306,6 +3339,8 @@ function showResult(type,data){
   if(typeof _toastQ!=='undefined')_toastQ.length=0;
   const tb=document.getElementById('toastBox'); if(tb){tb.classList.remove('show');}
   B.result=type; const lvl=data.lvl;
+  // Бой окончен — снимаем замок высоты, модалка и карта снова подстраиваются под экран.
+  unlockBattleHeight();
   const stars=data.stars||0;
   const starHtml='<span>'+(stars>=1?'★':'<span class="empty">★</span>')+'</span><span>'+(stars>=2?'★':'<span class="empty">★</span>')+'</span><span>'+(stars>=3?'★':'<span class="empty">★</span>')+'</span>';
   if(type==='victory'){
@@ -4081,6 +4116,7 @@ function ensureStageArt(){
   const src=el.dataset.src; if(src)el.src=src;
 }
 function showScreen(name){
+  if(name!=='battle')unlockBattleHeight();
   if(name!=='battle'){try{stopVirusAnim($('#virusArt'));stopVirusAnim($('#cloneArt'));}catch(e){}}
   if(B.screen==='battle'&&name!=='battle'){B.boardRect=null;B.fxAnchors=null;try{Perf.probeStop();}catch(e){}}
   if(B.screen==='battle'&&name!=='battle'&&B.enemy&&B.enemy.hp>0&&!B.result){/* leave battle without result */ B.paused=true;}
@@ -4097,9 +4133,12 @@ function showScreen(name){
   if(name==='shop'){renderShop();renderAll();}
   if(name==='settings'){renderSettings();renderAll();}
   if(name==='battle'){
+    // Входим в бой: снимаем старый замок, чтобы измерить фактическую высоту,
+    // и фиксируем её после отрисовки сцены/доски.
+    unlockBattleHeight();
     ensureStageArt();
     updateHud();renderHeroDock();
-    setTimeout(()=>{resizeBoard(true);cacheBoardRect();positionBattleHints();placeToast();},60);
+    setTimeout(()=>{resizeBoard(true);cacheBoardRect();positionBattleHints();placeToast();if(B.screen==='battle')lockBattleHeight();},60);
   }
   Stats.track('screen',{screen:name});
 }
@@ -4213,18 +4252,26 @@ function init(){
     _rszTimer=setTimeout(()=>{
       const wChanged=window.innerWidth!==_lastWinW;
       _lastWinW=window.innerWidth;
+      const wasLocked=(B.screen==='battle'&&B.lockH>0);
+      // В бою высота зафиксирована: высотные изменения ВК/браузера игнорируем.
+      if(wasLocked&&!forceBoard&&!wChanged){applyBattleHeightLock();return;}
+      // Ширина/поворот: снимаем замок, чтобы доска посчиталась от нового viewport.
+      if(wasLocked)unlockBattleHeight();
       fitApp();
-      // Высота окна меняется, когда ВК/браузер прячет панель: доску в этом случае
-      // не пересчитываем, иначе она прыгает посреди боя. Ширина/поворот — пересчёт.
       resizeBoard(!!forceBoard||wChanged);
       cacheBoardRect();
       positionBattleHints();
       placeToast();
       if(B.tutorial&&B.tutorialStep===2)positionTutorialArrow(B.tutorialHero);
+      // Активный бой снова фиксируем на фактической высоте; после победы/поражения — нет.
+      if(B.screen==='battle'&&!B.result)lockBattleHeight();
     },150);
   };
   window.addEventListener('resize',()=>onViewportResize(false));
   window.addEventListener('orientationchange',()=>onViewportResize(true));
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{
+    if(B.screen==='battle'&&B.lockH)applyBattleHeightLock();
+  },{passive:true});
   document.addEventListener('pointerdown',unlockAudio,{once:true});
   // Бой — только тапы: не даём кнопкам получать фокус. Иначе мобильный браузер
   // «прокручивает к кнопке» (scroll-into-view) и снизу появляется пустая полоса.
