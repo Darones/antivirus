@@ -21,19 +21,19 @@ body{
   -webkit-tap-highlight-color:transparent;user-select:none;
 }
 #app{
-  position:relative;height:calc(100dvh - var(--banner-h,0px));max-width:560px;margin:var(--banner-h,0px) auto 0;display:flex;flex-direction:column;
+  position:relative;height:calc(100dvh - var(--banner-h,0px));height:calc(100svh - var(--banner-h,0px));max-width:560px;margin:var(--banner-h,0px) auto 0;display:flex;flex-direction:column;
   background:radial-gradient(120% 80% at 50% 0%,#10240f 0%,#0a140b 52%,#050a06 100%);
   overflow:hidden;
 }
 @media(min-width:700px){
   body{padding:18px 0}
-  #app{height:calc(100dvh - 36px);border-radius:26px;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  #app{height:calc(100dvh - 36px);height:calc(100svh - 36px);border-radius:26px;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.55)}
 }
 body.no-ads{--banner-h:0px}
 body.has-banner{--banner-h:60px}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;overflow:hidden}
-#app{transform:scale(var(--ui-scale,1));transform-origin:top center;height:calc(100dvh / var(--ui-scale,1))}
-@media(min-width:700px){#app{height:calc((100dvh - 36px) / var(--ui-scale,1))}}
+#app{transform:scale(var(--ui-scale,1));transform-origin:top center;height:calc(100dvh / var(--ui-scale,1));height:calc(100svh / var(--ui-scale,1))}
+@media(min-width:700px){#app{height:calc((100dvh - 36px) / var(--ui-scale,1));height:calc((100svh - 36px) / var(--ui-scale,1))}}
 .screen.scroll{overflow-y:auto;scrollbar-width:none}
 .screen.scroll::-webkit-scrollbar{display:none}
 .hidden{display:none!important}
@@ -237,7 +237,6 @@ button{font-family:inherit}
 .stage-nika-info .bar{height:5px}
 .stage-shield{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:calc(max(13px, calc(7.5px * 1.15)) * var(--fs,0.92));color:#fff;margin-top:2px;text-align:right;white-space:nowrap;line-height:1.15}
 .stage-shield b{color:#9fdcff;font-weight:800;font-variant-numeric:tabular-nums}
-.stage-shield-hint{margin-top:1px;font-size:9px;line-height:1.15;color:#cfe9ff;white-space:nowrap;text-align:right}
 /* E-2026-12-02: иконки команды на сцене дублируют док героев и на 412 наезжали
    на HP вируса и intent-chip — слой скрыт, renderStageParty() остаётся для fx-якорей */
 .stage-party{position:absolute;left:10px;bottom:8px;display:none;gap:4px;z-index:5}
@@ -354,7 +353,7 @@ button{font-family:inherit}
 #app{max-width:560px}
 #screenBattle .battle-top .level-name b{font-size:calc(max(13px, calc(13px * 1.15)) * var(--fs,0.92))}
 #screenBattle .battle-top .level-name span{font-size:calc(max(13px, calc(9.5px * 1.15)) * var(--fs,0.92))}
-#screenBattle .stage-nika{width:140px}
+#screenBattle .stage-nika{width:124px}
 #screenBattle .stage-nika .nika-face{width:64px;height:76px}
 #battleNikaFace{border-radius:16px;overflow:hidden;box-shadow:0 0 0 2px rgba(126,227,106,.22),0 6px 16px rgba(0,0,0,.45)}
 #screenBattle .stage-mini-label{font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92))}
@@ -1169,7 +1168,7 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
     max-height:145px;
   }
   /* сцена: Ника компактнее, панель уже и ниже */
-  #app #screenBattle:not(.custom-layout) .stage-nika{left:5px;top:5px;width:132px;gap:1px}
+  #app #screenBattle:not(.custom-layout) .stage-nika{left:5px;top:5px;width:92px;gap:1px}
   #app #screenBattle:not(.custom-layout) .stage-nika .nika-face{width:40px;height:40px}
   #app #screenBattle:not(.custom-layout) .stage-nika-info{padding:2px 4px;border-radius:7px}
   #app #screenBattle:not(.custom-layout) .stage-mini-label{font-size:10px;margin-bottom:1px;gap:3px}
@@ -1344,7 +1343,6 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
           <div class="stage-mini-label"><b>Ника</b><span id="battleHpText">100/100</span></div>
           <div class="bar hp"><i id="battleHp" style="width:100%"></i></div>
           <div class="stage-shield">🛡 Щит <b id="battleShield">0</b></div>
-          <div class="stage-shield-hint">Щит принимает часть урона</div>
         </div>
       </div>
       <div class="stage-party" id="stageParty"></div>
@@ -4394,7 +4392,7 @@ applyRun=function(run){B.lastMatchTypes=B.lastMatchTypes||[];if(!B.lastMatchType
 }
 .battle-editor-mini.hidden{display:none}
 .be-pct{min-width:46px;text-align:right;font-weight:800;color:#a86a00}
-body.bright #screenBattle .stage-nika{width:140px}
+body.bright #screenBattle .stage-nika{width:130px}
 body.bright #screenBattle .stage-enemy{width:calc(100% - 142px)}
 body.bright #screenBattle .stage-mini-label{gap:3px}
 body.bright #screenBattle .stage-mini-label b{font-size:calc(14px * var(--fs,0.92));white-space:nowrap}
