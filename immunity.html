@@ -505,15 +505,22 @@ body.tiles-art .tile-svg{display:none}
 .bi-scan{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(126,227,106,.16),transparent);height:30%;animation:scan 2.4s linear infinite;pointer-events:none}
 @keyframes scan{0%{transform:translateY(-120%)}100%{transform:translateY(420%)}}
 .bi-tag{font-family:ui-monospace,Consolas,monospace;font-size:calc(max(13px, calc(9px * 1.15)) * var(--fs,0.92));letter-spacing:.28em;color:#ff5c5c;border:1px solid rgba(255,92,92,.5);padding:2px 8px;border-radius:2px;background:rgba(255,92,92,.08)}
-.bi-name{font-family:ui-monospace,Consolas,monospace;font-size:calc(clamp(17px,4.8vw,23px) * var(--fs,0.92));font-weight:900;color:#e6ffe9;letter-spacing:.02em;text-shadow:0 0 18px rgba(126,227,106,.35);line-height:1.1;padding:0 12px}
-.bi-traits{font-family:ui-monospace,Consolas,monospace;font-size:calc(max(13px, calc(8px * 1.15)) * var(--fs,0.92));letter-spacing:.18em;text-transform:uppercase;color:#ffe066}
+.bi-name{font-family:ui-monospace,Consolas,monospace;font-size:calc(clamp(17px,4.8vw,23px) * var(--fs,0.92));font-weight:900;color:#e6ffe9;letter-spacing:.02em;text-shadow:0 0 18px rgba(126,227,106,.35);line-height:1.1;padding:0 12px;max-width:94vw}
+/* Особенности босса: по строке на трейт, без «одной длинной» строки. */
+.bi-traits{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:ui-monospace,Consolas,monospace;font-size:calc(max(13px, calc(9px * 1.15)) * var(--fs,0.92));letter-spacing:.02em;line-height:1.3;text-transform:none;color:#ffe066;width:min(92vw,440px);max-width:100%;padding:0 10px}
+.bi-traits span{display:block;max-width:100%}
 .bi-skip{margin-top:5px;font-family:ui-monospace,Consolas,monospace;font-size:calc(max(13px, calc(8px * 1.15)) * var(--fs,0.92));letter-spacing:.16em;border:1px solid rgba(126,227,106,.4);background:rgba(126,227,106,.08);color:#7ee36a;border-radius:3px;padding:3px 10px;cursor:pointer}
 @keyframes bossIntroIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
-.infect-hint{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);width:min(92%,480px);z-index:90;display:flex;align-items:center;gap:7px;background:linear-gradient(100deg,rgba(5,10,6,.98),rgba(30,15,5,.98));border:1px solid rgba(255,92,92,.55);border-left:3px solid #ff5c5c;border-radius:4px;padding:7px 10px;font-family:ui-monospace,Consolas,monospace;font-size:calc(max(13px, calc(9px * 1.15)) * var(--fs,0.92));color:#ffe6b0;box-shadow:0 0 22px rgba(255,92,92,.25);animation:infectHintIn .25s ease;cursor:pointer}
-.infect-hint.hidden{display:none}
-.infect-hint b{color:#ff8a7a;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));letter-spacing:.08em;white-space:nowrap}
-.infect-hint span{line-height:1.35}
-@keyframes infectHintIn{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+/* Низкая сцена (660x660, 360x640): 3 строки трейтов должны влезать целиком. */
+@media(max-height:740px){
+  .boss-intro{gap:2px;padding:4px 6px}
+  .bi-traits{font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));line-height:1.3;gap:1px}
+  .bi-name{font-size:calc(clamp(15px,4.4vw,20px) * var(--fs,0.92))}
+  .bi-skip{margin-top:2px;padding:2px 9px}
+  /* Крупный шрифт на низкой сцене: убираем декоративный тег, иначе 3 строки не влезают. */
+  body.bigfont .bi-tag{display:none}
+  body.bigfont .boss-intro{gap:1px;padding:2px}
+}
 /* Контейнеры всплывающего урона всегда позиционированы — в бою не читаем getComputedStyle */
 .enemy-panel,.nika-panel,.fx-host{position:relative}
 .float-dmg{
@@ -977,7 +984,7 @@ body.bright .daily-gift.ready::after{content:'!';position:absolute;top:-7px;righ
 .hero-actions .btn:disabled{opacity:.72;background:#f3ead6;color:#8a7a5a;border-color:rgba(180,150,100,.4);box-shadow:none}
 
 .float-dmg.crit{font-size:calc(max(13px, calc(33px * 1.15)) * var(--fs,0.92))!important;white-space:nowrap}
-.armor{cursor:pointer}
+.armor{cursor:default}
 
 body.bright .enemy-name-row .armor{font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92));padding:2px 8px}
 
@@ -1078,15 +1085,12 @@ body.bright #screenBattle>.tutorial-bubble.ult-step{position:absolute!important;
 #msgLayer #toastBox .toast-txt{display:block;max-height:none;overflow:visible;line-height:1.28}
 #msgLayer #toastBox::after{content:'';position:absolute;left:50%;bottom:-7px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:rgba(8,32,56,.97);border-right:1px solid rgba(255,209,102,.45);border-bottom:1px solid rgba(255,209,102,.45);border-bottom-right-radius:2px;pointer-events:none}
 #msgLayer #toastBox.in-battle{font-size:calc(20px * min(max(var(--fs,0.92),.92),1.08));padding:11px 16px;border-radius:14px;border-color:rgba(255,209,102,.55);box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
-body.bright .infect-hint{top:auto;bottom:auto}
 .stage-shake{animation:screenShake .26s ease}
 
 body.bright #screenBattle>.tutorial-bubble p{font-size:calc(20px * var(--fs,0.92));line-height:1.34}
 body.bright #screenBattle>.tutorial-bubble .tb-top{font-size:calc(13px * var(--fs,0.92))}
 body.bright #screenBattle>.tutorial-bubble .tb-actions .tb-skip{font-size:calc(14px * var(--fs,0.92))}
 /* toast typography lives in #msgLayer #toastBox */
-body.bright .infect-hint{font-size:calc(16px * var(--fs,0.92));padding:9px 11px}
-body.bright .infect-hint b{font-size:calc(15px * var(--fs,0.92))}
 body.bright .story-text{font-size:calc(19px * var(--fs,0.92));line-height:1.45}
 
 body.bright #screenBattle>.tutorial-bubble,
@@ -1101,8 +1105,6 @@ body.bright #screenBattle>.tutorial-bubble.ult-step{min-height:94px;position:sta
 #battleHintBar .tutorial-bubble p{grid-area:text;font-size:calc(20px * var(--fs,0.92));line-height:1.28}
 #battleHintBar .tutorial-bubble .tb-actions{grid-area:act;justify-content:flex-end}
 #battleHintBar .tutorial-bubble .tb-actions .tb-skip{font-size:calc(13px * var(--fs,0.92))}
-#msgLayer .infect-hint{position:absolute;left:0;top:0;bottom:auto;right:auto;transform:translateX(-50%);width:min(92vw,440px);max-width:none;z-index:9990;text-align:center;pointer-events:auto;display:block;font-size:calc(20px * min(max(var(--fs,0.92),.92),1.08));padding:9px 12px;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 22px rgba(255,92,92,.25)}
-#msgLayer .infect-hint b{display:block;margin-bottom:2px;font-size:calc(18px * min(max(var(--fs,0.92),.92),1.08));letter-spacing:.08em}
 body.bright .story-text{font-size:calc(19px * var(--fs,0.92));line-height:1.45}
 .clone-row{margin-bottom:4px}
 
@@ -1347,7 +1349,7 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
       </div>
       <div class="stage-party" id="stageParty"></div>
       <div class="stage-enemy" id="enemyPanel">
-        <div class="enemy-name-row"><b id="enemyName">Бронзовый вирус</b><span class="armor" id="enemyArmor" onclick="armorHelp()" title="Броня уменьшает урон по врагу">🛡 1</span></div>
+        <div class="enemy-name-row"><b id="enemyName">Бронзовый вирус</b><span class="armor" id="enemyArmor">🛡 1</span></div>
         <div class="art-row"><div class="virus-art clone-art hidden" id="cloneArt"></div><div class="virus-art" id="virusArt">
           <svg class="virus-svg" viewBox="0 0 200 200" aria-hidden="true">
             <defs>
@@ -1416,13 +1418,11 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
         <div class="bi-scan"></div>
         <div class="bi-tag">⚠ БОСС</div>
         <div class="bi-name" id="biName">Бронзовый страж</div>
-        <div class="bi-traits" id="biTraits">броня</div>
+        <div class="bi-traits" id="biTraits"></div>
         <button class="bi-skip" onclick="event.stopPropagation();hideBossIntro()">В БОЙ</button>
       </div>
     </div>
-    <div class="battle-hint-bar" id="battleHintBar">
-      <div class="infect-hint hidden" id="infectHint" onclick="this.classList.add('hidden')"><b>☣ ЗАРАЖЕНИЕ</b><span>Клетка не собирается в тройки. Собери тройку рядом, чтобы очистить.</span></div>
-    </div>
+    <div class="battle-hint-bar" id="battleHintBar"></div>
     <div class="board-wrap" id="boardWrap">
       <div class="board" id="board"></div>
       <div class="tutorial-hand hidden" id="tutorialHand">👆</div>
@@ -1659,7 +1659,6 @@ function initMsgLayer(){
       const tx=document.createElement('span'); tx.className='toast-txt'; tb.textContent=''; tb.appendChild(tx);
     }
   }
-  const ih=$('#infectHint'); if(ih&&ih.parentNode!==layer)layer.appendChild(ih);
 }
 /* Геометрия доски для тостов и частиц: считается на старте боя и на resize,
    чтобы в бою не читать layout на каждую частицу. */
@@ -1712,19 +1711,6 @@ function placeToast(){
     if(top<10)top=10;
     if(vh&&top+th>vh-10)top=Math.max(10,vh-10-th);
     el.style.left=cx+'px'; el.style.top=top+'px';
-  }
-  const ih=$('#infectHint');
-  if(ih&&!ih.classList.contains('hidden')){
-    const ihh=ih.offsetHeight||0;
-    let cx=ar?(ar.left+ar.width/2):((window.innerWidth||0)/2);
-    let top=(ar?ar.top:0)+10;
-    if(inBattle&&br&&br.width){
-      cx=br.left+br.width/2;
-      top=br.top-8-ihh;
-      if(el&&el.classList.contains('show'))top=br.top-8-(el.offsetHeight||0)-6-ihh;
-    }
-    if(top<10)top=10;
-    ih.style.left=cx+'px'; ih.style.top=top+'px';
   }
 }
 /* Нижняя строка боя: при крупном шрифте слово «Заражение» убираем, оставляем ☣ —
@@ -1920,6 +1906,19 @@ function heroIconImg(id,face){
 }
 const TYPE_NAMES={bronze:'Бронзовый',splitter:'Делящийся',regen:'Регенерирующий',explosive:'Взрывной',ghost:'Призрак',ice:'Ледяной',poison:'Ядовитый',thief:'Вор цвета',fog:'Туманный',super:'Супервирус'};
 const TRAIT_NAMES={bronze:'броня',splitter:'деление',regen:'регенерация',explosive:'взрыв',ghost:'тень',ice:'лёд',poison:'яд',thief:'кража цвета',fog:'туман',super:'всё сразу'};
+/* Понятные описания особенностей для интро боссов: одна строка на трейт. */
+const TRAIT_INFO={
+  bronze:'Броня: обычные удары слабее',
+  regen:'Лечится каждый 2–3 хода',
+  splitter:'Делится: сначала убей клона',
+  explosive:'Взрыв каждые 5 ходов — держи щит',
+  ghost:'Бесплотный: пробивает только супер',
+  ice:'Замораживает плитки',
+  fog:'Скрывает плитки',
+  thief:'Крадёт цвет',
+  poison:'Яд: −2 HP каждый ход',
+  super:'Супер-вирус: всё сразу'
+};
 const STRAINS={
   1:['Бронзовый','Слизистый','Горловой'],
   2:['Делящийся','Дыхательный','Альвеолярный'],
@@ -2370,10 +2369,8 @@ function setVirusMood(mood,temp){
   }
   if(temp){clearTimeout(setVirusMood._t);setVirusMood._t=setTimeout(()=>{if(B.enemy&&B.enemy.hp>0){if(art){art.classList.remove('mood-dead');art.classList.add('mood-angry');}if(face)face.className='virus-face mood-angry';}},temp);}
 }
-function armorHelp(){
-  const a=B.enemy?B.enemy.armor:0;
-  toast(a>0?('Броня '+a+': каждый удар слабее на '+a+'. Супер Бойца пробивает броню.'):'У этого вируса нет брони');
-}
+/* Чип брони больше не кликабельный: подсказку убрали, оставили только значение. */
+function armorHelp(){}
 function floatDamage(amount, targetEl, color, sign, crit, at){
   const host=targetEl||$('#enemyHp');
   const toEnemy=!!(host&&(host.id==='enemyHp'||host.id==='cloneHp'));
@@ -2657,13 +2654,13 @@ function resizeBoard(force){
 }
 function onTile(i){
   if(B.busy||B.paused||B.screen!=='battle')return;
-  if(B.frozen&&B.frozen.has(i)){toast('Плитка заморожена');return;}
+  if(B.frozen&&B.frozen.has(i)){return;}
   if(enemyDefeated()||B.player.hp<=0)return;
   if(B.selected===null){B.selected=i;renderBoard();return;}
   if(B.selected===i){B.selected=null;renderBoard();return;}
   if(!adjacent(B.selected,i)){B.selected=i;renderBoard();return;}
   const a=B.selected,b=i;B.selected=null;swapCells(a,b);
-  if(findMatches().length===0){swapCells(a,b);toast('Нет совпадения');sfx('error');renderBoard();return;}
+  if(findMatches().length===0){swapCells(a,b);sfx('error');renderBoard();return;}
   B.busy=true;clearTutorialHint();renderBoard();B.lastMatchTypes=[];resolveBoard();
 }
 const TILE_FX_COLOR={red:'#ff5a4e',green:'#7ee36a',blue:'#8fb8ff',yellow:'#ffd166',purple:'#c06bff',virus:'#ff6b9d'};
@@ -2753,12 +2750,11 @@ function onUltReady(id){
   if(!B.ultHintShown){
     B.ultHintShown=true;
     if(card){card.classList.add('ult-hint');setTimeout(()=>card.classList.remove('ult-hint'),3600);}
-    if(!S.hintUltSeen){S.hintUltSeen=true;persist();toast('Супер готов — нажми на круг героя');}
   }
 }
 function damageEnemy(amount,ignoreArmor){
   let dmg=amount;
-  if(B.enemy.ghostPhase&&!ignoreArmor){toast('Призрак бесплотен — нужен супер');return;}
+  if(B.enemy.ghostPhase&&!ignoreArmor){sfx('error');return;}
   if(!ignoreArmor&&B.enemy.armor>0)dmg=Math.max(1,dmg-B.enemy.armor);
   if(B.enemy.type==='ghost'&&!ignoreArmor)dmg=Math.max(1,Math.round(dmg*0.5));
   const crit=!B.tutorial&&Math.random()<0.1;
@@ -2821,11 +2817,10 @@ function shuffleBoard(){
   for(let attempt=0;attempt<60;attempt++){
     shuffleTypes();
     cleanInitialMatches();
-    if(hasMove()){renderBoard();toast('Нет ходов: доска перемешана');return true;}
+    if(hasMove()){renderBoard();return true;}
   }
   makeBoard();
   renderBoard();
-  toast('Нет ходов: доска пересобрана');
   return true;
 }
 async function resolveBoard(){
@@ -2848,7 +2843,7 @@ async function resolveBoard(){
           if(B.board[i2]&&B.board[i2].infected&&!clearedInf.includes(i2)){B.board[i2].infected=false;clearedInf.push(i2);}
         }
       }
-      if(clearedInf.length){sfx('virus');toast('Очищено заражение: '+clearedInf.length);if(B.tutorial)B.tutorialInfCleared=true;}
+      if(clearedInf.length){sfx('virus');if(B.tutorial)B.tutorialInfCleared=true;}
       for(const i of cells)B.board[i].type=null;
       dropAndRefill(); depth++;
       if(depth>=2)stabilizeBoard();
@@ -2900,13 +2895,13 @@ async function enemyAttack(mult,clone){
 }
 async function endTurn(){
   B.moves++;
-  if(B.blocked){B.blocked=false;toast('Щит заблокировал атаку');}
+  if(B.blocked){B.blocked=false;}
   else{B.enemy.counter--;if(B.enemy.counter<=0){await enemyAttack();B.enemy.counter=B.enemy.maxCounter;}}
   if(B.enemy.cloneHp>0&&B.player.hp>0){await enemyAttack((B.level&&B.level.id===10)?0.4:0.25,true);}
   if(B.player.hp<=0){updateHud();return;}
-  if(B.frozenTurns>0){B.frozenTurns--;if(B.frozenTurns<=0){B.frozen.clear();toast('Лёд растаял');applyTileVisuals();}}
-  if(B.fogTurns>0){B.fogTurns--;if(B.fogTurns<=0){B.fogTurns=0;toast('Туман рассеялся');applyTileVisuals();}}
-  if(B.stolenTurns>0){B.stolenTurns--;if(B.stolenTurns<=0){B.stolenColor=null;toast('Цвет вернулся в игру');}}
+  if(B.frozenTurns>0){B.frozenTurns--;if(B.frozenTurns<=0){B.frozen.clear();applyTileVisuals();}}
+  if(B.fogTurns>0){B.fogTurns--;if(B.fogTurns<=0){B.fogTurns=0;applyTileVisuals();}}
+  if(B.stolenTurns>0){B.stolenTurns--;if(B.stolenTurns<=0){B.stolenColor=null;}}
   if(B.poison>0){B.player.hp=Math.max(0,B.player.hp-2*B.poison);setNikaMood('hurt',500);floatDamage(2*B.poison,$('#battleHp'),'#b6ff7a','−');}
   if(B.player.hp<=0){updateHud();return;}
   const infRate=virusCount()/(ROWS*COLS);
@@ -2915,7 +2910,7 @@ async function endTurn(){
     B.player.hp=Math.max(0,B.player.hp-chip);
     floatDamage(chip,$('#battleHp'),'#ff9a8f');
     setNikaMood('hurt',400);
-    if(!B.infWarned){B.infWarned=true;toast('Заражение: Ника теряет HP каждый ход');}
+    if(!B.infWarned){B.infWarned=true;}
   }
   if(B.player.hp<=0){updateHud();return;}
   if(B.healBlock>0)B.healBlock--;
@@ -2932,16 +2927,16 @@ function applyEnemyBehaviors(){
   const mods=e.mods&&e.mods.length?e.mods:[e.type];
   const tier=e.tier||0;
   for(const m of mods)applyBehavior(m,tier);
-  if(mods.includes('ghost')){e.ghostPhase=!e.ghostPhase;toast(e.ghostPhase?'Призрак стал бесплотным':'Призрак материализовался');}
+  if(mods.includes('ghost')){e.ghostPhase=!e.ghostPhase;}
 }
 function applyBehavior(type,tier){
   const e=B.enemy; if(!e||e.hp<=0)return;
   const every=base=>Math.max(2,base-tier);
-  if(type==='regen'){if(B.moves%Math.max(3,4-tier)===0&&B.healBlock<=0&&e.hp<e.maxHp){e.hp=Math.min(e.maxHp,e.hp+Math.round(e.maxHp*(0.03+tier*0.005)));toast('Регенерация');}}
+  if(type==='regen'){if(B.moves%Math.max(3,4-tier)===0&&B.healBlock<=0&&e.hp<e.maxHp){e.hp=Math.min(e.maxHp,e.hp+Math.round(e.maxHp*(0.03+tier*0.005)));}}
   else if(type==='ice'){if(B.moves%every(5)===0)freezeTiles(2+tier,2);}
   else if(type==='thief'){if(B.moves%every(5)===0&&!B.stolenColor)stealColor(2);}
   else if(type==='fog'){if(B.moves%every(5)===0)B.fogTurns=2+tier;}
-  else if(type==='poison'){if(B.moves%Math.max(3,4-tier)===0){B.poison=Math.min(6,(B.poison||0)+1+Math.min(tier,2));toast('Яд: '+B.poison);}}
+  else if(type==='poison'){if(B.moves%Math.max(3,4-tier)===0){B.poison=Math.min(6,(B.poison||0)+1+Math.min(tier,2));}}
   else if(type==='explosive'){
     e.charge=(e.charge||0)+1;
     if(e.charge>=5){e.charge=0;explodeEnemy();}
@@ -3013,7 +3008,7 @@ function applyVirusSkill(type,phase){
   else if(type==='explosive'){spawnVirus(2);B.enemy.attack+=1;}
   else if(type==='ghost'){spawnVirus(2);B.enemy.attack+=1;}
   else if(type==='ice'){freezeTiles(2+phase,2);}
-  else if(type==='poison'){B.poison=Math.min(6,(B.poison||0)+1+phase);toast('Яд '+B.poison);}
+  else if(type==='poison'){B.poison=Math.min(6,(B.poison||0)+1+phase);}
   else if(type==='thief'){stealColor(2+phase);}
   else if(type==='fog'){B.fogTurns=2+phase;applyTileVisuals();}
   else{spawnVirus(3);B.enemy.attack+=1;B.enemy.hp=Math.min(B.enemy.maxHp,B.enemy.hp+10);B.poison=Math.min(6,(B.poison||0)+1);B.fogTurns=2;}
@@ -3065,7 +3060,6 @@ function freezeTiles(n,turns){
 }
 function stealColor(turns){
   const colors=teamColors(); B.stolenColor=colors[Math.floor(Math.random()*colors.length)]; B.stolenTurns=turns;
-  toast('Вор цвета украл '+HEROES[B.stolenColor].name);
   updateHud();
 }
 function spawnVirus(n){const normal=[];B.board.forEach((t,i)=>{if(!t.infected)normal.push(i);});for(let k=0;k<n&&normal.length;k++){const idx=normal.splice(Math.floor(Math.random()*normal.length),1)[0];B.board[idx].infected=true;}if(n>0)showInfectHint();renderBoard();}
@@ -3073,27 +3067,21 @@ function showBossBanner(text){const el=$('#bossBanner');if(!el)return;el.textCon
 function showBossIntro(level){
   const el=$('#bossIntro'); if(!el)return;
   const nameEl=$('#biName'), trEl=$('#biTraits');
+  const traits=(level.mods&&level.mods.length?level.mods:[level.type]).map(t=>TRAIT_INFO[t]||TRAIT_NAMES[t]||t);
   if(nameEl)nameEl.textContent=level.enemy;
-  if(trEl)trEl.textContent=(level.chapter===1&&level.boss)
-    ?'броня · щит до удара · супер пробивает броню'
-    :(level.mods||[level.type]).map(t=>TRAIT_NAMES[t]||t).join(' · ');
+  if(trEl){
+    trEl.textContent='';
+    for(const line of traits){const s=document.createElement('span');s.textContent=line;trEl.appendChild(s);}
+  }
   el.classList.remove('hidden');
   clearTimeout(showBossIntro._t);
-  showBossIntro._t=setTimeout(()=>el.classList.add('hidden'),3000);
+  showBossIntro._t=setTimeout(()=>el.classList.add('hidden'),Math.min(4400,2400+traits.length*550));
   sfx('enemy');
 }
 function hideBossIntro(){const el=$('#bossIntro');if(el)el.classList.add('hidden');clearTimeout(showBossIntro._t);}
-function showInfectHint(){
-  if(B.tutorial)return;
-  if(B.infectHintShown)return;
-  B.infectHintShown=true;
-  const el=$('#infectHint'); if(!el)return;
-  positionBattleHints();
-  el.classList.remove('hidden');
-  placeToast();
-  clearTimeout(showInfectHint._t);
-  showInfectHint._t=setTimeout(()=>el.classList.add('hidden'),4200);
-}
+/* Подсказка о заражении отключена: узел убран из разметки, показ ничего не делает
+   и не двигает низ экрана. */
+function showInfectHint(){}
 function showClassicIntro(kind){
   if(!B.classic)return;
   const el=$('#classicIntro'); if(!el)return;
@@ -3179,17 +3167,17 @@ function updateHudNow(){
 }
 async function useUltimate(id){
   if(B.busy||B.paused||B.screen!=='battle'||B.tutorial&&B.tutorialStep<2)return;
-  if((B.charge[id]||0)<100){toast('Супер ещё не готов');return;}
+  if((B.charge[id]||0)<100){return;}
   B.busy=true; B.charge[id]=0;
   const _uc=(B.heroCardMap&&B.heroCardMap[id])||document.querySelector('.hero-card[data-color="'+id+'"]'); if(_uc)_uc.classList.remove('ult-hint');
   Stats.track('ultimate_used',{hero:id,level:B.level?.id});
   sfx('ult'); vibrate(40);
   heroCastFx(id);
-  if(id==='red'){damageEnemy(heroUlt('red'),true);toast('Боец: супер — '+heroUlt('red'));}
-  else if(id==='green'){healPlayer(heroUlt('green'));B.poison=Math.max(0,(B.poison||0)-2);toast('Лекарь: +'+heroUlt('green')+' HP, яд −2');}
-  else if(id==='blue'){B.player.shield=Math.min(40,B.player.shield+heroUlt('blue'));B.blocked=true;toast('Щит: блок');}
-  else if(id==='yellow'){damageEnemy(heroUlt('yellow'),true);clearVirus(3);toast('Чистильщик: супер');}
-  else if(id==='purple'){B.player.shield=Math.min(40,B.player.shield+heroUlt('purple'));toast('Защитник: щит');}
+  if(id==='red'){damageEnemy(heroUlt('red'),true);}
+  else if(id==='green'){healPlayer(heroUlt('green'));B.poison=Math.max(0,(B.poison||0)-2);}
+  else if(id==='blue'){B.player.shield=Math.min(40,B.player.shield+heroUlt('blue'));B.blocked=true;}
+  else if(id==='yellow'){damageEnemy(heroUlt('yellow'),true);clearVirus(3);}
+  else if(id==='purple'){B.player.shield=Math.min(40,B.player.shield+heroUlt('purple'));}
   updateHud(); renderBoard(); await sleep(180);
   if(enemyDefeated()&&!B.tutorial){winBattle();return;}
   await endTurn();
@@ -3199,7 +3187,7 @@ async function useUltimate(id){
 }
 function useBomb(){
   if(B.busy||B.paused||B.screen!=='battle')return;
-  if(S.bombs<=0){toast('Бомб нет');return;}
+  if(S.bombs<=0){return;}
   S.bombs--; persist(); B.busy=true;
   sfx('bomb');
   const bf=document.createElement('div');bf.className='bomb-flash';document.body.appendChild(bf);setTimeout(()=>bf.remove(),520);
@@ -3208,7 +3196,7 @@ function useBomb(){
   const r=Math.floor(idx/COLS),c=idx%COLS;
   let v=0;
   for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<ROWS&&cc>=0&&cc<COLS){const i=rr*COLS+cc;if(B.board[i].infected){B.board[i].infected=false;v++;}B.board[i].type=randomType();}}
-  renderBoard(); updateHud(); setTimeout(()=>{B.busy=false;if(!hasMove())shuffleBoard();},200); toast(v?('Бомба! Очищено заражение: '+v):'Бомба!');
+  renderBoard(); updateHud(); setTimeout(()=>{B.busy=false;if(!hasMove())shuffleBoard();},200);
 }
 
 /* ===================== BATTLE START / RESULT ===================== */
@@ -3250,13 +3238,11 @@ function startBattle(level,opts){
   setVirusArt(level); renderStageParty(); makeSpores(); setNikaMood('normal');
   const levelName=level?level.chapterName+' · '+level.index:'Тренировка';
   $('#battleTitle').textContent=levelName;
-  $('#battleSub').textContent=B.tutorial?'Тренировочный вирус':((B.goal==='survive'?'Выжить '+B.goalTurns+' ходов · ':'')+level.enemy+' · '+(level.mods||[level.type]).map(t=>TRAIT_NAMES[t]||t).join(' + '));
+  $('#battleSub').textContent=B.tutorial?'Тренировочный вирус':(level.enemy+(level.boss?' · БОСС':'')+(B.goal==='survive'?' · выжить '+B.goalTurns:''));
   $('#battleCoins').textContent=S.coins; $('#battleShards').textContent=S.shards;
   showScreen('battle');
   updateHud(); renderBoard();
-  if(B.pity>0){Stats.track('pity_applied',{level:level.id,stacks:B.pity});setTimeout(()=>toast('Вирус ослаблен: тебе уже легче'),450);}
-  if(!S.hintChargeSeen&&!B.tutorial){S.hintChargeSeen=true;persist();setTimeout(()=>toast('Собирай тройки цвета — так заряжается супер. Нажми на круг, когда он заполнится.'),900);}
-  if(!B.tutorial&&B.enemy&&B.enemy.armor>0){setTimeout(()=>toast('У вируса броня '+B.enemy.armor+': удары слабее. Супер Бойца пробивает броню. Ставь щит до удара.'),2800);}
+  if(B.pity>0){Stats.track('pity_applied',{level:level.id,stacks:B.pity});}
   if(!B.tutorial&&!hasMove())shuffleBoard();
   if(B.tutorial){showTutorialStep(0);}
   else{Stats.track('level_start',{level:level.id,mode:'battle',boss:!!level.boss});Stats.track('battle_start',{level:level.id,boss:!!level.boss,enemy:level.type});if(level.boss)showBossIntro(level);}
@@ -4402,6 +4388,16 @@ body.bright #screenBattle .battle-top .level-name{display:flex;flex-direction:ro
 body.bright #screenBattle .battle-top .level-name b{display:inline;flex:0 0 auto;white-space:nowrap}
 body.bright #screenBattle .battle-top .level-name span{flex:1 1 auto;display:inline;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.bright #screenBattle .battle-top .level-name span::before{content:'· ';opacity:.65}
+/* Узкий телефон: имя врага в шапке — отдельной строкой, иначе «· БОСС» режется. */
+@media(max-width:430px){
+  body.bright #screenBattle .battle-top .level-name{flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+  body.bright #screenBattle .battle-top .level-name b{display:block;width:100%;line-height:1.04}
+  body.bright #screenBattle .battle-top .level-name span{flex:0 0 auto;display:block;width:100%;line-height:1.05;font-size:calc(max(13px, calc(12px * 1.15)) * var(--fs,0.92))}
+  body.bright #screenBattle .battle-top .level-name span::before{content:''}
+}
+@media(max-width:380px){
+  body.bright #screenBattle .battle-top .level-name span{font-size:calc(13px * var(--fs,0.92))}
+}
 body.bright #screenBattle .enemy-bar-row{gap:5px}
 body.bright #screenBattle .enemy-bar-row #cloneHpText{font-size:calc(var(--bfs) - 4px)!important}
 body.bright #screenBattle .clone-label{font-size:calc(12px * var(--fs,0.92));letter-spacing:.04em}
