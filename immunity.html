@@ -530,7 +530,6 @@ body.tiles-art .tile-svg{display:none}
 .float-dmg.hit-enemy.crit{font-size:calc(max(16px, calc(39px * 1.15)) * var(--fs,0.92))!important;color:#ff4a3a!important;text-shadow:0 2px 0 #4a0000,-2px 0 0 #4a0000,2px 0 0 #4a0000,0 -2px 0 #4a0000,0 0 18px rgba(255,60,50,.95)}
 .float-dmg .crit-label{display:inline-block;margin-right:3px;padding:0 4px;border-radius:4px;background:#ff4a3a;color:#fff;font-size:.42em;line-height:1.5;letter-spacing:.06em;vertical-align:middle;text-shadow:none;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 @keyframes floatUp{0%{opacity:0;transform:translate(-50%,7px) scale(.78)}16%{opacity:1;transform:translate(-50%,0) scale(1.06)}32%{transform:translate(-50%,-2px) scale(1)}100%{opacity:0;transform:translate(-50%,-24px) scale(.94)}}
-.screen-shake{animation:screenShake .28s ease}
 @keyframes screenShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,1px)}}
 .tutorial-bubble{
   position:absolute;left:10px;right:10px;bottom:6px;z-index:25;
@@ -915,8 +914,6 @@ body.bright .hero-card{background:conic-gradient(var(--c,#2f86d8) calc(var(--p,0
 @keyframes burstPop{0%{transform:translate(-50%,-50%) scale(.35);opacity:1}100%{transform:translate(-50%,-50%) scale(4.6);opacity:0}}
 .fx-flash{position:fixed;inset:0;z-index:318;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.34),rgba(255,220,120,.12) 38%,transparent 68%);animation:fxFlash .4s ease-out forwards}
 @keyframes fxFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
-.shake-big{animation:shakeBig .42s ease}
-@keyframes shakeBig{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
 
 body.bright .boot-status{color:#123a5e;text-shadow:0 1px 0 rgba(255,255,255,.55)}
 body.bright .boot-note{color:#1e4f7a;text-shadow:0 1px 0 rgba(255,255,255,.45)}
@@ -1139,8 +1136,7 @@ body.perf-lite .tile-virus{animation:none!important}
 /* perf-lite: готовую ульту не анимируем, но статичная яркая обводка остаётся */
 body.perf-lite .hero-card.ready{box-shadow:0 0 0 3px #ffe066,0 0 14px rgba(255,224,102,.75),0 5px 0 rgba(0,0,0,.35)}
 body.perf-lite .hero-card.ult-hint::before{animation:none!important;opacity:1;transform:none}
-body.perf-lite .stage-shake,
-body.perf-lite .shake-big{animation:none!important}
+body.perf-lite .stage-shake{animation:none!important}
 body.perf-lite .virus-art.boss::before{opacity:.7}
 body.perf-lite .tile{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 2px 0 rgba(0,0,0,.3)!important;transition:none!important}
 /* глянцевый блик на каждой плитке — лишний слой при перерисовке */
@@ -2001,7 +1997,7 @@ function freshSave(){
     help:{},
     nika:{hp:0,regen:0,shield:0},
     purchases:{remove_ads:false},
-    settings:{music:true,sfx:true,vibe:true,musicVolume:.20,sfxVolume:1,perfLite:false,graphics:'auto',graphicsAuto:false},
+    settings:{music:true,sfx:true,vibe:true,musicVolume:.20,sfxVolume:1,perfLite:false,graphics:'auto',graphicsAuto:false,debug:true},
     daily:{lastClaim:'',streak:0,lastFreeBomb:''},
     importedOld:false
   };
@@ -2040,6 +2036,7 @@ function normalize(raw){
   // «Графика: Авто / Высокая / Низкая». Старый тумблер perfLite переносим в «Низкая».
   s.settings.graphics=(st.graphics==='low'||st.graphics==='high'||st.graphics==='auto')?st.graphics:(st.perfLite===true?'low':'auto');
   s.settings.graphicsAuto=st.graphicsAuto===true;
+  s.settings.debug=st.debug!==false; // диагностика экрана: по умолчанию включена
   if(st.volMigrated!==true){
     if(Math.abs(s.settings.musicVolume-0.7)<0.001)s.settings.musicVolume=0.20;
     if(Math.abs(s.settings.sfxVolume-0.8)<0.001)s.settings.sfxVolume=1;
@@ -2684,6 +2681,159 @@ function unlockBattleHeight(){
   // после изменения высоты, пока бой был заперт).
   try{fitApp();}catch(e){}
 }
+/* ===================== JUMP SENSOR (диагностика экрана) ===================== */
+const JumpSensor=(()=>{
+  const TICK=120, THROTTLE=1500, KEEP=5;
+  const ROWS=[
+    ['innerH','innerH'],['vvH','vvH'],['vvTop','vvTop'],['scale','vvScale'],['scrollY','scrollY'],
+    ['appTop','appTop'],['appH','appH'],['boardTop','boardTop'],['stageH','stageH'],
+    ['dockTop','dockTop'],['metaBottom','metaBottom'],['focus','focus']
+  ];
+  let timer=null, prev=null, base=null, cand=null, candBase=null, candTicks=0;
+  let ring=[], lastJump=0, pinned=false, hideT=null, el=null, styleEl=null, count=0;
+  function isOn(){return !S||!S.settings||S.settings.debug!==false;}
+  function snap(){
+    const app=document.getElementById('app'); if(!app)return null;
+    const st=document.getElementById('battleStage'),bd=document.getElementById('board');
+    const dk=document.getElementById('heroDock'),mt=document.querySelector('#screenBattle .meta-row');
+    const vv=window.visualViewport, ae=document.activeElement;
+    const ar=app.getBoundingClientRect();
+    const sr=st?st.getBoundingClientRect():null,br=bd?bd.getBoundingClientRect():null;
+    const dr=dk?dk.getBoundingClientRect():null,mr=mt?mt.getBoundingClientRect():null;
+    return {
+      t:Math.round(performance.now()),
+      innerH:Math.round(window.innerHeight),
+      vvH:vv?Math.round(vv.height):0,
+      vvTop:vv?Math.round(vv.offsetTop):0,
+      vvScale:vv?+vv.scale.toFixed(3):0,
+      scrollY:Math.round(window.scrollY),
+      docTop:Math.round(document.documentElement.scrollTop),
+      bodyTop:Math.round(document.body.scrollTop),
+      appTop:+ar.top.toFixed(1),
+      appH:+ar.height.toFixed(1),
+      appTransform:getComputedStyle(app).transform,
+      stageTop:sr?+sr.top.toFixed(1):0,
+      stageH:sr?+sr.height.toFixed(1):0,
+      boardTop:br?+br.top.toFixed(1):0,
+      boardH:br?+br.height.toFixed(1):0,
+      dockTop:dr?+dr.top.toFixed(1):0,
+      metaTop:mr?+mr.top.toFixed(1):0,
+      metaBottom:mr?+mr.bottom.toFixed(1):0,
+      focus:ae?((ae.tagName||'')+'.'+String(ae.className||'')).slice(0,60):''
+    };
+  }
+  function jumped(a,b){
+    if(!a||!b)return false;
+    const d=(x,y)=>Math.abs((x||0)-(y||0));
+    return d(a.appTop,b.appTop)>3 || d(a.appH,b.appH)>3 ||
+      d(a.boardTop,b.boardTop)>3 || d(a.boardH,b.boardH)>3 ||
+      d(a.stageH,b.stageH)>3 || d(a.dockTop,b.dockTop)>3 ||
+      d(a.metaBottom,b.metaBottom)>3 || d(a.innerH,b.innerH)>8 ||
+      d(a.vvTop,b.vvTop)>3 || b.scrollY>0;
+  }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+  function fmtText(a,b){
+    return ROWS.map(r=>r[0]+': '+a[r[1]]+' -> '+b[r[1]]).join('\n');
+  }
+  function ensure(){
+    if(el)return el;
+    styleEl=document.createElement('style'); styleEl.id='jumpSensorStyle';
+    styleEl.textContent='#jumpSensor{box-sizing:border-box}#jumpSensor *{box-sizing:border-box}'
+      +'#jumpSensor .js-h{display:flex;align-items:center;gap:6px;font-weight:700;color:#ff8a9a;margin-bottom:5px;white-space:nowrap}'
+      +'#jumpSensor .js-hint{margin-left:auto;font-weight:400;color:#9fb0c0;font-size:10px;overflow:hidden;text-overflow:ellipsis}'
+      +'#jumpSensor .js-x{margin-left:6px;background:#2a1118;border:1px solid #ff4f6a;color:#fff;border-radius:5px;padding:0 6px;font:14px/18px ui-monospace,Consolas,monospace;cursor:pointer}'
+      +'#jumpSensor .js-grid{display:grid;grid-template-columns:66px minmax(0,1fr) minmax(0,1fr);gap:1px 6px}'
+      +'#jumpSensor .js-grid i{font-style:normal;color:#8fa1b8;white-space:nowrap}'
+      +'#jumpSensor .js-grid b{font-weight:700;color:#eaf6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+      +'#jumpSensor .js-grid b.bad{color:#ff8a9a}'
+      +'#jumpSensor .js-head{color:#8fa1b8;font-weight:400}';
+    document.head.appendChild(styleEl);
+    el=document.createElement('div'); el.id='jumpSensor';
+    el.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,.92);color:#fff;font:11px/1.35 ui-monospace,Consolas,monospace;padding:8px 10px;border:1px solid #ff4f6a;border-radius:10px;display:none;pointer-events:auto;user-select:text;-webkit-user-select:text';
+    el.addEventListener('click',(e)=>{
+      if(e.target&&e.target.id==='jumpSensorClose'){hide();return;}
+      if(!pinned){pinned=true;clearTimeout(hideT);const h=el.querySelector('.js-hint');if(h)h.textContent='закреплено · тап — скрыть';}
+      else hide();
+    });
+    document.body.appendChild(el);
+    return el;
+  }
+  function show(a,b){
+    if(!el||el.style.display==='none'||!pinned){
+      const box=ensure();
+      if(pinned&&box.style.display!=='none')return; // закреплённый снимок не перезаписываем
+      const th={innerH:8,vvTop:3,appTop:3,appH:3,boardTop:3,boardH:3,stageH:3,dockTop:3,metaBottom:3,scrollY:0};
+      const rows=ROWS.map(r=>{
+        const k=r[1], av=a[k], bv=b[k];
+        const diff=(typeof av==='number'&&typeof bv==='number')?Math.abs(av-bv):(String(av)!==String(bv)?1:0);
+        const bad=diff>(th[k]!==undefined?th[k]:0.5);
+        return '<i>'+esc(r[0])+'</i><b>'+esc(av)+'</b><b class="'+(bad?'bad':'')+'">'+esc(bv)+'</b>';
+      }).join('');
+      box.innerHTML='<div class="js-h">⚠ СКАЧОК <span class="js-hint">тап — закрепить · × — закрыть</span><button class="js-x" id="jumpSensorClose" aria-label="Закрыть">×</button></div>'
+        +'<div class="js-grid"><i></i><b class="js-head">до</b><b class="js-head">после</b>'+rows+'</div>';
+      box.style.display='block';
+      pinned=false;
+      clearTimeout(hideT);
+      hideT=setTimeout(()=>{if(!pinned)hide();},8000);
+    }
+  }
+  function hide(){
+    if(el)el.style.display='none';
+    pinned=false;
+    clearTimeout(hideT);
+  }
+  function tick(){
+    if(!isOn())return;
+    if(typeof B==='undefined'||B.screen!=='battle'||B.result){prev=null;base=null;ring=[];return;}
+    const cur=snap(); if(!cur)return;
+    ring.push(cur); if(ring.length>KEEP)ring.shift();
+    if(!base){base=cur;prev=cur;return;}
+    const now=performance.now();
+    if(jumped(base,cur)){
+      // Требуем два тика подряд: короткая анимация успевает вернуться.
+      if(!cand){cand=true;candBase=base;candTicks=1;}
+      else candTicks++;
+      if(candTicks>=2&&now-lastJump>=THROTTLE){
+        lastJump=now; count++;
+        const a=candBase||base;
+        const packed={n:count,at:Date.now(),before:a,prev3:ring.slice(-4,-1),after:cur};
+        window.__jump=packed;
+        window.__jumps=window.__jumps||[];
+        window.__jumps.push(packed);
+        if(window.__jumps.length>20)window.__jumps.shift();
+        window.__jumpText=fmtText(a,cur);
+        show(a,cur);
+        try{
+          Stats.track('jump',{
+            n:count,innerH:cur.innerH,vvH:cur.vvH,vvTop:cur.vvTop,scale:cur.vvScale,scrollY:cur.scrollY,
+            appTop:cur.appTop,appH:cur.appH,boardTop:cur.boardTop,boardH:cur.boardH,stageH:cur.stageH,
+            dockTop:cur.dockTop,metaBottom:cur.metaBottom,
+            dInnerH:cur.innerH-a.innerH,dAppTop:+(cur.appTop-a.appTop).toFixed(1),
+            dAppH:+(cur.appH-a.appH).toFixed(1),dBoardTop:+(cur.boardTop-a.boardTop).toFixed(1),
+            focus:String(cur.focus||'').slice(0,40)
+          });
+        }catch(e){}
+        base=cur;cand=null;candTicks=0;
+      }
+    }else{
+      cand=null;candTicks=0;
+      base=cur;
+    }
+    prev=cur;
+  }
+  function setEnabled(v){
+    if(v){if(!timer){reset();timer=setInterval(tick,TICK);}}
+    else{if(timer)clearInterval(timer);timer=null;reset();}
+  }
+  function reset(){
+    prev=null;base=null;cand=null;candBase=null;candTicks=0;ring=[];lastJump=0;hide();
+  }
+  function onScreen(name){
+    reset();
+  }
+  function status(){return {timer:!!timer,base:!!base,cand:candTicks,count,overlay:el?el.style.display:'none',debug:S&&S.settings?S.settings.debug:null};}
+  return {setEnabled,onScreen,tick,hide,snapshot:snap,jumped,reset,status};
+})();
 function onTile(i){
   if(B.busy||B.paused||B.screen!=='battle')return;
   if(B.frozen&&B.frozen.has(i)){return;}
@@ -2735,7 +2885,6 @@ function matchBurst(cells){
   }
   if(power>=5&&!lite){
     const fl=document.createElement('div'); fl.className='fx-flash'; batch.appendChild(fl);
-    replayAnim(document.querySelector('#screenBattle'),'shake-big',430);
   }
   fxLayer().appendChild(batch);
   // один общий таймер на весь burst вместо таймера на каждую частицу
@@ -3341,6 +3490,8 @@ function showResult(type,data){
   B.result=type; const lvl=data.lvl;
   // Бой окончен — снимаем замок высоты, модалка и карта снова подстраиваются под экран.
   unlockBattleHeight();
+  // И останавливаем диагностику скачков: экран победы/поражения — уже не бой.
+  try{JumpSensor.onScreen('result');}catch(e){}
   const stars=data.stars||0;
   const starHtml='<span>'+(stars>=1?'★':'<span class="empty">★</span>')+'</span><span>'+(stars>=2?'★':'<span class="empty">★</span>')+'</span><span>'+(stars>=3?'★':'<span class="empty">★</span>')+'</span>';
   if(type==='victory'){
@@ -4007,13 +4158,14 @@ function renderSettings(){
     +'<div class="setting-row"><div>Графика<small>Авто подбирает эффекты под телефон</small></div><div class="seg">'
       +['auto','high','low'].map(g=>'<button class="'+(graphicsMode()===g?'on':'')+'" onclick="setGraphics(\''+g+'\')">'+({auto:'Авто',high:'Высокая',low:'Низкая'}[g])+'</button>').join('')
     +'</div></div>'
+    +'<div class="setting-row"><div>Диагностика экрана<small>ловит скачки экрана в бою</small></div><div class="toggle '+(S.settings.debug!==false?'on':'')+'" onclick="toggleSetting(\'debug\')"></div></div>'
     +'<div class="setting-row"><div>Громкость музыки</div><input type="range" min="0" max="100" value="'+Math.round(S.settings.musicVolume*100)+'" onchange="setVolume(\'music\',this.value)"></div>'
     +'<div class="setting-row"><div>Громкость звуков</div><input type="range" min="0" max="100" value="'+Math.round(S.settings.sfxVolume*100)+'" onchange="setVolume(\'sfx\',this.value)"></div>'
     +'<div class="setting-row" style="display:block;color:#8fa1b8;font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92));line-height:1.5">Музыка: Kevin MacLeod (incompetech.com), CC BY 4.0. Звуки: Kenney.nl, CC0.</div>'
     +'<div class="setting-row"><div>Обучение<small>пройти заново</small></div><button class="btn btn-ghost" onclick="startTutorial()">Начать</button></div>'
     +'<div class="setting-row"><div>Сбросить прогресс<small>монеты, герои, уровни</small></div><button class="btn btn-danger" onclick="confirmReset()">Сбросить</button></div>';
 }
-function toggleSetting(k){S.settings[k]=!S.settings[k];persist();renderSettings();if(k==='music'){if(S.settings.music)startMusic();else stopMusic();}}
+function toggleSetting(k){S.settings[k]=!S.settings[k];persist();renderSettings();if(k==='music'){if(S.settings.music)startMusic();else stopMusic();}if(k==='debug'&&typeof JumpSensor!=='undefined')JumpSensor.setEnabled(S.settings.debug!==false);}
 function setGraphics(mode){
   if(GRAPHICS_MODES.indexOf(mode)<0)mode='auto';
   S.settings.graphics=mode;
@@ -4121,6 +4273,7 @@ function showScreen(name){
   if(B.screen==='battle'&&name!=='battle'){B.boardRect=null;B.fxAnchors=null;try{Perf.probeStop();}catch(e){}}
   if(B.screen==='battle'&&name!=='battle'&&B.enemy&&B.enemy.hp>0&&!B.result){/* leave battle without result */ B.paused=true;}
   B.screen=name;
+  try{JumpSensor.onScreen(name);}catch(e){}
   applyPerfMode();
   $$('.screen').forEach(s=>s.classList.add('hidden'));
   const el=$('#screen'+name.charAt(0).toUpperCase()+name.slice(1));
@@ -4138,7 +4291,7 @@ function showScreen(name){
     unlockBattleHeight();
     ensureStageArt();
     updateHud();renderHeroDock();
-    setTimeout(()=>{resizeBoard(true);cacheBoardRect();positionBattleHints();placeToast();if(B.screen==='battle')lockBattleHeight();},60);
+    setTimeout(()=>{resizeBoard(true);cacheBoardRect();positionBattleHints();placeToast();if(B.screen==='battle'){lockBattleHeight();try{JumpSensor.reset();}catch(e){}}},60);
   }
   Stats.track('screen',{screen:name});
 }
@@ -4233,6 +4386,7 @@ function init(){
   Perf.heuristic();
   applyPerfMode();
   Stats.startSession();
+  JumpSensor.setEnabled(S.settings.debug!==false);
   vkInit().then(()=>setTimeout(initVKBanner,500)).catch(()=>{});
   maybeAutoStartNewbie(firstEver);
   setInterval(()=>{if(S.screen==='map')renderMapHeader();},30000);
