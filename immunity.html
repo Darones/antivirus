@@ -206,7 +206,7 @@ button{font-family:inherit}
 @keyframes infectSpin{to{transform:rotate(360deg)}}
 @keyframes infectedPulse{0%,100%{box-shadow:0 0 0 2px #ff5c5c,0 0 14px rgba(255,92,92,.55),inset 0 0 22px rgba(0,0,0,.65)}50%{box-shadow:0 0 0 3px #ff8a7a,0 0 26px rgba(255,92,92,.95),inset 0 0 22px rgba(0,0,0,.65)}}
 #screenBattle{position:relative}
-.classic-intro{position:absolute;inset:0;z-index:70;background:rgba(3,14,20,.9);display:flex;align-items:center;justify-content:center;padding:18px}
+.classic-intro{position:absolute!important;inset:0;z-index:70!important;background:rgba(3,14,20,.9);display:flex;align-items:center;justify-content:center;padding:18px}
 .ci-card{width:100%;max-width:360px;background:linear-gradient(165deg,#12313f,#071a23);border:1px solid rgba(255,209,102,.5);border-radius:20px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:center}
 .ci-tag{display:inline-block;font-size:calc(max(13px, calc(9px * 1.15)) * var(--fs,0.92));letter-spacing:.14em;font-weight:800;color:var(--gold);background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.35);border-radius:999px;padding:3px 9px}
 .ci-card h3{margin:9px 0 6px;font-size:calc(max(13px, calc(20px * 1.15)) * var(--fs,0.92))}
@@ -496,7 +496,8 @@ body.tiles-art .tile-svg{display:none}
 .meta-row .bomb-btn{flex:0 0 auto}
 .bomb-btn{border:1px solid rgba(255,209,102,.3);background:rgba(255,209,102,.1);color:var(--yellow);border-radius:9px;padding:3px 7px;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));font-weight:800;cursor:pointer;white-space:nowrap}
 .bomb-btn:disabled{opacity:.4}
-.boss-banner{position:absolute;left:50%;top:34px;transform:translateX(-50%);z-index:35;background:repeating-linear-gradient(0deg,rgba(126,227,106,.06) 0 1px,transparent 1px 4px),linear-gradient(100deg,rgba(5,10,6,.97),rgba(14,28,16,.97));border:1px solid rgba(126,227,106,.4);border-left:3px solid #ff5c5c;color:#e6ffe9;font-family:ui-monospace,Consolas,monospace;font-size:calc(max(13px, calc(9px * 1.15)) * var(--fs,0.92));letter-spacing:.08em;padding:7px 12px;border-radius:3px;white-space:normal;max-width:92%;text-align:center;text-transform:uppercase;box-shadow:0 0 24px rgba(126,227,106,.16),inset 0 0 18px rgba(126,227,106,.05);clip-path:polygon(0 0,100% 0,100% 72%,96% 100%,0 100%);animation:bossIn .25s ease}
+/* баннер босса: absolute!important — иначе body.bright #screenBattle>* (стр. ниже) делает его relative и он отнимает 30px у доски */
+.boss-banner{position:absolute!important;left:50%;top:34px;transform:translateX(-50%);z-index:35!important;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(126,227,106,.06) 0 1px,transparent 1px 4px),linear-gradient(100deg,rgba(5,10,6,.97),rgba(14,28,16,.97));border:1px solid rgba(126,227,106,.4);border-left:3px solid #ff5c5c;color:#e6ffe9;font-family:ui-monospace,Consolas,monospace;font-size:calc(max(13px, calc(9px * 1.15)) * var(--fs,0.92));letter-spacing:.08em;padding:7px 12px;border-radius:3px;white-space:normal;max-width:92%;text-align:center;text-transform:uppercase;box-shadow:0 0 24px rgba(126,227,106,.16),inset 0 0 18px rgba(126,227,106,.05);clip-path:polygon(0 0,100% 0,100% 72%,96% 100%,0 100%);animation:bossIn .25s ease}
 .boss-banner::before{content:'// ';color:#7ee36a}
 @keyframes bossIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 .boss-intro{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:repeating-linear-gradient(0deg,rgba(126,227,106,.05) 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 50%,rgba(255,92,92,.18),transparent 60%),rgba(3,8,4,.9);animation:bossIntroIn .3s ease;text-align:center;cursor:pointer}
