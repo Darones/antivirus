@@ -310,7 +310,7 @@ button{font-family:inherit}
 #screenBattle{padding:6px 8px 8px;gap:5px}
 #screenBattle .battle-top .level-name b{font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92))}
 #screenBattle .battle-top .level-name span{font-size:calc(max(13px, calc(8px * 1.15)) * var(--fs,0.92))}
-#screenBattle:not(.custom-layout) .battle-stage{flex:1 1 auto;height:auto;min-height:190px;max-height:270px}
+#screenBattle:not(.custom-layout) .battle-stage{flex:0 0 auto;height:270px;min-height:270px;max-height:270px}
 @media(max-width:400px){body.bigfont #screenBattle.tut-on:not(.custom-layout) .battle-stage{height:134px;min-height:134px;max-height:134px}}
 /* низкий экран (360x640): сцена ниже, док и мета компактнее — доска крупнее */
 @media(max-height:700px){
@@ -406,7 +406,8 @@ button{font-family:inherit}
    paint здесь нельзя: contain:paint обрезает box-shadow самих плиток (меняет вид). */
 .board{contain:layout}
 .tile{contain:layout}
-#boardWrap{contain:layout}
+#boardWrap{contain:layout;flex:1 1 0;min-height:0}
+#heroDock{flex:0 0 auto}
 #stageSpores{contain:layout paint}
 .tile.selected{outline:2px solid #eaf6ff;outline-offset:1px;transform:scale(1.06);z-index:3}
 .tile-red{background:radial-gradient(circle at 32% 20%,rgba(255,255,255,.65),transparent 34%),linear-gradient(160deg,#ff8a7a,#b82f2f 68%,#6b1212)}
@@ -448,8 +449,9 @@ body.tiles-art .tile-virus{background-image:url("assets/battle/tile-virus.png");
 .tile-svg{width:72%;height:72%;object-fit:contain;pointer-events:none}
 body.tiles-art .tile-svg{display:none}
 @keyframes virusPulse{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 rgba(255,92,92,0)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 12px rgba(255,92,92,.45)}}
-.tile.clearing{animation:pop .15s ease forwards}
-@keyframes pop{0%{transform:scale(1);filter:brightness(1)}55%{transform:scale(1.18);filter:brightness(1.7)}100%{transform:scale(.1);opacity:0}}
+/* очистка мягче и короче refill: плитка не успевает стать полностью пустой */
+.tile.clearing{animation:pop .11s ease forwards}
+@keyframes pop{0%{transform:scale(1);filter:brightness(1)}55%{transform:scale(1.12);filter:brightness(1.5)}100%{transform:scale(.55);opacity:.18}}
 .tile.appear{animation:appear .18s ease}
 @keyframes appear{0%{transform:scale(.72);opacity:0}100%{transform:scale(1);opacity:1}}
 .tile.tutorial-target{animation:tutorialTarget 1s infinite;z-index:2}
@@ -481,7 +483,7 @@ body.tiles-art .tile-svg{display:none}
 @keyframes ultRing{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.09);opacity:.35}}
 .hero-card.tutorial-target{animation:readyPulse .8s infinite;box-shadow:0 0 0 2px #fff,0 5px 0 rgba(0,0,0,.35)}
 @keyframes readyPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
-.meta-row{display:flex;align-items:center;gap:8px;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));color:var(--muted);min-height:20px}
+.meta-row{display:flex;align-items:center;gap:8px;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));color:var(--muted);min-height:20px;flex:0 0 auto}
 .infection{display:flex;align-items:center;gap:5px;flex:1 1 auto;min-width:0}
 .infection .inf-label{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}
 .infection .bar{flex:1 1 auto;height:4px;min-width:44px}
@@ -1160,9 +1162,9 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
 @media (max-height:740px){
   #app #screenBattle:not(.custom-layout) .battle-stage{
     flex:0 0 auto;
-    height:clamp(140px,22vh,165px);
-    min-height:140px;
-    max-height:165px;
+    height:145px;
+    min-height:145px;
+    max-height:145px;
   }
   /* сцена: Ника компактнее, панель уже и ниже */
   #app #screenBattle:not(.custom-layout) .stage-nika{left:5px;top:5px;width:92px;gap:1px}
@@ -1198,7 +1200,7 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
 }
 /* очень низкие окна: ещё на шаг меньше */
 @media (max-height:620px){
-  #app #screenBattle:not(.custom-layout) .battle-stage{height:clamp(125px,22vh,140px);min-height:125px;max-height:140px}
+  #app #screenBattle:not(.custom-layout) .battle-stage{height:132px;min-height:132px;max-height:132px}
   #app #screenBattle:not(.custom-layout) .stage-nika .nika-face{width:36px;height:36px}
   #app #screenBattle:not(.custom-layout) .virus-art{width:88px;height:74px}
   #app #screenBattle:not(.custom-layout) .hero-card{width:56px;height:56px}
@@ -2833,7 +2835,7 @@ async function resolveBoard(){
       const runs=findMatches(); if(!runs.length)break;
       const cells=new Set();
       for(const run of runs){applyRun(run,depth);for(const i of run.cells)cells.add(i);}
-      updateHud(); markClearing([...cells]); await sleep(220);
+      updateHud(); markClearing([...cells]); await sleep(100);
       const clearedInf=[];
       for(const cell of cells){
         const rr=Math.floor(cell/COLS),cc=cell%COLS;
