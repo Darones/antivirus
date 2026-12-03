@@ -1083,6 +1083,8 @@ body.bright #screenBattle>.tutorial-bubble.ult-step{position:absolute!important;
 #msgLayer #toastBox::after{content:'';position:absolute;left:50%;bottom:-7px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:rgba(8,32,56,.97);border-right:1px solid rgba(255,209,102,.45);border-bottom:1px solid rgba(255,209,102,.45);border-bottom-right-radius:2px;pointer-events:none}
 #msgLayer #toastBox.in-battle{font-size:calc(20px * min(max(var(--fs,0.92),.92),1.08));padding:11px 16px;border-radius:14px;border-color:rgba(255,209,102,.55);box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
 .stage-shake{animation:screenShake .26s ease}
+.shake-big{animation:shakeBig .42s ease}
+@keyframes shakeBig{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
 
 body.bright #screenBattle>.tutorial-bubble p{font-size:calc(20px * var(--fs,0.92));line-height:1.34}
 body.bright #screenBattle>.tutorial-bubble .tb-top{font-size:calc(13px * var(--fs,0.92))}
@@ -1138,6 +1140,7 @@ body.perf-lite .tile-virus{animation:none!important}
 body.perf-lite .hero-card.ready{box-shadow:0 0 0 3px #ffe066,0 0 14px rgba(255,224,102,.75),0 5px 0 rgba(0,0,0,.35)}
 body.perf-lite .hero-card.ult-hint::before{animation:none!important;opacity:1;transform:none}
 body.perf-lite .stage-shake{animation:none!important}
+body.perf-lite .shake-big{animation:none!important}
 body.perf-lite .virus-art.boss::before{opacity:.7}
 body.perf-lite .tile{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 2px 0 rgba(0,0,0,.3)!important;transition:none!important}
 /* глянцевый блик на каждой плитке — лишний слой при перерисовке */
@@ -1209,6 +1212,21 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
 /* сохраняем прежнее исключение для крупного шрифта в обучении на 360 */
 @media (max-height:740px) and (max-width:400px){
   body.bigfont #app #screenBattle.tut-on:not(.custom-layout) .battle-stage{height:134px;min-height:134px;max-height:134px}
+}
+/* ===== LAYOUT-2026-12-03: шапка боя в две строки на высоких экранах =====
+   >=741px: название уровня отдельной строкой, ниже пауза + валюта (safe area 48px
+   справа сохраняется). Сцена и поле опускаются на ~24px, пустая полоса под полем
+   уменьшается. На max-height:740 остаётся одна строка 34px (блок SHORT-2026-12-02).
+   Вирус (.stage-enemy top) не меняется. */
+@media (min-height:741px){
+  #app #screenBattle .battle-top{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:'name name name name' 'pause . coins shards';row-gap:4px;align-items:center;height:auto;min-height:0;max-height:none;overflow:visible}
+  #app #screenBattle .battle-top>.icon-btn{grid-area:pause}
+  #app #screenBattle .battle-top .level-name{grid-area:name;display:flex;flex-direction:row;align-items:baseline;gap:6px;min-width:0;white-space:nowrap;justify-content:flex-start}
+  #app #screenBattle .battle-top .level-name b{display:inline;width:auto;flex:0 0 auto;white-space:nowrap}
+  #app #screenBattle .battle-top .level-name span{display:inline;width:auto;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #app #screenBattle .battle-top .level-name span::before{content:'· ';opacity:.65}
+  #app #screenBattle .battle-top .coin-pill{grid-area:coins}
+  #app #screenBattle .battle-top .shard-pill{grid-area:shards}
 }
 
 /* ===== VK-2026-12-03: safe area под кнопки клиента ВК/ОК =====
@@ -2037,7 +2055,7 @@ function normalize(raw){
   // «Графика: Авто / Высокая / Низкая». Старый тумблер perfLite переносим в «Низкая».
   s.settings.graphics=(st.graphics==='low'||st.graphics==='high'||st.graphics==='auto')?st.graphics:(st.perfLite===true?'low':'auto');
   s.settings.graphicsAuto=st.graphicsAuto===true;
-  s.settings.debug=st.debug!==false; // диагностика экрана: по умолчанию включена
+  s.settings.debug=st.debug!==false; // legacy-поле старого датчика скачков: в интерфейсе не показывается
   if(st.volMigrated!==true){
     if(Math.abs(s.settings.musicVolume-0.7)<0.001)s.settings.musicVolume=0.20;
     if(Math.abs(s.settings.sfxVolume-0.8)<0.001)s.settings.sfxVolume=1;
@@ -2545,7 +2563,7 @@ function shieldFx(){
 
 /* ===================== BATTLE STATE ===================== */
 const COLS=7, ROWS=7;
-const B={ screen:'boot', level:null, enemy:null, player:{hp:100,maxHp:100,shield:0}, board:[], selected:null, busy:false, moves:0, charge:{red:0,green:0,blue:0,yellow:0,purple:0}, blocked:false, tutorial:false, tutorialStep:0, tutorialTarget:[], tutorialDone:false, paused:false, result:'', continued:false, story:null, boardSize:0, lockH:0, lockMT:'',
+const B={ screen:'boot', level:null, enemy:null, player:{hp:100,maxHp:100,shield:0}, board:[], selected:null, busy:false, moves:0, charge:{red:0,green:0,blue:0,yellow:0,purple:0}, blocked:false, tutorial:false, tutorialStep:0, tutorialTarget:[], tutorialDone:false, paused:false, result:'', continued:false, story:null, boardSize:0,
   tileEls:[], boardRect:null, fxAnchors:null, batchHud:false, hudPending:false, hudRaf:0, heroCards:null, heroCardMap:null };
 function teamColors(){return B.tutorial?['red','green','blue']:S.team.slice();}
 function boardColors(){return [...teamColors(),'virus'];}
@@ -2649,192 +2667,6 @@ function resizeBoard(force){
   board.style.width=size+'px'; board.style.height=size+'px';
   return size;
 }
-/* Замок высоты боя: ВК/браузер может менять высоту iframe (панель, адресная строка),
-   и тогда #app вместе с доской и низом «дышит». На время боя фиксируем фактическую
-   высоту app inline и возвращаем её на любые resize. */
-function lockBattleHeight(){
-  const app=$('#app'); if(!app)return 0;
-  // Снять старый inline, чтобы измерить фактическую высоту (баннер ВК уже учтён CSS).
-  app.style.height='';app.style.minHeight='';app.style.maxHeight='';app.style.marginTop='';
-  const h=app.offsetHeight;
-  if(!h)return 0;
-  const mt=getComputedStyle(app).marginTop;
-  B.lockH=h;B.lockMT=mt;
-  const px=h+'px';
-  app.style.height=px;app.style.minHeight=px;app.style.maxHeight=px;app.style.marginTop=mt;
-  return h;
-}
-function applyBattleHeightLock(){
-  const app=$('#app'); if(!app||!B.lockH)return;
-  const px=B.lockH+'px';
-  if(app.style.height!==px)app.style.height=px;
-  if(app.style.minHeight!==px)app.style.minHeight=px;
-  if(app.style.maxHeight!==px)app.style.maxHeight=px;
-  if(B.lockMT&&app.style.marginTop!==B.lockMT)app.style.marginTop=B.lockMT;
-}
-function unlockBattleHeight(){
-  const app=$('#app');
-  if(app){
-    app.style.height='';app.style.minHeight='';app.style.maxHeight='';app.style.marginTop='';
-  }
-  B.lockH=0;B.lockMT='';
-  // Вне боя снова подстраиваем масштаб под текущий экран (важно для карты/героев
-  // после изменения высоты, пока бой был заперт).
-  try{fitApp();}catch(e){}
-}
-/* ===================== JUMP SENSOR (диагностика экрана) ===================== */
-const JumpSensor=(()=>{
-  const TICK=120, THROTTLE=1500, KEEP=5;
-  const ROWS=[
-    ['innerH','innerH'],['vvH','vvH'],['vvTop','vvTop'],['scale','vvScale'],['scrollY','scrollY'],
-    ['appTop','appTop'],['appH','appH'],['boardTop','boardTop'],['stageH','stageH'],
-    ['dockTop','dockTop'],['metaBottom','metaBottom'],['focus','focus']
-  ];
-  let timer=null, prev=null, base=null, cand=null, candBase=null, candTicks=0;
-  let ring=[], lastJump=0, pinned=false, hideT=null, el=null, styleEl=null, count=0;
-  function isOn(){return !S||!S.settings||S.settings.debug!==false;}
-  function snap(){
-    const app=document.getElementById('app'); if(!app)return null;
-    const st=document.getElementById('battleStage'),bd=document.getElementById('board');
-    const dk=document.getElementById('heroDock'),mt=document.querySelector('#screenBattle .meta-row');
-    const vv=window.visualViewport, ae=document.activeElement;
-    const ar=app.getBoundingClientRect();
-    const sr=st?st.getBoundingClientRect():null,br=bd?bd.getBoundingClientRect():null;
-    const dr=dk?dk.getBoundingClientRect():null,mr=mt?mt.getBoundingClientRect():null;
-    return {
-      t:Math.round(performance.now()),
-      innerH:Math.round(window.innerHeight),
-      vvH:vv?Math.round(vv.height):0,
-      vvTop:vv?Math.round(vv.offsetTop):0,
-      vvScale:vv?+vv.scale.toFixed(3):0,
-      scrollY:Math.round(window.scrollY),
-      docTop:Math.round(document.documentElement.scrollTop),
-      bodyTop:Math.round(document.body.scrollTop),
-      appTop:+ar.top.toFixed(1),
-      appH:+ar.height.toFixed(1),
-      appTransform:getComputedStyle(app).transform,
-      stageTop:sr?+sr.top.toFixed(1):0,
-      stageH:sr?+sr.height.toFixed(1):0,
-      boardTop:br?+br.top.toFixed(1):0,
-      boardH:br?+br.height.toFixed(1):0,
-      dockTop:dr?+dr.top.toFixed(1):0,
-      metaTop:mr?+mr.top.toFixed(1):0,
-      metaBottom:mr?+mr.bottom.toFixed(1):0,
-      focus:ae?((ae.tagName||'')+'.'+String(ae.className||'')).slice(0,60):''
-    };
-  }
-  function jumped(a,b){
-    if(!a||!b)return false;
-    const d=(x,y)=>Math.abs((x||0)-(y||0));
-    return d(a.appTop,b.appTop)>3 || d(a.appH,b.appH)>3 ||
-      d(a.boardTop,b.boardTop)>3 || d(a.boardH,b.boardH)>3 ||
-      d(a.stageH,b.stageH)>3 || d(a.dockTop,b.dockTop)>3 ||
-      d(a.metaBottom,b.metaBottom)>3 || d(a.innerH,b.innerH)>8 ||
-      d(a.vvTop,b.vvTop)>3 || b.scrollY>0;
-  }
-  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-  function fmtText(a,b){
-    return ROWS.map(r=>r[0]+': '+a[r[1]]+' -> '+b[r[1]]).join('\n');
-  }
-  function ensure(){
-    if(el)return el;
-    styleEl=document.createElement('style'); styleEl.id='jumpSensorStyle';
-    styleEl.textContent='#jumpSensor{box-sizing:border-box}#jumpSensor *{box-sizing:border-box}'
-      +'#jumpSensor .js-h{display:flex;align-items:center;gap:6px;font-weight:700;color:#ff8a9a;margin-bottom:5px;white-space:nowrap}'
-      +'#jumpSensor .js-hint{margin-left:auto;font-weight:400;color:#9fb0c0;font-size:10px;overflow:hidden;text-overflow:ellipsis}'
-      +'#jumpSensor .js-x{margin-left:6px;background:#2a1118;border:1px solid #ff4f6a;color:#fff;border-radius:5px;padding:0 6px;font:14px/18px ui-monospace,Consolas,monospace;cursor:pointer}'
-      +'#jumpSensor .js-grid{display:grid;grid-template-columns:66px minmax(0,1fr) minmax(0,1fr);gap:1px 6px}'
-      +'#jumpSensor .js-grid i{font-style:normal;color:#8fa1b8;white-space:nowrap}'
-      +'#jumpSensor .js-grid b{font-weight:700;color:#eaf6ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-      +'#jumpSensor .js-grid b.bad{color:#ff8a9a}'
-      +'#jumpSensor .js-head{color:#8fa1b8;font-weight:400}';
-    document.head.appendChild(styleEl);
-    el=document.createElement('div'); el.id='jumpSensor';
-    el.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,.92);color:#fff;font:11px/1.35 ui-monospace,Consolas,monospace;padding:8px 10px;border:1px solid #ff4f6a;border-radius:10px;display:none;pointer-events:auto;user-select:text;-webkit-user-select:text';
-    el.addEventListener('click',(e)=>{
-      if(e.target&&e.target.id==='jumpSensorClose'){hide();return;}
-      if(!pinned){pinned=true;clearTimeout(hideT);const h=el.querySelector('.js-hint');if(h)h.textContent='закреплено · тап — скрыть';}
-      else hide();
-    });
-    document.body.appendChild(el);
-    return el;
-  }
-  function show(a,b){
-    if(!el||el.style.display==='none'||!pinned){
-      const box=ensure();
-      if(pinned&&box.style.display!=='none')return; // закреплённый снимок не перезаписываем
-      const th={innerH:8,vvTop:3,appTop:3,appH:3,boardTop:3,boardH:3,stageH:3,dockTop:3,metaBottom:3,scrollY:0};
-      const rows=ROWS.map(r=>{
-        const k=r[1], av=a[k], bv=b[k];
-        const diff=(typeof av==='number'&&typeof bv==='number')?Math.abs(av-bv):(String(av)!==String(bv)?1:0);
-        const bad=diff>(th[k]!==undefined?th[k]:0.5);
-        return '<i>'+esc(r[0])+'</i><b>'+esc(av)+'</b><b class="'+(bad?'bad':'')+'">'+esc(bv)+'</b>';
-      }).join('');
-      box.innerHTML='<div class="js-h">⚠ СКАЧОК <span class="js-hint">тап — закрепить · × — закрыть</span><button class="js-x" id="jumpSensorClose" aria-label="Закрыть">×</button></div>'
-        +'<div class="js-grid"><i></i><b class="js-head">до</b><b class="js-head">после</b>'+rows+'</div>';
-      box.style.display='block';
-      pinned=false;
-      clearTimeout(hideT);
-      hideT=setTimeout(()=>{if(!pinned)hide();},8000);
-    }
-  }
-  function hide(){
-    if(el)el.style.display='none';
-    pinned=false;
-    clearTimeout(hideT);
-  }
-  function tick(){
-    if(!isOn())return;
-    if(typeof B==='undefined'||B.screen!=='battle'||B.result){prev=null;base=null;ring=[];return;}
-    const cur=snap(); if(!cur)return;
-    ring.push(cur); if(ring.length>KEEP)ring.shift();
-    if(!base){base=cur;prev=cur;return;}
-    const now=performance.now();
-    if(jumped(base,cur)){
-      // Требуем два тика подряд: короткая анимация успевает вернуться.
-      if(!cand){cand=true;candBase=base;candTicks=1;}
-      else candTicks++;
-      if(candTicks>=2&&now-lastJump>=THROTTLE){
-        lastJump=now; count++;
-        const a=candBase||base;
-        const packed={n:count,at:Date.now(),before:a,prev3:ring.slice(-4,-1),after:cur};
-        window.__jump=packed;
-        window.__jumps=window.__jumps||[];
-        window.__jumps.push(packed);
-        if(window.__jumps.length>20)window.__jumps.shift();
-        window.__jumpText=fmtText(a,cur);
-        show(a,cur);
-        try{
-          Stats.track('jump',{
-            n:count,innerH:cur.innerH,vvH:cur.vvH,vvTop:cur.vvTop,scale:cur.vvScale,scrollY:cur.scrollY,
-            appTop:cur.appTop,appH:cur.appH,boardTop:cur.boardTop,boardH:cur.boardH,stageH:cur.stageH,
-            dockTop:cur.dockTop,metaBottom:cur.metaBottom,
-            dInnerH:cur.innerH-a.innerH,dAppTop:+(cur.appTop-a.appTop).toFixed(1),
-            dAppH:+(cur.appH-a.appH).toFixed(1),dBoardTop:+(cur.boardTop-a.boardTop).toFixed(1),
-            focus:String(cur.focus||'').slice(0,40)
-          });
-        }catch(e){}
-        base=cur;cand=null;candTicks=0;
-      }
-    }else{
-      cand=null;candTicks=0;
-      base=cur;
-    }
-    prev=cur;
-  }
-  function setEnabled(v){
-    if(v){if(!timer){reset();timer=setInterval(tick,TICK);}}
-    else{if(timer)clearInterval(timer);timer=null;reset();}
-  }
-  function reset(){
-    prev=null;base=null;cand=null;candBase=null;candTicks=0;ring=[];lastJump=0;hide();
-  }
-  function onScreen(name){
-    reset();
-  }
-  function status(){return {timer:!!timer,base:!!base,cand:candTicks,count,overlay:el?el.style.display:'none',debug:S&&S.settings?S.settings.debug:null};}
-  return {setEnabled,onScreen,tick,hide,snapshot:snap,jumped,reset,status};
-})();
 function onTile(i){
   if(B.busy||B.paused||B.screen!=='battle')return;
   if(B.frozen&&B.frozen.has(i)){return;}
@@ -2886,6 +2718,7 @@ function matchBurst(cells){
   }
   if(power>=5&&!lite){
     const fl=document.createElement('div'); fl.className='fx-flash'; batch.appendChild(fl);
+    replayAnim(document.querySelector('#screenBattle'),'shake-big',430);
   }
   fxLayer().appendChild(batch);
   // один общий таймер на весь burst вместо таймера на каждую частицу
@@ -3489,10 +3322,6 @@ function showResult(type,data){
   if(typeof _toastQ!=='undefined')_toastQ.length=0;
   const tb=document.getElementById('toastBox'); if(tb){tb.classList.remove('show');}
   B.result=type; const lvl=data.lvl;
-  // Бой окончен — снимаем замок высоты, модалка и карта снова подстраиваются под экран.
-  unlockBattleHeight();
-  // И останавливаем диагностику скачков: экран победы/поражения — уже не бой.
-  try{JumpSensor.onScreen('result');}catch(e){}
   const stars=data.stars||0;
   const starHtml='<span>'+(stars>=1?'★':'<span class="empty">★</span>')+'</span><span>'+(stars>=2?'★':'<span class="empty">★</span>')+'</span><span>'+(stars>=3?'★':'<span class="empty">★</span>')+'</span>';
   if(type==='victory'){
@@ -4159,14 +3988,13 @@ function renderSettings(){
     +'<div class="setting-row"><div>Графика<small>Авто подбирает эффекты под телефон</small></div><div class="seg">'
       +['auto','high','low'].map(g=>'<button class="'+(graphicsMode()===g?'on':'')+'" onclick="setGraphics(\''+g+'\')">'+({auto:'Авто',high:'Высокая',low:'Низкая'}[g])+'</button>').join('')
     +'</div></div>'
-    +'<div class="setting-row"><div>Диагностика экрана<small>ловит скачки экрана в бою</small></div><div class="toggle '+(S.settings.debug!==false?'on':'')+'" onclick="toggleSetting(\'debug\')"></div></div>'
     +'<div class="setting-row"><div>Громкость музыки</div><input type="range" min="0" max="100" value="'+Math.round(S.settings.musicVolume*100)+'" onchange="setVolume(\'music\',this.value)"></div>'
     +'<div class="setting-row"><div>Громкость звуков</div><input type="range" min="0" max="100" value="'+Math.round(S.settings.sfxVolume*100)+'" onchange="setVolume(\'sfx\',this.value)"></div>'
     +'<div class="setting-row" style="display:block;color:#8fa1b8;font-size:calc(max(13px, calc(11px * 1.15)) * var(--fs,0.92));line-height:1.5">Музыка: Kevin MacLeod (incompetech.com), CC BY 4.0. Звуки: Kenney.nl, CC0.</div>'
     +'<div class="setting-row"><div>Обучение<small>пройти заново</small></div><button class="btn btn-ghost" onclick="startTutorial()">Начать</button></div>'
     +'<div class="setting-row"><div>Сбросить прогресс<small>монеты, герои, уровни</small></div><button class="btn btn-danger" onclick="confirmReset()">Сбросить</button></div>';
 }
-function toggleSetting(k){S.settings[k]=!S.settings[k];persist();renderSettings();if(k==='music'){if(S.settings.music)startMusic();else stopMusic();}if(k==='debug'&&typeof JumpSensor!=='undefined')JumpSensor.setEnabled(S.settings.debug!==false);}
+function toggleSetting(k){S.settings[k]=!S.settings[k];persist();renderSettings();if(k==='music'){if(S.settings.music)startMusic();else stopMusic();}}
 function setGraphics(mode){
   if(GRAPHICS_MODES.indexOf(mode)<0)mode='auto';
   S.settings.graphics=mode;
@@ -4269,12 +4097,10 @@ function ensureStageArt(){
   const src=el.dataset.src; if(src)el.src=src;
 }
 function showScreen(name){
-  if(name!=='battle')unlockBattleHeight();
   if(name!=='battle'){try{stopVirusAnim($('#virusArt'));stopVirusAnim($('#cloneArt'));}catch(e){}}
   if(B.screen==='battle'&&name!=='battle'){B.boardRect=null;B.fxAnchors=null;try{Perf.probeStop();}catch(e){}}
   if(B.screen==='battle'&&name!=='battle'&&B.enemy&&B.enemy.hp>0&&!B.result){/* leave battle without result */ B.paused=true;}
   B.screen=name;
-  try{JumpSensor.onScreen(name);}catch(e){}
   applyPerfMode();
   $$('.screen').forEach(s=>s.classList.add('hidden'));
   const el=$('#screen'+name.charAt(0).toUpperCase()+name.slice(1));
@@ -4287,12 +4113,9 @@ function showScreen(name){
   if(name==='shop'){renderShop();renderAll();}
   if(name==='settings'){renderSettings();renderAll();}
   if(name==='battle'){
-    // Входим в бой: снимаем старый замок, чтобы измерить фактическую высоту,
-    // и фиксируем её после отрисовки сцены/доски.
-    unlockBattleHeight();
     ensureStageArt();
     updateHud();renderHeroDock();
-    setTimeout(()=>{resizeBoard(true);cacheBoardRect();positionBattleHints();placeToast();if(B.screen==='battle'){lockBattleHeight();try{JumpSensor.reset();}catch(e){}}},60);
+    setTimeout(()=>{resizeBoard(true);cacheBoardRect();positionBattleHints();placeToast();},60);
   }
   Stats.track('screen',{screen:name});
 }
@@ -4387,7 +4210,6 @@ function init(){
   Perf.heuristic();
   applyPerfMode();
   Stats.startSession();
-  JumpSensor.setEnabled(S.settings.debug!==false);
   vkInit().then(()=>setTimeout(initVKBanner,500)).catch(()=>{});
   maybeAutoStartNewbie(firstEver);
   setInterval(()=>{if(S.screen==='map')renderMapHeader();},30000);
@@ -4407,26 +4229,16 @@ function init(){
     _rszTimer=setTimeout(()=>{
       const wChanged=window.innerWidth!==_lastWinW;
       _lastWinW=window.innerWidth;
-      const wasLocked=(B.screen==='battle'&&B.lockH>0);
-      // В бою высота зафиксирована: высотные изменения ВК/браузера игнорируем.
-      if(wasLocked&&!forceBoard&&!wChanged){applyBattleHeightLock();return;}
-      // Ширина/поворот: снимаем замок, чтобы доска посчиталась от нового viewport.
-      if(wasLocked)unlockBattleHeight();
       fitApp();
       resizeBoard(!!forceBoard||wChanged);
       cacheBoardRect();
       positionBattleHints();
       placeToast();
       if(B.tutorial&&B.tutorialStep===2)positionTutorialArrow(B.tutorialHero);
-      // Активный бой снова фиксируем на фактической высоте; после победы/поражения — нет.
-      if(B.screen==='battle'&&!B.result)lockBattleHeight();
     },150);
   };
   window.addEventListener('resize',()=>onViewportResize(false));
   window.addEventListener('orientationchange',()=>onViewportResize(true));
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{
-    if(B.screen==='battle'&&B.lockH)applyBattleHeightLock();
-  },{passive:true});
   document.addEventListener('pointerdown',unlockAudio,{once:true});
   // Бой — только тапы: не даём кнопкам получать фокус. Иначе мобильный браузер
   // «прокручивает к кнопке» (scroll-into-view) и снизу появляется пустая полоса.
