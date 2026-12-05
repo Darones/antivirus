@@ -1674,7 +1674,8 @@ if (window.Platform.mode === 'ok' && window.FAPI) { try { FAPI.init(); } catch(e
   // PkbSDK.init() ждёт handshake из родительского фрейма и вне платформы
   // может не завершиться вовсе — все вызовы получают пустой ответ по таймауту.
   var SDK_TIMEOUT_MS=15000;
-  var AD_TIMEOUT_MS=130000;
+  var AD_FULLSCREEN_TIMEOUT_MS=45000;
+  var AD_REWARDED_TIMEOUT_MS=130000;
   var sdk=null, sdkInit=null, sdkWait=null, sdkError='', gameStartedSent=false;
   var player={id:'',name:'',avatar:'',isAuthorized:false};
 
@@ -1846,7 +1847,8 @@ if (window.Platform.mode === 'ok' && window.FAPI) { try { FAPI.init(); } catch(e
       if(!ads||typeof ads.show!=='function') return adResult(false,'NOT_SUPPORTED');
       return Promise.resolve(typeof ads.canShow==='function'?ads.canShow():true).then(function(allowed){
         if(!allowed) return adResult(false,'NO_FILL');
-        return withTimeout(ads.show(),AD_TIMEOUT_MS,{timeout:true}).then(function(result){
+        var budget=kind==='rewarded'?AD_REWARDED_TIMEOUT_MS:AD_FULLSCREEN_TIMEOUT_MS;
+        return withTimeout(ads.show(),budget,{timeout:true}).then(function(result){
           if(result&&result.timeout) return adResult(false,'TIMEOUT');
           if(kind==='rewarded'){
             var paid=!!(result&&result.reward===true);
