@@ -2323,7 +2323,7 @@ function freshSave(){
     nika:{hp:0,regen:0,shield:0},
     purchases:{remove_ads:false},
     settings:{music:true,sfx:true,vibe:true,musicVolume:.20,sfxVolume:1,perfLite:false,graphics:'auto',graphicsAuto:false,debug:true},
-    daily:{lastClaim:'',streak:0,lastFreeBomb:''},
+    daily:{lastClaim:'',streak:0,lastFreeBomb:'',lastFreeShards:''},
     importedOld:false
   };
 }
@@ -2371,7 +2371,7 @@ function normalize(raw){
     if([0.05,0.10,0.25,0.70].some(v=>Math.abs(s.settings.musicVolume-v)<0.001))s.settings.musicVolume=0.20;
   }
   s.settings.musicTwentyMigrated=true;
-  const d=raw.daily||{}; s.daily.lastClaim=typeof d.lastClaim==='string'?d.lastClaim:''; s.daily.streak=clamp(d.streak,0,7); s.daily.lastFreeBomb=typeof d.lastFreeBomb==='string'?d.lastFreeBomb:'';
+  const d=raw.daily||{}; s.daily.lastClaim=typeof d.lastClaim==='string'?d.lastClaim:''; s.daily.streak=clamp(d.streak,0,7); s.daily.lastFreeBomb=typeof d.lastFreeBomb==='string'?d.lastFreeBomb:''; s.daily.lastFreeShards=typeof d.lastFreeShards==='string'?d.lastFreeShards:'';
   s.team=s.team.filter(id=>s.unlockedHeroes.includes(id));
   while(s.team.length<3){const id=HERO_ORDER.find(h=>s.unlockedHeroes.includes(h)&&!s.team.includes(h));if(!id)break;s.team.push(id);}
   migrateTalents(s);
@@ -2712,12 +2712,23 @@ const COIN_ITEMS=[
   {id:'coin_bombs_5',icon:'💣',title:'5 бомб',desc:'За монеты',price:150,bombs:5},
   {id:'coin_bombs_20',icon:'💣',title:'20 бомб',desc:'За монеты',price:500,bombs:20},
 ];
+/* Осколки — вторая валюта, только для Ники (лечение и щит). В VK-каталоге
+   их нет; на Пикабу продаём отдельными наборами. */
+const PIKABU_SHARD_ITEMS=[
+  {id:'shards_small',icon:'⭐',title:'20 осколков',desc:'Для улучшений Ники',rub:49,shards:20},
+  {id:'shards_medium',icon:'⭐',title:'60 осколков',desc:'Выгоднее на 30%',rub:129,shards:60},
+  {id:'shards_large',icon:'⭐',title:'150 осколков',desc:'Максимальный набор',rub:249,shards:150},
+];
+const PIKABU_SHOP_ITEMS=SHOP_ITEMS.filter(i=>i.id!=='bombs_pack'&&i.id!=='bombs_pack_big').concat(PIKABU_SHARD_ITEMS);
 function grantPurchase(itemId){
   if(itemId==='coins_small') S.coins+=5000;
   else if(itemId==='coins_medium') S.coins+=15000;
   else if(itemId==='coins_large') S.coins+=40000;
   else if(itemId==='bombs_pack') S.bombs=Math.min(999,S.bombs+5);
   else if(itemId==='bombs_pack_big') S.bombs=Math.min(999,S.bombs+20);
+  else if(itemId==='shards_small') S.shards=Math.min(9999,(S.shards||0)+20);
+  else if(itemId==='shards_medium') S.shards=Math.min(9999,(S.shards||0)+60);
+  else if(itemId==='shards_large') S.shards=Math.min(9999,(S.shards||0)+150);
   else if(itemId==='starter_pack'){S.coins+=3000;S.bombs=Math.min(999,S.bombs+5);S.shards+=15;}
   else if(itemId==='remove_ads'){S.purchases.remove_ads=true;document.body.classList.add('no-ads');}
   Stats.track('purchase',{item:itemId,currency:IS_PIKABU?'rub':'votes'});
@@ -2749,7 +2760,7 @@ async function pikabuVerifyPurchase(signedData){
   }
 }
 async function pikabuPurchase(itemId){
-  const item=SHOP_ITEMS.find(i=>i.id===itemId);
+  const item=PIKABU_SHOP_ITEMS.find(i=>i.id===itemId);
   if(!item){toast('Товар не найден');return;}
   if(itemId==='remove_ads'&&S.purchases.remove_ads){toast('Реклама уже отключена');return;}
   if(!window.PkbRunner){toast('Покупки недоступны');return;}
@@ -2794,7 +2805,7 @@ async function recoverPikabuPurchases(){
   try{ list=await window.PkbRunner.getPurchases(); }catch(e){ return; }
   for(const p of list){
     if(!p||!p.productId) continue;
-    const item=SHOP_ITEMS.find(i=>i.id===p.productId);
+    const item=PIKABU_SHOP_ITEMS.find(i=>i.id===p.productId);
     if(!item) continue;
     if(p.productId==='remove_ads'){
       if(!S.purchases.remove_ads){ S.purchases.remove_ads=true; persist(); document.body.classList.add('no-ads'); }
@@ -4416,6 +4427,7 @@ function renderShop(){
   const el=$('#shopList'); if(!el)return;
   const coinItems=COIN_ITEMS.map(i=>'<div class="shop-card"><div class="shop-icon">'+i.icon+'</div><div class="shop-info"><b>'+i.title+'</b><span>'+i.desc+' · '+i.price+' 💰</span></div><button class="shop-buy gold" onclick="buyWithCoins(\''+i.id+'\')">Купить</button></div>').join('');
   const freeBombCard='<div class="shop-card"><div class="shop-icon">📺</div><div class="shop-info"><b>Бесплатная бомба</b><span>За рекламу · раз в день</span></div><button class="shop-buy" onclick="freeBombAd()">Смотреть</button></div>';
+  const freeShardsCard='<div class="shop-card"><div class="shop-icon">⭐</div><div class="shop-info"><b>Бесплатные осколки</b><span>5 осколков · за рекламу · раз в день</span></div><button class="shop-buy" onclick="freeShardsAd()">Смотреть</button></div>';
   if(IS_PIKABU){
     // На Пикабу покупки идут за рубли через SDK: цены берём из каталога
     // Студии (formattedPrice), пока он не пришёл — свои запасные.
@@ -4423,14 +4435,18 @@ function renderShop(){
       const p=pikabuProducts&&pikabuProducts[item.id];
       return (p&&p.formattedPrice)?p.formattedPrice:((item.rub||0)+' ₽');
     };
-    const rubItems=SHOP_ITEMS.map(i=>{
+    const byId={};
+    PIKABU_SHOP_ITEMS.forEach(i=>{byId[i.id]=i;});
+    const card=(i)=>{
       const owned=i.id==='remove_ads'&&S.purchases.remove_ads;
       return '<div class="shop-card"><div class="shop-icon">'+i.icon+'</div><div class="shop-info"><b>'+i.title+'</b><span>'+i.desc+' · '+priceOf(i)+'</span></div><button class="shop-buy" onclick="purchase(\''+i.id+'\')" '+(owned?'disabled':'')+'>'+(owned?'Куплено':'Купить')+'</button></div>';
-    });
-    el.innerHTML='<div class="section-title"><h3>Монеты</h3><span>за рубли</span></div>'+rubItems.slice(0,3).join('')
-      +'<div class="section-title"><h3>Бомбы</h3><span>за монеты или рубли</span></div>'+coinItems+rubItems.slice(3,5).join('')
-      +'<div class="section-title"><h3>Особые</h3><span>навсегда</span></div>'+rubItems.slice(5).join('')
-      +freeBombCard;
+    };
+    const pick=(ids)=>ids.map(id=>byId[id]).filter(Boolean).map(card).join('');
+    el.innerHTML='<div class="section-title"><h3>Монеты</h3><span>за рубли</span></div>'+pick(['coins_small','coins_medium','coins_large'])
+      +'<div class="section-title"><h3>Осколки</h3><span>только для Ники</span></div>'+pick(['shards_small','shards_medium','shards_large'])
+      +'<div class="section-title"><h3>Бомбы</h3><span>за монеты — на случай затора</span></div>'+coinItems
+      +'<div class="section-title"><h3>Особые</h3><span>навсегда</span></div>'+pick(['starter_pack','remove_ads'])
+      +freeShardsCard;
     loadPikabuProducts();
     return;
   }
@@ -4461,6 +4477,17 @@ async function freeBombAd(){
   if(why){Stats.track('ad_blocked',{kind:'rewarded',why});adBlockToast(why);return;}
   const ok=await adShow('rewarded'); if(!ok){toast('Реклама недоступна');return;}
   S.daily.lastFreeBomb=today; S.bombs=Math.min(999,S.bombs+1); persist(); renderAll(); renderShop(); toast('+1 бомба');
+}
+async function freeShardsAd(){
+  const today=todayStr();
+  if(S.daily.lastFreeShards===today){toast('Сегодня уже получено');return;}
+  const why=adBlockReason('rewarded');
+  if(why){Stats.track('ad_blocked',{kind:'rewarded',why});adBlockToast(why);return;}
+  const ok=await adShow('rewarded'); if(!ok){toast('Реклама недоступна');return;}
+  S.daily.lastFreeShards=today;
+  S.shards=Math.min(9999,(S.shards||0)+5);
+  persist(); renderAll(); renderShop(); updateHeader();
+  toast('+5 осколков');
 }
 function dailyReward(day){return [{coins:20,bombs:0},{coins:40,bombs:0},{coins:60,bombs:1},{coins:100,bombs:0},{coins:150,bombs:1},{coins:250,bombs:0},{coins:500,bombs:3}][day-1]||{coins:20,bombs:0};}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
