@@ -3819,9 +3819,10 @@ async function nextFromResult(){
   const lvl=B.level;
   if(B.result==='victory'&&lvl){
     if(!B.skipInterstitial&&lvl.id>=11&&lvl.id%3===0&&adCanShow('interstitial')){
-      if(!vkReady){showAdModal();return;}
+      // На Пикабу рекламу даёт SDK; на вебе/ВК без моста — старая заглушка.
+      if(!IS_PIKABU&&!vkReady){showAdModal();return;}
       const ok=await adShow('interstitial');
-      if(!ok&&!vkReady){showAdModal();return;}
+      if(!ok&&!IS_PIKABU&&!vkReady){showAdModal();return;}
     }
   }
   afterVictoryNext();
