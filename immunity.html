@@ -1740,6 +1740,89 @@ if (window.Platform.mode === 'ok' && window.FAPI) { try { FAPI.init(); } catch(e
     });
   }
   function adResult(ok,reason){ return {ok:!!ok,reason:String(reason||'')}; }
+  var PURCHASE_TIMEOUT_MS=240000;
+  // --- магазин: каталог, покупка, расход, необработанные покупки ---
+  function normalisePkbProducts(source){
+    var list=[];
+    if(!source) return list;
+    for(var i=0;i<source.length;i++){
+      var p=source[i];
+      if(!p||typeof p!=='object') continue;
+      list.push({
+        id:String(p.id==null?'':p.id),
+        name:String(p.name==null?'':p.name),
+        price:Number(p.price)||0,
+        currencyCode:String(p.currencyCode||'RUB'),
+        formattedPrice:String(p.formattedPrice||''),
+        type:String(p.type||'')
+      });
+    }
+    return list;
+  }
+  function pkbGetProducts(){
+    return startSdk().then(function(instance){
+      if(!instance||!instance.store||typeof instance.store.getProducts!=='function') return [];
+      return Promise.resolve(instance.store.getProducts()).then(function(list){
+        var arr=Array.isArray(list)?list:(list&&Array.isArray(list.products)?list.products:[]);
+        return normalisePkbProducts(arr);
+      },function(error){ warn('products rejected',error); return []; });
+    }).catch(function(error){ warn('products failed',error); return []; });
+  }
+  function pkbPurchase(productId,payload){
+    var id=String(productId==null?'':productId);
+    return startSdk().then(function(instance){
+      if(!instance||!instance.store||typeof instance.store.purchase!=='function') return {ok:false,reason:'NOT_SUPPORTED'};
+      var options={productId:id};
+      if(payload!=null&&payload!=='') options.developerPayload=String(payload);
+      return withTimeout(Promise.resolve(instance.store.purchase(options)),PURCHASE_TIMEOUT_MS,{timeout:true}).then(function(result){
+        if(result&&result.timeout) return {ok:false,reason:'TIMEOUT'};
+        if(!result||!result.success||!result.purchase) return {ok:false,reason:(result&&result.reason)||'UNKNOWN'};
+        var p=result.purchase;
+        var purchaseId=String(p.purchaseId||'');
+        var isConsumable=!!p.isConsumable;
+        var signed=typeof p.getSignedData==='function'?p.getSignedData():Promise.resolve('');
+        return Promise.resolve(signed).catch(function(){ return ''; }).then(function(signedData){
+          return {
+            ok:true,
+            purchaseId:purchaseId,
+            productId:id,
+            isConsumable:isConsumable,
+            signedData:String(signedData||'')
+          };
+        });
+      },function(error){ warn('purchase rejected',error); return {ok:false,reason:'UNKNOWN'}; });
+    }).catch(function(error){ warn('purchase failed',error); return {ok:false,reason:'UNKNOWN'}; });
+  }
+  function pkbConsume(purchaseId){
+    var id=String(purchaseId==null?'':purchaseId);
+    if(!id) return Promise.resolve(false);
+    return startSdk().then(function(instance){
+      if(!instance||!instance.store||typeof instance.store.consumePurchase!=='function') return false;
+      return Promise.resolve(instance.store.consumePurchase(id)).then(function(result){
+        return !!(result&&result.success);
+      },function(error){ warn('consume rejected',error); return false; });
+    }).catch(function(error){ warn('consume failed',error); return false; });
+  }
+  function pkbGetPurchases(){
+    return startSdk().then(function(instance){
+      if(!instance||!instance.store||typeof instance.store.getPurchases!=='function') return [];
+      return Promise.resolve(instance.store.getPurchases()).then(function(list){
+        var arr=Array.isArray(list)?list:[];
+        return Promise.all(arr.map(function(p){
+          var signed=typeof p.getSignedData==='function'?p.getSignedData():Promise.resolve('');
+          return Promise.resolve(signed).catch(function(){ return ''; }).then(function(signedData){
+            return {
+              purchaseId:String(p.purchaseId||''),
+              productId:String(p.productId||''),
+              isConsumable:!!p.isConsumable,
+              developerPayload:String(p.developerPayload||''),
+              signedData:String(signedData||'')
+            };
+          });
+        }));
+      },function(error){ warn('purchases rejected',error); return []; });
+    }).catch(function(error){ warn('purchases failed',error); return []; });
+  }
   function runAd(kind){
     return startSdk().then(function(instance){
       if(!instance) return adResult(false,'SDK_NOT_READY');
@@ -1801,6 +1884,12 @@ if (window.Platform.mode === 'ok' && window.FAPI) { try { FAPI.init(); } catch(e
         return JSON.stringify(value===undefined?null:value);
       }catch(e){ warn('load failed',e); return 'null'; }
     },
+    // Магазин Пикабу: товары, покупка, расход расходуемых и список
+    // необработанных покупок (после обрыва оплаты их надо добрать).
+    getProducts:pkbGetProducts,
+    purchase:pkbPurchase,
+    consume:pkbConsume,
+    getPurchases:pkbGetPurchases,
     showAd:function(){ return runAd('fullscreen'); },
     showRewardedAd:function(){ return runAd('rewarded'); },
     // Вибрация — обычный Web API; в браузере, где его нет, тихо ничего не делает.
@@ -2198,6 +2287,8 @@ const LEVELS=makeLevels();
 /* ===================== SAVE ===================== */
 const SAVE_KEY='antivirus-immunity-v1';
 const IS_PIKABU = window.Platform.mode==='pikabu';
+const PIKABU_API='https://antivirus-duel-server.relaxdev.ru';
+let pikabuProducts=null, pikabuProductsLoading=false;
 /* Ключ облака Пикабу (хранилище SDK, отдельное от VK/OK). Совпадает с именем
    локального сейва, потому что это разные хранилища. */
 const PIKABU_KEY='antivirus-immunity-v1';
@@ -2339,6 +2430,8 @@ async function vkInit(){
       setBoot(pl&&pl.isAuthorized?('Пикабу: '+(pl.name||'игрок')):'Пикабу: гость');
     }catch(e){}
     await cloudLoad();
+    try{ await recoverPikabuPurchases(); }catch(e){}
+    loadPikabuProducts();
     // Первый экран (заставка с «Играть») уже нарисован — платформа может
     // считать игру запущенной и показывать свои прелоадеры только до этого.
     try{ window.PkbRunner.gameStarted(); }catch(e){}
@@ -2592,13 +2685,13 @@ function claimReward(){clearInterval(showRewardedModal._t);$('#rewardedModal').c
 
 /* ===================== SHOP DATA ===================== */
 const SHOP_ITEMS=[
-  {id:'coins_small',icon:'💰',title:'5 000 монет',desc:'На прокачку героев',price:5},
-  {id:'coins_medium',icon:'💰',title:'15 000 монет',desc:'Выгоднее на 50%',price:10},
-  {id:'coins_large',icon:'💰',title:'40 000 монет',desc:'Максимальный набор',price:20},
-  {id:'bombs_pack',icon:'💣',title:'5 бомб',desc:'Мгновенно +5 бомб',price:5},
-  {id:'bombs_pack_big',icon:'💣',title:'20 бомб',desc:'Мгновенно +20 бомб',price:15},
-  {id:'starter_pack',icon:'🎁',title:'Стартовый набор',desc:'3 000 монет, 5 бомб, <span style="display:inline;white-space:nowrap">15 <span class="star-ico" style="display:inline-block" role="img" aria-label="осколки" title="осколки"></span></span>',price:10},
-  {id:'remove_ads',icon:'🚫',title:'Убрать рекламу',desc:'Навсегда отключает межстраничную',price:10},
+  {id:'coins_small',icon:'💰',title:'5 000 монет',desc:'На прокачку героев',price:5,rub:49},
+  {id:'coins_medium',icon:'💰',title:'15 000 монет',desc:'Выгоднее на 50%',price:10,rub:99},
+  {id:'coins_large',icon:'💰',title:'40 000 монет',desc:'Максимальный набор',price:20,rub:199},
+  {id:'bombs_pack',icon:'💣',title:'5 бомб',desc:'Мгновенно +5 бомб',price:5,rub:49},
+  {id:'bombs_pack_big',icon:'💣',title:'20 бомб',desc:'Мгновенно +20 бомб',price:15,rub:149},
+  {id:'starter_pack',icon:'🎁',title:'Стартовый набор',desc:'3 000 монет, 5 бомб, <span style="display:inline;white-space:nowrap">15 <span class="star-ico" style="display:inline-block" role="img" aria-label="осколки" title="осколки"></span></span>',price:10,rub:99},
+  {id:'remove_ads',icon:'🚫',title:'Убрать рекламу',desc:'Навсегда отключает межстраничную',price:10,rub:149},
 ];
 const COIN_ITEMS=[
   {id:'coin_bombs_5',icon:'💣',title:'5 бомб',desc:'За монеты',price:150,bombs:5},
@@ -2612,11 +2705,88 @@ function grantPurchase(itemId){
   else if(itemId==='bombs_pack_big') S.bombs=Math.min(999,S.bombs+20);
   else if(itemId==='starter_pack'){S.coins+=3000;S.bombs=Math.min(999,S.bombs+5);S.shards+=15;}
   else if(itemId==='remove_ads'){S.purchases.remove_ads=true;document.body.classList.add('no-ads');}
-  Stats.track('purchase',{item:itemId,currency:'votes'});
+  Stats.track('purchase',{item:itemId,currency:IS_PIKABU?'rub':'votes'});
   persist(); renderAll(); updateHeader(); renderShop(); renderHeroes();
 }
+/* Пикабу: подпись покупки проверяет сервер (секрет SDK не должен жить в
+   браузере). Если сервер недоступен или ещё не обновлён, покупку всё равно
+   начисляем — иначе игрок заплатил бы и остался ни с чем; в аналитике она
+   помечается как непроверенная. Invalid-подпись при живом сервере — отказ. */
+async function pikabuVerifyPurchase(signedData){
+  if(!signedData) return {verified:false,reachable:false};
+  try{
+    const ctl=new AbortController();
+    const timer=setTimeout(()=>ctl.abort(),4000);
+    const res=await fetch(PIKABU_API+'/api/pikabu/purchase',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({signedData}),
+      signal:ctl.signal
+    });
+    clearTimeout(timer);
+    // 404/503 — сервер ещё не знает маршрут или не настроен секрет.
+    if(res.status===404||res.status===503) return {verified:false,reachable:false};
+    const data=await res.json().catch(()=>null);
+    if(res.ok&&data&&data.success) return {verified:true,reachable:true,data};
+    return {verified:false,reachable:true,error:(data&&data.error)||('http_'+res.status)};
+  }catch(e){
+    return {verified:false,reachable:false,error:String(e&&e.message||e)};
+  }
+}
+async function pikabuPurchase(itemId){
+  const item=SHOP_ITEMS.find(i=>i.id===itemId);
+  if(!item){toast('Товар не найден');return;}
+  if(itemId==='remove_ads'&&S.purchases.remove_ads){toast('Реклама уже отключена');return;}
+  if(!window.PkbRunner){toast('Покупки недоступны');return;}
+  let r=null;
+  try{ r=await window.PkbRunner.purchase(itemId,JSON.stringify({source:'shop'})); }
+  catch(e){ r={ok:false,reason:'UNKNOWN'}; }
+  if(!r||!r.ok){
+    const reason=(r&&r.reason)||'UNKNOWN';
+    Stats.track('purchase_fail',{item:itemId,reason});
+    if(reason==='USER_CANCELLED') toast('Покупка отменена');
+    else if(reason==='USER_UNAUTHORIZED') toast('Нужно войти в аккаунт Пикабу');
+    else if(reason==='INVALID_PRODUCT_ID') toast('Товар недоступен');
+    else if(reason==='NON_CONSUMABLE_ALREADY_OWNED'){ grantPurchase(itemId); toast('Уже куплено'); }
+    else toast('Покупка не завершена');
+    return;
+  }
+  const check=await pikabuVerifyPurchase(r.signedData);
+  if(check.reachable&&!check.verified){
+    Stats.track('purchase_reject',{item:itemId,error:check.error||'invalid'});
+    toast('Не удалось подтвердить покупку');
+    return;
+  }
+  Stats.track(check.verified?'purchase_verified':'purchase_unverified',{item:itemId});
+  grantPurchase(itemId);
+  if(r.isConsumable&&r.purchaseId){
+    try{ await window.PkbRunner.consume(r.purchaseId); }catch(e){}
+  }
+  toast('Покупка успешна!');
+}
+/* Оплата могла пройти, а начисление — нет (обрыв сети/закрытая вкладка).
+   SDK хранит такие покупки до consume: добираем их при запуске. */
+async function recoverPikabuPurchases(){
+  if(!IS_PIKABU||!window.PkbRunner||!pkbReady) return;
+  let list=[];
+  try{ list=await window.PkbRunner.getPurchases(); }catch(e){ return; }
+  for(const p of list){
+    if(!p||!p.productId) continue;
+    const item=SHOP_ITEMS.find(i=>i.id===p.productId);
+    if(!item) continue;
+    if(p.productId==='remove_ads'){
+      if(!S.purchases.remove_ads){ S.purchases.remove_ads=true; persist(); document.body.classList.add('no-ads'); }
+      continue;
+    }
+    if(!p.isConsumable) continue;
+    const check=await pikabuVerifyPurchase(p.signedData);
+    if(check.reachable&&!check.verified) continue;
+    grantPurchase(p.productId);
+    try{ await window.PkbRunner.consume(p.purchaseId); }catch(e){}
+  }
+}
 async function purchase(itemId){
-  if(IS_PIKABU){toast('Покупки в этой версии недоступны');return;}
+  if(IS_PIKABU){ return pikabuPurchase(itemId); }
   const item=SHOP_ITEMS.find(i=>i.id===itemId);
   if(!item){toast('Товар не найден');return;}
   if(itemId==='remove_ads'&&S.purchases.remove_ads){toast('Реклама уже отключена');return;}
@@ -4224,11 +4394,21 @@ function renderShop(){
   const coinItems=COIN_ITEMS.map(i=>'<div class="shop-card"><div class="shop-icon">'+i.icon+'</div><div class="shop-info"><b>'+i.title+'</b><span>'+i.desc+' · '+i.price+' 💰</span></div><button class="shop-buy gold" onclick="buyWithCoins(\''+i.id+'\')">Купить</button></div>').join('');
   const freeBombCard='<div class="shop-card"><div class="shop-icon">📺</div><div class="shop-info"><b>Бесплатная бомба</b><span>Rewarded · раз в день</span></div><button class="shop-buy" onclick="freeBombAd()">Смотреть</button></div>';
   if(IS_PIKABU){
-    // На Пикабу нет голосов VK: покупки за них скрываем, бонусы за рекламу
-    // и покупки за игровые монеты остаются.
-    el.innerHTML='<div class="section-title"><h3>Бомбы</h3><span>за монеты</span></div>'+coinItems
-      +'<div class="section-title"><h3>Бонусы</h3><span>за рекламу</span></div>'+freeBombCard
-      +'<div class="shop-card"><div class="shop-icon">ℹ️</div><div class="shop-info"><b>Покупки</b><span>В этой версии покупки за голоса недоступны.</span></div></div>';
+    // На Пикабу покупки идут за рубли через SDK: цены берём из каталога
+    // Студии (formattedPrice), пока он не пришёл — свои запасные.
+    const priceOf=(item)=>{
+      const p=pikabuProducts&&pikabuProducts[item.id];
+      return (p&&p.formattedPrice)?p.formattedPrice:((item.rub||0)+' ₽');
+    };
+    const rubItems=SHOP_ITEMS.map(i=>{
+      const owned=i.id==='remove_ads'&&S.purchases.remove_ads;
+      return '<div class="shop-card"><div class="shop-icon">'+i.icon+'</div><div class="shop-info"><b>'+i.title+'</b><span>'+i.desc+' · '+priceOf(i)+'</span></div><button class="shop-buy" onclick="purchase(\''+i.id+'\')" '+(owned?'disabled':'')+'>'+(owned?'Куплено':'Купить')+'</button></div>';
+    });
+    el.innerHTML='<div class="section-title"><h3>Монеты</h3><span>за рубли</span></div>'+rubItems.slice(0,3).join('')
+      +'<div class="section-title"><h3>Бомбы</h3><span>за монеты или рубли</span></div>'+coinItems+rubItems.slice(3,5).join('')
+      +'<div class="section-title"><h3>Особые</h3><span>навсегда</span></div>'+rubItems.slice(5).join('')
+      +freeBombCard;
+    loadPikabuProducts();
     return;
   }
   const voteItems=SHOP_ITEMS.map(i=>'<div class="shop-card"><div class="shop-icon">'+i.icon+'</div><div class="shop-info"><b>'+i.title+'</b><span>'+i.desc+' · '+i.price+' голосов</span></div><button class="shop-buy" onclick="purchase(\''+i.id+'\')" '+(i.id==='remove_ads'&&S.purchases.remove_ads?'disabled':'')+'>'+(i.id==='remove_ads'&&S.purchases.remove_ads?'Куплено':'Купить')+'</button></div>');
@@ -4236,6 +4416,20 @@ function renderShop(){
     +'<div class="section-title"><h3>Бомбы</h3><span>за монеты или голоса</span></div>'+coinItems+voteItems.slice(3,5).join('')
     +'<div class="section-title"><h3>Особые</h3><span>навсегда</span></div>'+voteItems.slice(5).join('')
     +freeBombCard;
+}
+/* Каталог Студии не нужен для игры, но без него в магазине будут запасные
+   цены. getProducts работает и для гостя; после загрузки перерисовываем. */
+async function loadPikabuProducts(){
+  if(!IS_PIKABU||pikabuProducts||pikabuProductsLoading||!window.PkbRunner)return;
+  pikabuProductsLoading=true;
+  try{
+    const list=await window.PkbRunner.getProducts();
+    const map={};
+    for(const p of list||[]) if(p&&p.id) map[String(p.id)]=p;
+    pikabuProducts=map;
+  }catch(e){}
+  pikabuProductsLoading=false;
+  if(B.screen==='shop')renderShop();
 }
 async function freeBombAd(){
   const today=new Date().toISOString().slice(0,10);
