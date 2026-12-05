@@ -978,6 +978,7 @@ body.bright #screenBoot::before{background:linear-gradient(180deg,rgba(4,20,40,.
 .nav button b i .gear-ico{width:24px;height:24px;display:block}
 
 .star-ico{display:inline-block;width:15px;height:15px;vertical-align:-2px;background:url("assets/icons/star-blue.svg") center/contain no-repeat}
+.shop-icon .star-ico{width:26px;height:26px;background-size:contain}
 .shard-pill .star-ico{width:16px;height:16px;margin-right:2px}
 
 body.bright .daily-gift{position:relative;background:linear-gradient(135deg,#ffd166,#f0a500);color:#3a2200;border-color:transparent;font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.18)}
@@ -2703,8 +2704,6 @@ const SHOP_ITEMS=[
   {id:'coins_small',icon:'💰',title:'5 000 монет',desc:'На прокачку героев',price:5,rub:49},
   {id:'coins_medium',icon:'💰',title:'15 000 монет',desc:'Выгоднее на 50%',price:10,rub:99},
   {id:'coins_large',icon:'💰',title:'40 000 монет',desc:'Максимальный набор',price:20,rub:199},
-  {id:'bombs_pack',icon:'💣',title:'5 бомб',desc:'Мгновенно +5 бомб',price:5,rub:49},
-  {id:'bombs_pack_big',icon:'💣',title:'20 бомб',desc:'Мгновенно +20 бомб',price:15,rub:149},
   {id:'starter_pack',icon:'🎁',title:'Стартовый набор',desc:'3 000 монет, 5 бомб, <span style="display:inline;white-space:nowrap">15 <span class="star-ico" style="display:inline-block" role="img" aria-label="осколки" title="осколки"></span></span>',price:10,rub:99},
   {id:'remove_ads',icon:'🚫',title:'Убрать рекламу',desc:'Навсегда отключает межстраничную',price:10,rub:149},
 ];
@@ -2715,9 +2714,9 @@ const COIN_ITEMS=[
 /* Осколки — вторая валюта, только для Ники (лечение и щит). В VK-каталоге
    их нет; на Пикабу продаём отдельными наборами. */
 const PIKABU_SHARD_ITEMS=[
-  {id:'shards_small',icon:'⭐',title:'20 осколков',desc:'Для улучшений Ники',rub:49,shards:20},
-  {id:'shards_medium',icon:'⭐',title:'60 осколков',desc:'Выгоднее на 30%',rub:129,shards:60},
-  {id:'shards_large',icon:'⭐',title:'150 осколков',desc:'Максимальный набор',rub:249,shards:150},
+  {id:'shards_small',icon:'<span class="star-ico shop-shard-ico"></span>',title:'20 осколков',desc:'Для улучшений Ники',rub:49,shards:20},
+  {id:'shards_medium',icon:'<span class="star-ico shop-shard-ico"></span>',title:'60 осколков',desc:'Выгоднее на 30%',rub:129,shards:60},
+  {id:'shards_large',icon:'<span class="star-ico shop-shard-ico"></span>',title:'150 осколков',desc:'Максимальный набор',rub:249,shards:150},
 ];
 const PIKABU_SHOP_ITEMS=SHOP_ITEMS.filter(i=>i.id!=='bombs_pack'&&i.id!=='bombs_pack_big').concat(PIKABU_SHARD_ITEMS);
 function grantPurchase(itemId){
@@ -4427,7 +4426,7 @@ function renderShop(){
   const el=$('#shopList'); if(!el)return;
   const coinItems=COIN_ITEMS.map(i=>'<div class="shop-card"><div class="shop-icon">'+i.icon+'</div><div class="shop-info"><b>'+i.title+'</b><span>'+i.desc+' · '+i.price+' 💰</span></div><button class="shop-buy gold" onclick="buyWithCoins(\''+i.id+'\')">Купить</button></div>').join('');
   const freeBombCard='<div class="shop-card"><div class="shop-icon">📺</div><div class="shop-info"><b>Бесплатная бомба</b><span>За рекламу · раз в день</span></div><button class="shop-buy" onclick="freeBombAd()">Смотреть</button></div>';
-  const freeShardsCard='<div class="shop-card"><div class="shop-icon">⭐</div><div class="shop-info"><b>Бесплатные осколки</b><span>5 осколков · за рекламу · раз в день</span></div><button class="shop-buy" onclick="freeShardsAd()">Смотреть</button></div>';
+  const freeShardsCard='<div class="shop-card"><div class="shop-icon"><span class="star-ico shop-shard-ico"></span></div><div class="shop-info"><b>Бесплатные осколки</b><span>5 осколков · за рекламу · раз в день</span></div><button class="shop-buy" onclick="freeShardsAd()">Смотреть</button></div>';
   if(IS_PIKABU){
     // На Пикабу покупки идут за рубли через SDK: цены берём из каталога
     // Студии (formattedPrice), пока он не пришёл — свои запасные.
@@ -4450,11 +4449,14 @@ function renderShop(){
     loadPikabuProducts();
     return;
   }
-  const voteItems=SHOP_ITEMS.map(i=>'<div class="shop-card"><div class="shop-icon">'+i.icon+'</div><div class="shop-info"><b>'+i.title+'</b><span>'+i.desc+' · '+i.price+' голосов</span></div><button class="shop-buy" onclick="purchase(\''+i.id+'\')" '+(i.id==='remove_ads'&&S.purchases.remove_ads?'disabled':'')+'>'+(i.id==='remove_ads'&&S.purchases.remove_ads?'Куплено':'Купить')+'</button></div>');
-  el.innerHTML='<div class="section-title"><h3>Монеты</h3><span>прокачка героев</span></div>'+voteItems.slice(0,3).join('')
-    +'<div class="section-title"><h3>Бомбы</h3><span>за монеты или голоса</span></div>'+coinItems+voteItems.slice(3,5).join('')
-    +'<div class="section-title"><h3>Особые</h3><span>навсегда</span></div>'+voteItems.slice(5).join('')
-    +freeBombCard;
+  const voteCard=i=>'<div class="shop-card"><div class="shop-icon">'+i.icon+'</div><div class="shop-info"><b>'+i.title+'</b><span>'+i.desc+' · '+i.price+' голосов</span></div><button class="shop-buy" onclick="purchase(\''+i.id+'\')" '+(i.id==='remove_ads'&&S.purchases.remove_ads?'disabled':'')+'>'+(i.id==='remove_ads'&&S.purchases.remove_ads?'Куплено':'Купить')+'</button></div>';
+  const voteById={};
+  SHOP_ITEMS.forEach(i=>{voteById[i.id]=voteCard(i);});
+  const pickVote=(ids)=>ids.map(id=>voteById[id]).filter(Boolean).join('');
+  el.innerHTML='<div class="section-title"><h3>Монеты</h3><span>прокачка героев</span></div>'+pickVote(['coins_small','coins_medium','coins_large'])
+    +'<div class="section-title"><h3>Бомбы</h3><span>за монеты — на случай затора</span></div>'+coinItems
+    +'<div class="section-title"><h3>Особые</h3><span>навсегда</span></div>'+pickVote(['starter_pack','remove_ads'])
+    +freeShardsCard;
 }
 /* Каталог Студии не нужен для игры, но без него в магазине будут запасные
    цены. getProducts работает и для гостя; после загрузки перерисовываем. */
