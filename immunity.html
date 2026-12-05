@@ -1584,8 +1584,18 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
 /* ===================== PLATFORM / VK ===================== */
 (function(){
   var p = new URLSearchParams(window.location.search);
-  var ok = p.get('vk_client') === 'ok' || /ok\.ru/i.test(p.get('vk_referrer') || '') || /ok\.ru/i.test(document.referrer || '');
-  window.Platform = { mode: ok ? 'ok' : 'vk', isOK: function(){ return this.mode === 'ok'; } };
+  var host = String(window.location.hostname || '').toLowerCase();
+  var ref = String(document.referrer || '');
+  // Пикабу: страница на pikabu.ru (или поддомене), либо пришли из него.
+  // Referrer в iframe могут скрыть, поэтому площадка может добавить
+  // ?platform=pikabu — это третий, ручной сигнал.
+  var pikabu = /(^|\.)pikabu\.ru$/.test(host) || /(^|\.)pikabu\.ru([\/:?#]|$)/i.test(ref) || p.get('platform') === 'pikabu';
+  var ok = !pikabu && (p.get('vk_client') === 'ok' || /ok\.ru/i.test(p.get('vk_referrer') || '') || /ok\.ru/i.test(ref));
+  window.Platform = {
+    mode: pikabu ? 'pikabu' : (ok ? 'ok' : 'vk'),
+    isOK: function(){ return this.mode === 'ok'; },
+    isPikabu: function(){ return this.mode === 'pikabu'; }
+  };
   window.API_callback = function(method, result, data) {
     if (method === 'showAd') {
       const isOk = (result === 'ok' && (data === 'complete' || data === 'ad_shown'));
@@ -1634,6 +1644,193 @@ if (window.Platform.mode === 'ok' && window.FAPI) { try { FAPI.init(); } catch(e
       });
     };
   }
+})();
+
+/* ===================== PIKABU (вариант A: клиентский мост) =====================
+   SDK games.pikabu.ru: игрок/гость, облачное хранилище, реклама (fullscreen и
+   rewarded — это разные вызовы SDK, награда только за reward===true), вибрация,
+   gameStarted(). Сервер не нужен: прогресс пишется в SDK, локальный
+   localStorage остаётся страховкой и офлайн-копией. Поведение повторяет
+   PkbRunner из three-skies, но с promise-API — игра на чистом JS. */
+(function(){
+  'use strict';
+  var SDK_URL='https://games.pikabu.ru/sdk/sdk.js';
+  // PkbSDK.init() ждёт handshake из родительского фрейма и вне платформы
+  // может не завершиться вовсе — все вызовы получают пустой ответ по таймауту.
+  var SDK_TIMEOUT_MS=15000;
+  var AD_TIMEOUT_MS=130000;
+  var sdk=null, sdkInit=null, sdkWait=null, sdkError='', gameStartedSent=false;
+  var player={id:'',name:'',avatar:'',isAuthorized:false};
+
+  function warn(msg,detail){
+    try{ if(window.console&&console.warn) console.warn('[PKB] '+msg, detail===undefined?'':detail); }catch(e){}
+  }
+  function syncPlayer(source){
+    var data=source||(sdk&&sdk.player)||null;
+    if(!data) return player;
+    player={
+      id:String(data.id==null?'':data.id),
+      name:String(data.name==null?'':data.name),
+      avatar:String(data.avatar==null?'':data.avatar),
+      isAuthorized:!!data.isAuthorized
+    };
+    // Stats читает id игрока отсюда, чтобы аналитика шла на аккаунт Пикабу,
+    // а не на анонимный id браузера.
+    if(player.id) window.PkbPlayerId=player.id;
+    return player;
+  }
+  function loadSdkScript(){
+    return new Promise(function(resolve,reject){
+      if(typeof window.PkbSDK!=='undefined'){ resolve(); return; }
+      var script=document.createElement('script');
+      script.src=SDK_URL;
+      script.async=true;
+      script.onload=function(){ resolve(); };
+      script.onerror=function(){ reject(new Error('pkb_sdk_load_failed')); };
+      (document.head||document.body).appendChild(script);
+    });
+  }
+  function beginSdk(){
+    if(sdkInit) return sdkInit;
+    sdkInit=loadSdkScript().then(function(){
+      if(!window.PkbSDK||typeof window.PkbSDK.init!=='function') throw new Error('pkb_sdk_missing');
+      return window.PkbSDK.init();
+    }).then(function(instance){
+      sdk=instance;
+      window.__pkbSdk=instance;
+      sdkError='';
+      syncPlayer();
+      if(sdk&&typeof sdk.on==='function'){
+        try{
+          // Вход по ходу игры: обновляем id, следующий persist уйдёт на аккаунт.
+          sdk.on('userAuthorized',function(authorized){ syncPlayer(authorized||null); });
+          sdk.on('storageSaveError',function(reason){ warn('storage save error',reason); });
+        }catch(e){ warn('subscribe failed',e); }
+      }
+      return instance;
+    }).catch(function(error){
+      sdkError=error&&error.message?String(error.message):String(error);
+      warn('SDK init failed',sdkError);
+      return null;
+    });
+    return sdkInit;
+  }
+  function startSdk(){
+    if(sdk) return Promise.resolve(sdk);
+    // Скрипт, который не загрузился, стоит перезагрузить; уже идущий init —
+    // только дождаться, второй PkbSDK.init() бросает «already initialized».
+    if(sdkError==='pkb_sdk_load_failed'||sdkError==='pkb_sdk_missing') sdkInit=null;
+    if(sdkWait) return sdkWait;
+    var init=beginSdk();
+    var guard=new Promise(function(resolve){
+      setTimeout(function(){ if(!sdk) sdkError='sdk_timeout'; resolve(null); },SDK_TIMEOUT_MS);
+    });
+    var wait=Promise.race([init,guard]);
+    sdkWait=wait;
+    wait.then(function(value){ if(value===null&&!sdk&&sdkWait===wait) sdkWait=null; });
+    return wait;
+  }
+  function ready(){ return startSdk().then(function(value){ return !!(value&&sdk); }); }
+  function withTimeout(promise,ms,onTimeout){
+    var timer=null;
+    var guard=new Promise(function(resolve){ timer=setTimeout(function(){ resolve(onTimeout); },ms); });
+    return Promise.race([Promise.resolve(promise),guard]).then(function(value){
+      if(timer!==null){ clearTimeout(timer); timer=null; }
+      return value;
+    });
+  }
+  function adResult(ok,reason){ return {ok:!!ok,reason:String(reason||'')}; }
+  function runAd(kind){
+    return startSdk().then(function(instance){
+      if(!instance) return adResult(false,'SDK_NOT_READY');
+      var ads=instance.ads?instance.ads[kind]:null;
+      if(!ads||typeof ads.show!=='function') return adResult(false,'NOT_SUPPORTED');
+      return Promise.resolve(typeof ads.canShow==='function'?ads.canShow():true).then(function(allowed){
+        if(!allowed) return adResult(false,'NO_FILL');
+        return withTimeout(ads.show(),AD_TIMEOUT_MS,{timeout:true}).then(function(result){
+          if(result&&result.timeout) return adResult(false,'TIMEOUT');
+          if(kind==='rewarded'){
+            var paid=!!(result&&result.reward===true);
+            return adResult(paid,paid?'':((result&&result.reason)||'NO_REWARD'));
+          }
+          var shown=!!(result&&result.rendered);
+          return adResult(shown,shown?'':'NO_FILL');
+        },function(error){
+          warn(kind+' ad rejected',error);
+          return adResult(false,'ERROR');
+        });
+      },function(error){
+        warn(kind+' canShow failed',error);
+        return adResult(false,'NO_FILL');
+      });
+    }).catch(function(error){
+      warn(kind+' ad failed',error);
+      return adResult(false,'ERROR');
+    });
+  }
+
+  var runner={
+    platform:'pikabu',
+    sdk_url:SDK_URL,
+    // Готовность — живая: true только после PkbSDK.init(), и меняется сама,
+    // когда handshake приходит позже.
+    isReady:function(){ if(sdk) return true; if(window.Platform&&window.Platform.isPikabu&&window.Platform.isPikabu()) startSdk(); return !!sdk; },
+    ready:ready,
+    error:function(){ return String(sdkError||''); },
+    getPlayer:function(){
+      if(sdk&&sdk.player){
+        var fresh=sdk.player;
+        if(fresh.id!=null&&String(fresh.id)!=='') syncPlayer(fresh);
+      }
+      return {id:player.id,name:player.name,avatar:player.avatar,isAuthorized:player.isAuthorized};
+    },
+    // Хранилище SDK принимает JSON-объект, поэтому наружу — те же строки JSON,
+    // что и у localStorage; 'null' = пусто.
+    save:function(key,json){
+      if(!sdk||!sdk.storage) return false;
+      try{
+        var text=json==null?'':String(json);
+        sdk.storage.set(String(key),text===''?null:JSON.parse(text));
+        return true;
+      }catch(e){ warn('save failed',e); return false; }
+    },
+    load:function(key){
+      if(!sdk||!sdk.storage) return 'null';
+      try{
+        var value=sdk.storage.get(String(key));
+        return JSON.stringify(value===undefined?null:value);
+      }catch(e){ warn('load failed',e); return 'null'; }
+    },
+    showAd:function(){ return runAd('fullscreen'); },
+    showRewardedAd:function(){ return runAd('rewarded'); },
+    // Вибрация — обычный Web API; в браузере, где его нет, тихо ничего не делает.
+    vibrate:function(ms){
+      var duration=parseInt(ms,10);
+      if(!isFinite(duration)||duration<=0) duration=30;
+      try{
+        if(navigator&&typeof navigator.vibrate==='function') return navigator.vibrate(duration);
+      }catch(e){}
+      return false;
+    },
+    // Зовётся один раз, когда первый экран игры готов: до этого момента
+    // платформа вправе показывать свои прелоадеры/рекламу.
+    gameStarted:function(){
+      if(gameStartedSent) return true;
+      gameStartedSent=true;
+      startSdk().then(function(instance){
+        if(!instance||typeof instance.gameStarted!=='function') return;
+        try{ instance.gameStarted(); }catch(e){ warn('gameStarted failed',e); }
+      });
+      return true;
+    }
+  };
+  Object.defineProperty(runner,'is_ready',{
+    enumerable:true,
+    get:function(){ return !!sdk; }
+  });
+  window.PkbRunner=runner;
+  // Один общий init на страницу; на других платформах SDK не трогаем.
+  if(window.Platform&&window.Platform.mode==='pikabu') startSdk();
 })();
 
 'use strict';
@@ -1811,6 +2008,7 @@ const Stats = (() => {
   function playerId(){
     try{const urlId=new URLSearchParams(location.search).get('vk_user_id');if(urlId){try{localStorage.setItem('antivirus-playerid',urlId);}catch(e){}return String(urlId);}}catch(e){}
     try{if(typeof vkUserId!=='undefined'&&vkUserId){try{localStorage.setItem('antivirus-playerid',vkUserId);}catch(e){}return String(vkUserId);}}catch(e){}
+    try{var pk=window.PkbPlayerId;if(pk){try{localStorage.setItem('antivirus-playerid',pk);}catch(e){}return String(pk);}}catch(e){}
     try{const ls=localStorage.getItem('antivirus-playerid');if(ls&&!ls.startsWith('anon_'))return ls;}catch(e){}
     return anon;
   }
@@ -1999,6 +2197,10 @@ const LEVELS=makeLevels();
 
 /* ===================== SAVE ===================== */
 const SAVE_KEY='antivirus-immunity-v1';
+const IS_PIKABU = window.Platform.mode==='pikabu';
+/* Ключ облака Пикабу (хранилище SDK, отдельное от VK/OK). Совпадает с именем
+   локального сейва, потому что это разные хранилища. */
+const PIKABU_KEY='antivirus-immunity-v1';
 const CLOUD_KEY = (window.Platform.mode==='ok') ? 'immunity-ok-v1' : 'immunity-vk-v1';
 const OLD_KEY = (window.Platform.mode==='ok') ? 'antivirus-ok-1' : 'antivirus-vk-1';
 const OLD_CLOUD = (window.Platform.mode==='ok') ? 'progress-ok' : 'progress-vk';
@@ -2122,7 +2324,26 @@ function scheduleCloud(){clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>vkCl
 
 /* ===================== VK / CLOUD / BANNER ===================== */
 let vkReady=false, vkUserId=null;
+let pkbReady=false, pkbHadCloud=false;
 async function vkInit(){
+  if(IS_PIKABU){
+    if(!window.PkbRunner){ setBoot('Пикабу: SDK недоступен'); return false; }
+    setBoot('Подключаемся к Пикабу…');
+    let connected=false;
+    try{ connected=await window.PkbRunner.ready(); }catch(e){ connected=false; }
+    if(!connected){ setBoot('Играем локально (Пикабу не ответил)'); return false; }
+    pkbReady=true;
+    try{
+      const pl=window.PkbRunner.getPlayer();
+      if(pl&&pl.id){ window.PkbPlayerId=String(pl.id); safeStorage.set('antivirus-playerid',window.PkbPlayerId); }
+      setBoot(pl&&pl.isAuthorized?('Пикабу: '+(pl.name||'игрок')):'Пикабу: гость');
+    }catch(e){}
+    await cloudLoad();
+    // Первый экран (заставка с «Играть») уже нарисован — платформа может
+    // считать игру запущенной и показывать свои прелоадеры только до этого.
+    try{ window.PkbRunner.gameStarted(); }catch(e){}
+    return true;
+  }
   if(!window.vkBridge){ setBoot('Веб-режим: сохранение локальное'); return false; }
   try{
     await Promise.race([window.vkBridge.send('VKWebAppInit'), new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),1600))]);
@@ -2139,6 +2360,25 @@ async function vkInit(){
   }catch(e){console.warn('[VK] init fail',e);setBoot('Играем локально');return false;}
 }
 async function cloudLoad(){
+  if(IS_PIKABU){
+    if(!window.PkbRunner) return;
+    try{
+      const raw=window.PkbRunner.load(PIKABU_KEY);
+      if(raw&&raw!=='null'){
+        const data=JSON.parse(raw);
+        if(data&&typeof data==='object'){
+          S=mergeSave(S,data);
+          pkbHadCloud=true;
+          persistLocal();
+          renderMap();renderHeroes();renderShop();renderAll();
+          setCloud('сохранено');
+          return;
+        }
+      }
+      setCloud('локально');
+    }catch(e){ setCloud('локально'); }
+    return;
+  }
   if(!vkReady) return;
   try{
     let it=null;
@@ -2162,10 +2402,21 @@ async function cloudLoad(){
   }catch(e){setCloud('локально');}
 }
 let cloudSaveTimer=null;
+function cloudPayload(){
+  return {v:S.v,coins:S.coins,bombs:S.bombs,shards:S.shards,team:S.team,unlockedHeroes:S.unlockedHeroes,heroes:S.heroes,stars:S.stars,cleared:S.cleared,totalWins:S.totalWins,tutorialDone:S.tutorialDone,storySeen:S.storySeen,seenBosses:S.seenBosses,nika:S.nika,purchases:S.purchases,settings:S.settings,daily:S.daily,legacyRefund:S.legacyRefund||0,hintChargeSeen:S.hintChargeSeen===true,hintUltSeen:S.hintUltSeen===true,hintShieldSeen:S.hintShieldSeen===true,help:S.help||{},importedOld:true};
+}
 async function vkCloudSave(){
+  if(IS_PIKABU){
+    if(!pkbReady||!window.PkbRunner) return;
+    try{
+      const ok=window.PkbRunner.save(PIKABU_KEY,JSON.stringify(cloudPayload()));
+      setCloud(ok?'сохранено':'ошибка');
+    }catch(e){setCloud('ошибка');}
+    return;
+  }
   if(!vkReady) return;
   try{
-    const data={v:S.v,coins:S.coins,bombs:S.bombs,shards:S.shards,team:S.team,unlockedHeroes:S.unlockedHeroes,heroes:S.heroes,stars:S.stars,cleared:S.cleared,totalWins:S.totalWins,tutorialDone:S.tutorialDone,storySeen:S.storySeen,seenBosses:S.seenBosses,nika:S.nika,purchases:S.purchases,settings:S.settings,daily:S.daily,legacyRefund:S.legacyRefund||0,hintChargeSeen:S.hintChargeSeen===true,hintUltSeen:S.hintUltSeen===true,hintShieldSeen:S.hintShieldSeen===true,help:S.help||{},importedOld:true};
+    const data=cloudPayload();
     await Promise.race([window.vkBridge.send('VKWebAppStorageSet',{key:CLOUD_KEY,value:JSON.stringify(data)}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),2500))]);
     setCloud('сохранено');
   }catch(e){setCloud('ошибка');}
@@ -2215,6 +2466,32 @@ function adCanFallback(kind){return kind==='rewarded'&&window.Platform.mode==='o
 async function adShowRaw(kind){
   if(!adCanShow(kind)) return false;
   const fmt=kind==='rewarded'?'reward':'interstitial';
+  if(IS_PIKABU){
+    if(!window.PkbRunner){ Stats.track('ad_watch',{kind,ok:false,err:'no-pikabu'}); return false; }
+    AD.pending=true;
+    AD.pendingSince=Date.now();
+    try{
+      // fullscreen = межстраничная, rewarded = за награду. Это разные вызовы SDK.
+      const r=kind==='rewarded'?await window.PkbRunner.showRewardedAd():await window.PkbRunner.showAd();
+      if(!r||!r.ok){
+        if(kind==='interstitial'){
+          // Нет филла — не провал показа: в этом бою больше не пробуем.
+          AD.intNoFill=true;
+          Stats.track('ad_nofill',{kind,reason:(r&&r.reason)||'no-fill'});
+          return false;
+        }
+        Stats.track('ad_watch',{kind,ok:false,err:(r&&r.reason)||'no-fill'});
+        return false;
+      }
+      Stats.track('ad_watch',{kind,ok:true,err:''});
+      AD.dayCount++;
+      if(kind==='rewarded')AD.lastRew=Date.now(); else AD.lastInt=Date.now();
+      return true;
+    }catch(e){
+      Stats.track('ad_watch',{kind,ok:false,err:adErrText(e)});
+      return false;
+    }finally{AD.pending=false;}
+  }
   if(!window.vkBridge){
     if(kind==='rewarded'){Stats.track('ad_demo',{kind,reason:'no-bridge'});return await showRewardedModal();}
     Stats.track('ad_watch',{kind,ok:false,err:'no-bridge'});
@@ -2269,7 +2546,7 @@ async function adShowRaw(kind){
   }finally{AD.pending=false;}
 }
 async function initVKBanner(){
-  if(window.Platform.mode==='ok')return;
+  if(window.Platform.mode==='ok'||window.Platform.mode==='pikabu')return;
   if(!window.vkBridge||typeof window.vkBridge.send!=='function')return;
   try{
     let available=true;
@@ -2339,6 +2616,7 @@ function grantPurchase(itemId){
   persist(); renderAll(); updateHeader(); renderShop(); renderHeroes();
 }
 async function purchase(itemId){
+  if(IS_PIKABU){toast('Покупки в этой версии недоступны');return;}
   const item=SHOP_ITEMS.find(i=>i.id===itemId);
   if(!item){toast('Товар не найден');return;}
   if(itemId==='remove_ads'&&S.purchases.remove_ads){toast('Реклама уже отключена');return;}
@@ -3944,11 +4222,20 @@ function upgradeTier(){toast('Улучшения героев — только �
 function renderShop(){
   const el=$('#shopList'); if(!el)return;
   const coinItems=COIN_ITEMS.map(i=>'<div class="shop-card"><div class="shop-icon">'+i.icon+'</div><div class="shop-info"><b>'+i.title+'</b><span>'+i.desc+' · '+i.price+' 💰</span></div><button class="shop-buy gold" onclick="buyWithCoins(\''+i.id+'\')">Купить</button></div>').join('');
+  const freeBombCard='<div class="shop-card"><div class="shop-icon">📺</div><div class="shop-info"><b>Бесплатная бомба</b><span>Rewarded · раз в день</span></div><button class="shop-buy" onclick="freeBombAd()">Смотреть</button></div>';
+  if(IS_PIKABU){
+    // На Пикабу нет голосов VK: покупки за них скрываем, бонусы за рекламу
+    // и покупки за игровые монеты остаются.
+    el.innerHTML='<div class="section-title"><h3>Бомбы</h3><span>за монеты</span></div>'+coinItems
+      +'<div class="section-title"><h3>Бонусы</h3><span>за рекламу</span></div>'+freeBombCard
+      +'<div class="shop-card"><div class="shop-icon">ℹ️</div><div class="shop-info"><b>Покупки</b><span>В этой версии покупки за голоса недоступны.</span></div></div>';
+    return;
+  }
   const voteItems=SHOP_ITEMS.map(i=>'<div class="shop-card"><div class="shop-icon">'+i.icon+'</div><div class="shop-info"><b>'+i.title+'</b><span>'+i.desc+' · '+i.price+' голосов</span></div><button class="shop-buy" onclick="purchase(\''+i.id+'\')" '+(i.id==='remove_ads'&&S.purchases.remove_ads?'disabled':'')+'>'+(i.id==='remove_ads'&&S.purchases.remove_ads?'Куплено':'Купить')+'</button></div>');
   el.innerHTML='<div class="section-title"><h3>Монеты</h3><span>прокачка героев</span></div>'+voteItems.slice(0,3).join('')
     +'<div class="section-title"><h3>Бомбы</h3><span>за монеты или голоса</span></div>'+coinItems+voteItems.slice(3,5).join('')
     +'<div class="section-title"><h3>Особые</h3><span>навсегда</span></div>'+voteItems.slice(5).join('')
-    +'<div class="shop-card"><div class="shop-icon">📺</div><div class="shop-info"><b>Бесплатная бомба</b><span>Rewarded · раз в день</span></div><button class="shop-buy" onclick="freeBombAd()">Смотреть</button></div>';
+    +freeBombCard;
 }
 async function freeBombAd(){
   const today=new Date().toISOString().slice(0,10);
@@ -4008,7 +4295,8 @@ function confirmReset(){showConfirm('Сбросить прогресс?','Это
 async function resetProgress(){
   const empty=freshSave(); empty.importedOld=true; empty.tutorialDone=false;
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(empty));}catch(e){}
-  if(vkReady){try{await window.vkBridge.send('VKWebAppStorageSet',{key:CLOUD_KEY,value:JSON.stringify(empty)});}catch(e){}}
+  if(IS_PIKABU&&window.PkbRunner){try{window.PkbRunner.save(PIKABU_KEY,JSON.stringify(empty));}catch(e){}}
+  else if(vkReady){try{await window.vkBridge.send('VKWebAppStorageSet',{key:CLOUD_KEY,value:JSON.stringify(empty)});}catch(e){}}
   location.reload();
 }
 function showConfirm(title,text,onYes){$('#confirmTitle').textContent=title;$('#confirmText').textContent=text;$('#confirmYes').onclick=()=>{hideModal('confirmModal');onYes();};$('#confirmModal').classList.remove('hidden');}
@@ -4210,8 +4498,15 @@ function init(){
   Perf.heuristic();
   applyPerfMode();
   Stats.startSession();
-  vkInit().then(()=>setTimeout(initVKBanner,500)).catch(()=>{});
-  maybeAutoStartNewbie(firstEver);
+  const bootReady=vkInit().then(()=>setTimeout(initVKBanner,500)).catch(()=>{});
+  // Пикабу: не перескакиваем заставку, пока SDK не ответил по облаку — иначе
+  // игрок с облачным прогрессом увидит обучение вместо карты. Если облака нет,
+  // автозапуск для новичка остаётся прежним.
+  if(IS_PIKABU&&firstEver){
+    bootReady.then(()=>{ if(!pkbHadCloud) maybeAutoStartNewbie(true); });
+  }else{
+    maybeAutoStartNewbie(firstEver);
+  }
   setInterval(()=>{if(S.screen==='map')renderMapHeader();},30000);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){
@@ -4362,7 +4657,12 @@ function sfx(kind){
   }catch(e){}
 }
 function vibrate(ms){
-  if(!S.settings.vibe||!navigator.vibrate)return;
+  if(!S.settings.vibe)return;
+  // На Пикабу — через мост (он же navigator.vibrate, но единая точка).
+  if(window.Platform.mode==='pikabu'&&window.PkbRunner){
+    try{window.PkbRunner.vibrate(ms);return;}catch(e){}
+  }
+  if(!navigator.vibrate)return;
   try{navigator.vibrate(ms);}catch(e){}
 }
 
