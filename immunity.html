@@ -4,8 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Антивирус: Иммунитет</title>
-<script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
-<script src="https://api.ok.ru/js/fapi.js"></script>
+<script>
+/* VK/OK SDK подключаем только на своих площадках. На Пикабу сторонние
+   сценарии не грузим: игра работает на SDK Пикабу. */
+(function(){
+  var p=new URLSearchParams(window.location.search);
+  var host=String(window.location.hostname||'').toLowerCase();
+  var ref=String(document.referrer||'');
+  var pikabu=/(^|\.)pikabu\.ru$/.test(host)||/(^|\.)pikabu\.ru([\/:?#]|$)/i.test(ref)||p.get('platform')==='pikabu';
+  window.__PIKABU_EARLY=!!pikabu;
+  if(!pikabu){
+    document.write('<script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"><\/script>');
+    document.write('<script src="https://api.ok.ru/js/fapi.js"><\/script>');
+  }
+})();
+</script>
 <style>
 :root{
   --bg:#050a06; --bg2:#0a140b; --panel:rgba(126,227,106,.055); --line:rgba(120,255,150,.16);
@@ -1511,7 +1524,7 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
     </div>
     <div id="settingsList"></div>
     <div class="settings-version">Антивирус: Иммунитет · v1.11 · <span id="cloudStatus">облако: —</span></div>
-    <div class="settings-version" style="font-size:calc(max(13px, calc(8px * 1.15)) * var(--fs,0.92));opacity:.65">Иконки плиток: <a href="https://game-icons.net" target="_blank" rel="noopener" style="color:var(--green)">Game-icons.net</a> (Lorc, Delapouite), CC BY 3.0</div>
+    <div class="settings-version" style="font-size:calc(max(13px, calc(8px * 1.15)) * var(--fs,0.92));opacity:.65">Иконки плиток: Game-icons.net (Lorc, Delapouite), CC BY 3.0</div>
   </div>
 
   <!-- STORY -->
@@ -1557,14 +1570,14 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
 
   <!-- AD -->
   <div class="modal hidden" id="adModal"><div class="modal-card">
-    <div class="ad-card"><b>Реклама</b>Между уровнями. Демо-заглушка, если VK-реклама недоступна.</div>
+    <div class="ad-card"><b>Реклама</b>Между уровнями. Если реклама недоступна, показываем эту паузу.</div>
     <p>Продолжить через <b id="adCount">2</b>…</p>
     <div class="modal-actions"><button class="btn btn-primary" id="adContinue" disabled onclick="closeAdModal()">Продолжить</button></div>
   </div></div>
 
   <!-- REWARDED -->
   <div class="modal hidden" id="rewardedModal"><div class="modal-card">
-    <div class="ad-card"><b>Rewarded · награда</b>Только по кнопке. В VK откроется настоящая реклама. В вебе — демо-заглушка.</div>
+    <div class="ad-card"><b>Реклама за награду</b>Только по кнопке. Если реклама недоступна, показываем эту паузу.</div>
     <p>Награда через <b id="rewardCount">2</b>…</p>
     <div class="modal-actions"><button class="btn btn-warm" id="rewardClaim" disabled onclick="claimReward()">Забрать награду</button></div>
   </div></div>
@@ -2528,6 +2541,8 @@ function adBlockReason(kind){
   if(now>=AD.dayReset){AD.dayCount=0;AD.dayReset=now+86400000;}
   if(AD.pending&&now-(AD.pendingSince||0)>70000){AD.pending=false;}
   if(AD.dayCount>=15) return 'daily-limit';
+  // Не смешиваем форматы подряд: после rewarded не показываем fullscreen.
+  if(kind==='interstitial'&&AD.lastRew&&now-AD.lastRew<60000) return 'cooldown';
   if(kind==='interstitial'&&now-AD.lastInt<45000) return 'cooldown';
   if(kind==='rewarded'&&now-AD.lastRew<20000) return 'cooldown';
   if(AD.pending) return 'pending';
@@ -2738,31 +2753,38 @@ async function pikabuPurchase(itemId){
   if(!item){toast('Товар не найден');return;}
   if(itemId==='remove_ads'&&S.purchases.remove_ads){toast('Реклама уже отключена');return;}
   if(!window.PkbRunner){toast('Покупки недоступны');return;}
-  let r=null;
-  try{ r=await window.PkbRunner.purchase(itemId,JSON.stringify({source:'shop'})); }
-  catch(e){ r={ok:false,reason:'UNKNOWN'}; }
-  if(!r||!r.ok){
-    const reason=(r&&r.reason)||'UNKNOWN';
-    Stats.track('purchase_fail',{item:itemId,reason});
-    if(reason==='USER_CANCELLED') toast('Покупка отменена');
-    else if(reason==='USER_UNAUTHORIZED') toast('Нужно войти в аккаунт Пикабу');
-    else if(reason==='INVALID_PRODUCT_ID') toast('Товар недоступен');
-    else if(reason==='NON_CONSUMABLE_ALREADY_OWNED'){ grantPurchase(itemId); toast('Уже куплено'); }
-    else toast('Покупка не завершена');
-    return;
+  // Окно оплаты/авторизации платформы — пауза музыки, как и у рекламы.
+  const wasPlaying=!!(musicEl&&!musicEl.paused);
+  if(wasPlaying)pauseMusic();
+  try{
+    let r=null;
+    try{ r=await window.PkbRunner.purchase(itemId,JSON.stringify({source:'shop'})); }
+    catch(e){ r={ok:false,reason:'UNKNOWN'}; }
+    if(!r||!r.ok){
+      const reason=(r&&r.reason)||'UNKNOWN';
+      Stats.track('purchase_fail',{item:itemId,reason});
+      if(reason==='USER_CANCELLED') toast('Покупка отменена');
+      else if(reason==='USER_UNAUTHORIZED') toast('Нужно войти в аккаунт Пикабу');
+      else if(reason==='INVALID_PRODUCT_ID') toast('Товар недоступен');
+      else if(reason==='NON_CONSUMABLE_ALREADY_OWNED'){ grantPurchase(itemId); toast('Уже куплено'); }
+      else toast('Покупка не завершена');
+      return;
+    }
+    const check=await pikabuVerifyPurchase(r.signedData);
+    if(check.reachable&&!check.verified){
+      Stats.track('purchase_reject',{item:itemId,error:check.error||'invalid'});
+      toast('Не удалось подтвердить покупку');
+      return;
+    }
+    Stats.track(check.verified?'purchase_verified':'purchase_unverified',{item:itemId});
+    grantPurchase(itemId);
+    if(r.isConsumable&&r.purchaseId){
+      try{ await window.PkbRunner.consume(r.purchaseId); }catch(e){}
+    }
+    toast('Покупка успешна!');
+  }finally{
+    if(wasPlaying)resumeMusic();
   }
-  const check=await pikabuVerifyPurchase(r.signedData);
-  if(check.reachable&&!check.verified){
-    Stats.track('purchase_reject',{item:itemId,error:check.error||'invalid'});
-    toast('Не удалось подтвердить покупку');
-    return;
-  }
-  Stats.track(check.verified?'purchase_verified':'purchase_unverified',{item:itemId});
-  grantPurchase(itemId);
-  if(r.isConsumable&&r.purchaseId){
-    try{ await window.PkbRunner.consume(r.purchaseId); }catch(e){}
-  }
-  toast('Покупка успешна!');
 }
 /* Оплата могла пройти, а начисление — нет (обрыв сети/закрытая вкладка).
    SDK хранит такие покупки до consume: добираем их при запуске. */
@@ -4393,7 +4415,7 @@ function upgradeTier(){toast('Улучшения героев — только �
 function renderShop(){
   const el=$('#shopList'); if(!el)return;
   const coinItems=COIN_ITEMS.map(i=>'<div class="shop-card"><div class="shop-icon">'+i.icon+'</div><div class="shop-info"><b>'+i.title+'</b><span>'+i.desc+' · '+i.price+' 💰</span></div><button class="shop-buy gold" onclick="buyWithCoins(\''+i.id+'\')">Купить</button></div>').join('');
-  const freeBombCard='<div class="shop-card"><div class="shop-icon">📺</div><div class="shop-info"><b>Бесплатная бомба</b><span>Rewarded · раз в день</span></div><button class="shop-buy" onclick="freeBombAd()">Смотреть</button></div>';
+  const freeBombCard='<div class="shop-card"><div class="shop-icon">📺</div><div class="shop-info"><b>Бесплатная бомба</b><span>За рекламу · раз в день</span></div><button class="shop-buy" onclick="freeBombAd()">Смотреть</button></div>';
   if(IS_PIKABU){
     // На Пикабу покупки идут за рубли через SDK: цены берём из каталога
     // Студии (formattedPrice), пока он не пришёл — свои запасные.
@@ -4705,6 +4727,8 @@ function init(){
   setInterval(()=>{if(S.screen==='map')renderMapHeader();},30000);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){
+      // Автопауза боя при уходе со вкладки: без неё враг мог доходить ход.
+      if(B.screen==='battle'&&!B.paused&&!B.result){try{pauseBattle();}catch(e){}}
       const props={screen:B.tutorial?'tutorial':B.screen};
       if(B.tutorial)props.step=(B.tutorialStep|0)+1;
       Stats.track('app_close',props);Stats.endSession();pauseMusic();
