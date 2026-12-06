@@ -2179,7 +2179,7 @@ const CHAPTERS = [
   { id:4, name:'Лимфа', type:'explosive', virus:'Взрывной', boss:'Взрывной', skill:'Взрыв', reward:'',
     intro:'Лимфоузлы воспалились. Взрывной вирус бьёт осколками. Держи щит.' },
   { id:5, name:'Нервная система', type:'ghost', virus:'Призрак', boss:'Призрак', skill:'Тень', reward:'',
-    intro:'Жар и странные сны. Призрак не боится обычных атак — только супер и вирус.' },
+    intro:'Жар и странные сны. Призрак полупрозрачный: обычные атаки бьют вполовину, супер и вирус — полностью.' },
   { id:6, name:'Кожа', type:'ice', virus:'Ледяной', boss:'Ледяной', skill:'Заморозка', reward:'',
     intro:'Кожа горит. Ледяной вирус замораживает плитки. Разбивай лёд.' },
   { id:7, name:'Печень', type:'poison', virus:'Ядовитый', boss:'Ядовитый', skill:'Яд', reward:'',
@@ -2231,7 +2231,7 @@ const TRAIT_INFO={
   regen:'Лечится каждый 2–3 хода',
   splitter:'Делится: сначала убей клона',
   explosive:'Взрыв каждые 5 ходов — держи щит',
-  ghost:'Бесплотный: пробивает только супер',
+  ghost:'Бесплотный: обычные атаки бьют вполовину',
   ice:'Замораживает плитки',
   fog:'Скрывает плитки',
   thief:'Крадёт цвет',
@@ -3253,9 +3253,10 @@ function onUltReady(id){
 }
 function damageEnemy(amount,ignoreArmor){
   let dmg=amount;
-  if(B.enemy.ghostPhase&&!ignoreArmor){sfx('error');return;}
   if(!ignoreArmor&&B.enemy.armor>0)dmg=Math.max(1,dmg-B.enemy.armor);
-  if(B.enemy.type==='ghost'&&!ignoreArmor)dmg=Math.max(1,Math.round(dmg*0.5));
+  // Призрак: даже в фазе бесплотности обычная атака проходит вполовину,
+  // иначе уровни главы 5 растягиваются в 4–6 раз (80–110 ходов на par ~18).
+  if((B.enemy.type==='ghost'||B.enemy.ghostPhase)&&!ignoreArmor)dmg=Math.max(1,Math.round(dmg*0.5));
   const crit=!B.tutorial&&Math.random()<0.1;
   if(crit)dmg=Math.round(dmg*1.5);
   if(B.tutorial){ B.enemy.hp=B.enemy.maxHp; floatDamage(dmg,$('#enemyHp'),null,undefined,crit); setVirusMood('hurt',350); sfx(crit?'crit':'hit'); vibrate(12); updateHud(); return; }
