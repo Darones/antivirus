@@ -497,8 +497,8 @@ body.tiles-art .tile-svg{display:none}
   50%{transform:scale(1.06);box-shadow:0 0 0 4px #ffe066,0 0 0 10px rgba(255,224,102,.30),0 5px 0 rgba(0,0,0,.35),0 0 32px rgba(255,209,102,1)}
 }
 .hero-card.ready .hero-inner{box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),0 0 18px var(--c,#2f86d8)}
-/* persistent "SUPER" badge on the top rim of a ready card */
-.hero-card.ready::after{content:'▲ СУПЕР';position:absolute;left:50%;top:-2px;transform:translateX(-50%);
+/* persistent "SUPER" badge on the top rim of a ready card; top:2px keeps >=4px clear of the board at the pulse peak */
+.hero-card.ready::after{content:'▲ СУПЕР';position:absolute;left:50%;top:2px;transform:translateX(-50%);
   padding:2px 5px;border-radius:999px;background:#ffe066;color:#2a1600;
   font-size:calc(max(9px, calc(8px * 1.15)) * var(--fs,0.92));font-weight:900;letter-spacing:.03em;line-height:1;
   white-space:nowrap;pointer-events:none;z-index:4;
@@ -3835,6 +3835,8 @@ const VICTORY_ART=[
 setTimeout(function(){try{VICTORY_ART.forEach(function(a){var im=new Image();im.src=a.img;});}catch(e){}},2500);
 
 function showResult(type,data){
+  // результат не должен показываться под модалкой паузы (фон-таб -> pauseBattle -> win/lose)
+  const pm=document.getElementById('pauseModal'); if(pm)pm.classList.add('hidden'); B.paused=false;
   // E: не даём боевому тосту висеть поверх модалки победы/поражения
   if(typeof _toastQ!=='undefined')_toastQ.length=0;
   const tb=document.getElementById('toastBox'); if(tb){tb.classList.remove('show');}
