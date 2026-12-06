@@ -490,8 +490,19 @@ body.tiles-art .tile-svg{display:none}
 .hero-label{font-size:calc(max(13px, calc(9px * 1.15)) * var(--fs,0.92));font-weight:800;color:var(--muted);white-space:nowrap;letter-spacing:.02em}
 .dock-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 4px;font-size:calc(max(13px, calc(8.5px * 1.15)) * var(--fs,0.92));color:var(--muted)}
 .dock-head b{font-size:calc(max(13px, calc(10.5px * 1.15)) * var(--fs,0.92));color:var(--text);letter-spacing:.02em}
-.hero-card.ready{animation:readyPulse 1.3s infinite}
+.hero-card.ready{animation:ultReadyPulse 1.15s ease-in-out infinite;z-index:2}
+/* gold ring + scale: ready super must be visible at a glance (span the dock, not the board) */
+@keyframes ultReadyPulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 3px #ffe066,0 0 0 7px rgba(255,224,102,.18),0 5px 0 rgba(0,0,0,.35),0 0 20px rgba(255,209,102,.8)}
+  50%{transform:scale(1.06);box-shadow:0 0 0 4px #ffe066,0 0 0 10px rgba(255,224,102,.30),0 5px 0 rgba(0,0,0,.35),0 0 32px rgba(255,209,102,1)}
+}
 .hero-card.ready .hero-inner{box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),0 0 18px var(--c,#2f86d8)}
+/* persistent "SUPER" badge on the top rim of a ready card */
+.hero-card.ready::after{content:'▲ СУПЕР';position:absolute;left:50%;top:-2px;transform:translateX(-50%);
+  padding:2px 5px;border-radius:999px;background:#ffe066;color:#2a1600;
+  font-size:calc(max(9px, calc(8px * 1.15)) * var(--fs,0.92));font-weight:900;letter-spacing:.03em;line-height:1;
+  white-space:nowrap;pointer-events:none;z-index:4;
+  border:1px solid rgba(8,14,20,.55);box-shadow:0 2px 6px rgba(0,0,0,.45)}
 /* первый раз за бой ульта готова: заметное кольцо, чтобы игрок увидел кнопку */
 .hero-card.ult-hint{box-shadow:0 0 0 3px #ffe066,0 0 22px rgba(255,224,102,.85),0 5px 0 rgba(0,0,0,.35)}
 .hero-card.ult-hint::before{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(255,224,102,.9);animation:ultRing 1s infinite;pointer-events:none;z-index:2}
@@ -605,6 +616,13 @@ body.bright .story-text b{color:#0f2f4d}
 .hero-how p{margin:0;font-size:calc(max(13px, calc(10.5px * 1.15)) * var(--fs,0.92));color:#3c6a8f;line-height:1.4}
 .team-cards{display:flex;flex-direction:column;gap:8px}
 .hero-tcard{background:#fff;border:1px solid rgba(47,134,216,.55);border-radius:16px;padding:10px;box-shadow:0 0 0 2px rgba(47,134,216,.08),0 4px 12px rgba(20,60,100,.08)}
+/* target card after "Улучшить: …" on the victory screen */
+.hero-tcard.upgrade-hot{border-color:#f0a93a;animation:upgradeCardPulse 1.2s ease-in-out infinite}
+@keyframes upgradeCardPulse{
+  0%,100%{box-shadow:0 0 0 3px #ffe066,0 0 14px rgba(255,190,60,.45)}
+  50%{box-shadow:0 0 0 5px #ffe066,0 0 26px rgba(255,190,60,.8)}
+}
+body.perf-lite .hero-tcard.upgrade-hot{animation:none;box-shadow:0 0 0 3px #ffe066,0 0 16px rgba(255,190,60,.5)}
 .ht-row{display:flex;align-items:center;gap:10px;min-width:0}
 .hero-face{width:58px;height:58px;border-radius:50%;object-fit:cover;flex:0 0 58px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,30,60,.2);background:#eaf6ff;display:block}
 .ht-nm{flex:1;min-width:0}
@@ -1153,7 +1171,8 @@ body.perf-lite .tutorial-arrow,
 body.perf-lite .node.current,
 body.perf-lite .tile-virus{animation:none!important}
 /* perf-lite: готовую ульту не анимируем, но статичная яркая обводка остаётся */
-body.perf-lite .hero-card.ready{box-shadow:0 0 0 3px #ffe066,0 0 14px rgba(255,224,102,.75),0 5px 0 rgba(0,0,0,.35)}
+body.perf-lite .hero-card.ready{transform:none;box-shadow:0 0 0 3px #ffe066,0 0 14px rgba(255,224,102,.75),0 5px 0 rgba(0,0,0,.35)}
+body.perf-lite .hero-card.ready::after{box-shadow:none}
 body.perf-lite .hero-card.ult-hint::before{animation:none!important;opacity:1;transform:none}
 body.perf-lite .stage-shake{animation:none!important}
 body.perf-lite .shake-big{animation:none!important}
@@ -1296,6 +1315,15 @@ body.perf-lite.bright #screenBattle::before{display:none!important}
 #resultCard .result-row .btn:only-child{grid-column:1/-1}
 #resultCard .result-actions .btn{padding:8px 10px;font-size:calc(max(12px, calc(10.5px * 1.15)) * var(--fs,0.92));min-height:36px;line-height:1.15}
 #resultCard .v-upgrade{background:transparent;border:1px solid var(--line);color:var(--muted);box-shadow:none;min-height:32px;padding:6px 10px;font-weight:700}
+/* hot CTA: "⬆ Улучшить: <hero> · <cost>" — warm, full width, gentle pulse */
+#resultCard .v-upgrade.v-upgrade-hot{background:linear-gradient(135deg,#ffe08a,#ff9f43);border:0;color:#2a1600;font-weight:900;
+  box-shadow:0 4px 0 rgba(160,90,10,.35),0 0 16px rgba(255,200,80,.6);animation:upgradeCtaPulse 1.5s ease-in-out infinite}
+@keyframes upgradeCtaPulse{
+  0%,100%{box-shadow:0 4px 0 rgba(160,90,10,.35),0 0 12px rgba(255,200,80,.40)}
+  50%{box-shadow:0 4px 0 rgba(160,90,10,.35),0 0 26px rgba(255,200,80,.85)}
+}
+body.perf-lite #resultCard .v-upgrade.v-upgrade-hot{animation:none;
+  box-shadow:0 0 0 2px #ffe066,0 4px 0 rgba(160,90,10,.35)}
 #resultCard.defeat-card .modal-actions .btn{padding:8px 10px;font-size:calc(max(12px, calc(10.5px * 1.15)) * var(--fs,0.92));min-height:36px;line-height:1.15}
 @media(max-height:740px){
   #resultCard.victory-card,#resultCard.defeat-card{padding:0 12px 12px;gap:5px}
@@ -3249,6 +3277,10 @@ function onUltReady(id){
   if(!B.ultHintShown){
     B.ultHintShown=true;
     if(card){card.classList.add('ult-hint');setTimeout(()=>card.classList.remove('ult-hint'),3600);}
+    // one clear message per battle: the ready ring alone is easy to miss on a phone
+    const nm=(HEROES[id]&&HEROES[id].name)||HEROES.red.name;
+    try{toast('Супер готов — жми на карточку '+nm);}catch(e){}
+    vibrate(20);
   }
 }
 function damageEnemy(amount,ignoreArmor){
@@ -3811,6 +3843,7 @@ function showResult(type,data){
   const starHtml='<span>'+(stars>=1?'★':'<span class="empty">★</span>')+'</span><span>'+(stars>=2?'★':'<span class="empty">★</span>')+'</span><span>'+(stars>=3?'★':'<span class="empty">★</span>')+'</span>';
   if(type==='victory'){
     const classicWin=B.classic&&B.classic.phase==='level';
+    const upTarget=firstUpgradeableHero();
     let _vi=Math.floor(Math.random()*VICTORY_ART.length);
     if(B.lastVictoryIdx===_vi)_vi=(_vi+1)%VICTORY_ART.length;
     B.lastVictoryIdx=_vi;
@@ -3825,7 +3858,7 @@ function showResult(type,data){
       +((adAvailable('rewarded')||AD_LOCAL_DEMO)?'<button class="btn btn-warm v-double" onclick="doubleReward()">📺 ×2 награды</button>':'')
       +'<button class="btn btn-primary" onclick="nextFromResult()">Дальше</button>'
       +'</div>'
-      +(canUpgradeAny()?'<button class="btn btn-ghost v-upgrade" onclick="resultToHeroes()">🛡 Улучшить героев</button>':'')
+      +(upTarget?'<button class="btn btn-warm v-upgrade v-upgrade-hot" onclick="resultToHeroes(\''+upTarget.id+'\')">⬆ Улучшить: '+upTarget.name+' · '+upTarget.cost+' 💰</button>':'')
       +'</div>';
   }else{
     $('#resultCard').className='modal-card defeat-card';
@@ -3881,10 +3914,25 @@ function goNextLevel(id){
   if(next&&id<=S.cleared+1)startBattle(next);
   else showScreen('map');
 }
-function resultToHeroes(){
+function resultToHeroes(id){
   Stats.track('result_action',{action:'heroes',win:B.result==='victory'});
   $('#resultModal').classList.add('hidden');
   showScreen('heroes');
+  const target=id||(firstUpgradeableHero()||{}).id;
+  if(target)highlightUpgradeHero(target);
+}
+let _upgradeTargetHero=null;
+function clearUpgradeHighlight(){
+  $$('#teamCards .hero-tcard.upgrade-hot').forEach(function(el){el.classList.remove('upgrade-hot');});
+}
+function highlightUpgradeHero(id){
+  _upgradeTargetHero=id||null;
+  clearUpgradeHighlight();
+  if(!id)return;
+  const card=document.querySelector('#teamCards .hero-tcard[data-hero="'+id+'"]');
+  if(!card)return;
+  card.classList.add('upgrade-hot');
+  try{card.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}
 }
 function retryBattle(){
   Stats.track('result_action',{action:'retry',win:B.result==='victory'});
@@ -4423,6 +4471,7 @@ function upgradeHero(id){
   const cost=Math.round(120*Math.pow(1.45,st.level-1));
   if(S.coins<cost){toast('Недостаточно монет');return;}
   S.coins-=cost; st.level++; persist(); renderHeroes(); renderAll(); toast(HEROES[id].name+': уровень '+st.level);
+  clearUpgradeHighlight(); _upgradeTargetHero=null;
 }
 function upgradeTier(){toast('Улучшения героев — только за монеты');}
 
@@ -4640,6 +4689,7 @@ function showScreen(name){
   if(B.screen==='battle'&&name!=='battle'){B.boardRect=null;B.fxAnchors=null;try{Perf.probeStop();}catch(e){}}
   if(B.screen==='battle'&&name!=='battle'&&B.enemy&&B.enemy.hp>0&&!B.result){/* leave battle without result */ B.paused=true;}
   B.screen=name;
+  if(name!=='heroes'&&_upgradeTargetHero){clearUpgradeHighlight();_upgradeTargetHero=null;}
   applyPerfMode();
   $$('.screen').forEach(s=>s.classList.add('hidden'));
   const el=$('#screen'+name.charAt(0).toUpperCase()+name.slice(1));
@@ -4697,6 +4747,18 @@ function renderAll(){
   set('mapCoins',S.coins);set('mapShards',S.shards);set('heroCoins',S.coins);set('heroShards',S.shards);set('shopCoins',S.coins);set('shopShards',S.shards);set('battleCoins',S.coins);set('battleShards',S.shards);
   renderAll._t=Date.now();
   updateNavBadges();
+}
+function firstUpgradeableHero(){
+  // cheapest affordable upgrade among the cards shown on the heroes screen (S.team order)
+  var best=null;
+  S.team.forEach(function(id){
+    if(S.unlockedHeroes.indexOf(id)<0)return;
+    var st=S.heroes[id]; if(!st||st.level>=10)return;
+    var cost=Math.round(120*Math.pow(1.45,st.level-1));
+    if(S.coins<cost)return;
+    if(!best||cost<best.cost)best={id:id,name:HEROES[id].name,cost:cost};
+  });
+  return best;
 }
 function canUpgradeAny(){
   return HERO_ORDER.some(function(id){
