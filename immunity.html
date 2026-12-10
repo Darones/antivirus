@@ -3890,7 +3890,7 @@ async function nextFromResult(){
   $('#resultModal').classList.add('hidden');
   const lvl=B.level;
   if(B.result==='victory'&&lvl){
-    if(!B.skipInterstitial&&lvl.id>=11&&lvl.id%3===0&&adCanShow('interstitial')){
+    if(!B.skipInterstitial&&lvl.id>=3&&lvl.id%3===0&&adCanShow('interstitial')){
       // На Пикабу рекламу даёт SDK; на вебе/ВК без моста — старая заглушка.
       if(!IS_PIKABU&&!vkReady){showAdModal();return;}
       const ok=await adShow('interstitial');
